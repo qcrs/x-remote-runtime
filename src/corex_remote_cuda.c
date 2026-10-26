@@ -4021,6 +4021,7 @@ static cudaError_t corexRemoteRegisterKernel_locked(
         G6E_RETURN(bind_rc);
 
     kh->argc = argc;
+    kh->packed_layout_ready = 0;
     if (argc > 0)
         memcpy(kh->args, args, argc * sizeof(args[0]));
     kh->abi_state = G7D_ABI_READY;
@@ -4211,6 +4212,9 @@ static cudaError_t g7e_attach_compiler_abi_from_metadata(
     kh->argc = meta->argc;
     if (kh->argc > 0)
         memcpy(kh->args, normalized, kh->argc * sizeof(normalized[0]));
+    for (size_t i = 0; i < kh->argc; ++i)
+        kh->arg_offsets[i] = meta->args[i].offset;
+    kh->packed_layout_ready = 1;
     kh->abi_state = G7D_ABI_READY;
 
     printf("G7E_ABI_ATTACH generation=%llu module_id=%llu kernel_id=%llu name=%s argc=%zu kernarg_size=%u kernarg_align=%u abi=READY result=PASS\n",

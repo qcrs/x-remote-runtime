@@ -526,6 +526,11 @@ cudaError_t cudaGraphExecHostNodeSetParams(cudaGraphExec_t exec,cudaGraphNode_t 
 cudaError_t cudaThreadExchangeStreamCaptureMode(enum cudaStreamCaptureMode *mode);
 cudaError_t cudaGraphDebugDotPrint(cudaGraph_t graph,const char *path,unsigned flags);
 
+cudaError_t corexRemoteLaunchKernelExtraInternal(const void *func, dim3 grid,
+                                                 dim3 block, size_t shared,
+                                                 cudaStream_t stream,
+                                                 void **args, void **extra);
+
 #ifdef __cplusplus
 }
 #endif

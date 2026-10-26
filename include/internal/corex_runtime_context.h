@@ -122,6 +122,10 @@ typedef struct corexRemoteKernelHandle {
 
     size_t argc;
     corexRemoteKernelArgDesc args[G6D_MAX_KERNEL_ARGS];
+    /* Compiler/library metadata gives exact packed-buffer offsets. Controlled
+     * registration's kind/size descriptors alone do not specify alignment. */
+    uint32_t arg_offsets[G6D_MAX_KERNEL_ARGS];
+    int packed_layout_ready;
     char name[128];
 } corexRemoteKernelHandle;
 

@@ -1,0 +1,47 @@
+cuInit(0)=0
+cuDeviceGet(&device,0)=0
+cuCtxCreate(&context,0,device)=0
+cuModuleLoad(&module,argv[1])=0
+cuModuleGetFunction(&fn,module,"library_mixed_kernel")=0
+cuMemAlloc(&ptr,4)=0
+cuStreamCreate(&stream,CU_STREAM_NON_BLOCKING)=0
+cuGraphCreate(&graph,0)=0
+PACKED_ADD_BEGIN form=kernelParams
+cuGraphAddKernelNode(&node,graph,NULL,0,&params)=0
+cuGraphKernelNodeGetParams(node,&got)=0
+PACKED_QUERY kernelParams=1 extra=0
+cuGraphClone(&clone,graph)=0
+cuGraphNodeFindInClone(&copy,node,clone)=0
+cuGraphInstantiate(&first,graph,NULL,NULL,0)=0
+cuMemsetD32(ptr,0,1)=0
+cuGraphLaunch(exec,stream)=0
+cuStreamSynchronize(stream)=0
+cuMemcpyDtoH(&got,ptr,sizeof(got))=0
+PACKED_DATA=6 expected=6
+cuGraphKernelNodeSetParams(node,&params)=0
+cuGraphExecKernelNodeSetParams(first,node,&params)=0
+cuMemsetD32(ptr,0,1)=0
+cuGraphLaunch(exec,stream)=0
+cuStreamSynchronize(stream)=0
+cuMemcpyDtoH(&got,ptr,sizeof(got))=0
+PACKED_DATA=10 expected=10
+cuGraphInstantiate(&second,clone,NULL,NULL,0)=0
+cuGraphDestroy(graph)=0
+cuGraphDestroy(clone)=0
+cuMemsetD32(ptr,0,1)=0
+cuGraphLaunch(exec,stream)=0
+cuStreamSynchronize(stream)=0
+cuMemcpyDtoH(&got,ptr,sizeof(got))=0
+PACKED_DATA=10 expected=10
+cuMemsetD32(ptr,0,1)=0
+cuGraphLaunch(exec,stream)=0
+cuStreamSynchronize(stream)=0
+cuMemcpyDtoH(&got,ptr,sizeof(got))=0
+PACKED_DATA=6 expected=6
+cuGraphExecDestroy(first)=0
+cuGraphExecDestroy(second)=0
+cuStreamDestroy(stream)=0
+cuMemFree(ptr)=0
+cuModuleUnload(module)=0
+cuCtxDestroy(context)=0
+NATIVE_GRAPH_PACKED=PASS

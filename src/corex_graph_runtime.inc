@@ -147,6 +147,85 @@ typedef struct {
     uint32_t length;
     struct corexCudaGraphNodeHandle cache;
 } ClientGraphParams;
+static void graph_rebase_kernel_params(struct corexCudaGraphNodeHandle *n) {
+    if (n->packed_args) {
+        n->kernel_extra[0] = (void *)(uintptr_t)1; /* CU_LAUNCH_PARAM_BUFFER_POINTER */
+        n->kernel_extra[1] = n->arg_storage;
+        n->kernel_extra[2] = (void *)(uintptr_t)2; /* CU_LAUNCH_PARAM_BUFFER_SIZE */
+        n->kernel_extra[3] = &n->packed_size;
+        n->kernel_extra[4] = NULL;
+        n->kernel.kernelParams = NULL;
+        n->kernel.extra = n->kernel_extra;
+    } else {
+        n->kernel.kernelParams = n->kernel_args;
+        n->kernel.extra = NULL;
+    }
+}
+static cudaError_t graph_unpack_kernel_extra(corexRemoteKernelHandle *k,
+                                              void **extra,
+                                              void **args,
+                                              const unsigned char **buffer_out,
+                                              size_t *size_out) {
+    if (!k)
+        return cudaErrorInvalidResourceHandle;
+    if (!extra || !args || !buffer_out || !size_out)
+        return cudaErrorInvalidValue;
+    if (!k->packed_layout_ready)
+        return cudaErrorNotSupported;
+    const unsigned char *buffer = NULL;
+    size_t packed_size = 0;
+    unsigned seen = 0;
+    size_t i = 0;
+    for (; i < 4 && extra[i]; i += 2) {
+        uintptr_t key = (uintptr_t)extra[i];
+        if ((key != 1 && key != 2) || (seen & (1u << key)))
+            return cudaErrorInvalidValue;
+        seen |= 1u << key;
+        if (key == 1)
+            buffer = extra[i + 1];
+        else {
+            if (!extra[i + 1])
+                return cudaErrorInvalidValue;
+            memcpy(&packed_size, extra[i + 1], sizeof(packed_size));
+        }
+    }
+    if (extra[i] || (k->argc && (seen != 6 || !buffer)) ||
+        (packed_size && !buffer))
+        return cudaErrorInvalidValue;
+    if (packed_size > CRX_GRAPH_PARAM_BYTES)
+        return cudaErrorNotSupported;
+    for (size_t j = 0; j < k->argc; ++j) {
+        if (k->arg_offsets[j] > packed_size ||
+            k->args[j].size > packed_size - k->arg_offsets[j])
+            return cudaErrorInvalidValue;
+        args[j] = (void *)(buffer + k->arg_offsets[j]);
+    }
+    *buffer_out = buffer;
+    *size_out = packed_size;
+    return cudaSuccess;
+}
+cudaError_t corexRemoteLaunchKernelExtraInternal(const void *func, dim3 grid,
+                                                  dim3 block, size_t shared,
+                                                  cudaStream_t stream,
+                                                  void **args, void **extra) {
+    if (args && extra)
+        return corexRemoteRecordErrorInternal(cudaErrorInvalidValue);
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    corexRemoteKernelHandle *kernel = resolve_kernel_reference(func);
+    void *unpacked[G6D_MAX_KERNEL_ARGS];
+    const unsigned char *buffer = NULL;
+    size_t packed_size = 0;
+    cudaError_t result = graph_unpack_kernel_extra(kernel, extra, unpacked,
+                                                  &buffer, &packed_size);
+    (void)buffer;
+    (void)packed_size;
+    if (!result)
+        result = cudaLaunchKernel_locked(func, grid, block, unpacked, shared, stream);
+    result = record_error(result);
+    corex_runtime_context_unlock(context);
+    return result;
+}
 static cudaError_t graph_params_locked(uint32_t kind, const void *params, ClientGraphParams *out) {
     memset(out, 0, sizeof(*out));
     out->cache.kind = kind;
@@ -231,11 +310,23 @@ static cudaError_t graph_params_locked(uint32_t kind, const void *params, Client
     }
     if (kind == cudaGraphNodeTypeKernel) {
         const struct cudaKernelNodeParams *p = params;
-        if (p->extra)
-            return cudaErrorNotSupported;
+        void **args = p->kernelParams;
+        void *unpacked[G6D_MAX_KERNEL_ARGS];
+        const unsigned char *buffer = NULL;
+        size_t packed_size = 0;
+        corexRemoteKernelHandle *k = resolve_kernel_reference(p->func);
+        if (p->extra) {
+            if (p->kernelParams)
+                return cudaErrorInvalidValue;
+            cudaError_t unpack_result = graph_unpack_kernel_extra(k, p->extra,
+                unpacked, &buffer, &packed_size);
+            if (unpack_result)
+                return unpack_result;
+            args = unpacked;
+        }
         unsigned char *wire = NULL;
         uint32_t length = 0;
-        cudaError_t r = serialize_kernel_launch(p->func, p->gridDim, p->blockDim, p->kernelParams,
+        cudaError_t r = serialize_kernel_launch(p->func, p->gridDim, p->blockDim, args,
                                                 p->sharedMemBytes, 0, &wire, &length,1);
         if (r)
             return r;
@@ -246,19 +337,28 @@ static cudaError_t graph_params_locked(uint32_t kind, const void *params, Client
         memcpy(out->wire, wire, length);
         free(wire);
         out->length = length;
-        corexRemoteKernelHandle *k = resolve_kernel_reference(p->func);
         size_t bytes = 0;
         for (size_t i = 0; i < k->argc; ++i)
             bytes += (k->args[i].size + 15u) & ~15u;
+        if (p->extra)
+            bytes = packed_size;
         out->cache.arg_storage = malloc(bytes ? bytes : 1);
         if (!out->cache.arg_storage)
             return cudaErrorMemoryAllocation;
         out->cache.kernel = *p;
         out->cache.arg_storage_bytes = bytes;
+        out->cache.packed_args = p->extra != NULL;
+        out->cache.packed_size = packed_size;
+        if (packed_size)
+            memcpy(out->cache.arg_storage, buffer, packed_size);
         size_t offset = 0;
         for (size_t i = 0; i < k->argc; ++i) {
+            if (p->extra) {
+                out->cache.kernel_args[i] = out->cache.arg_storage + k->arg_offsets[i];
+                continue;
+            }
             out->cache.kernel_args[i] = out->cache.arg_storage + offset;
-            memcpy(out->cache.kernel_args[i], p->kernelParams[i], k->args[i].size);
+            memcpy(out->cache.kernel_args[i], args[i], k->args[i].size);
             offset += (k->args[i].size + 15u) & ~15u;
         }
         return cudaSuccess;
@@ -274,10 +374,12 @@ static void graph_commit_params(struct corexCudaGraphNodeHandle *n, ClientGraphP
     n->fill = p->cache.fill;
     n->copy = p->cache.copy;
     n->kernel = p->cache.kernel;
+    n->packed_args = p->cache.packed_args;
+    n->packed_size = p->cache.packed_size;
     n->host=p->cache.host;
     memcpy(n->kernel_args, p->cache.kernel_args, sizeof(n->kernel_args));
     if (n->kind == cudaGraphNodeTypeKernel)
-        n->kernel.kernelParams = n->kernel_args;
+        graph_rebase_kernel_params(n);
     p->cache.arg_storage = NULL;
 }
 static cudaError_t graph_add_node_locked(cudaGraphNode_t *out, cudaGraph_t h,
@@ -694,7 +796,7 @@ static cudaError_t graph_adopt_clone_locked(cudaGraph_t *out, uint64_t graph_id,
                 if (src->kernel_args[j])
                     dst->kernel_args[j] =
                         storage + ((unsigned char *)src->kernel_args[j] - src->arg_storage);
-            dst->kernel.kernelParams = dst->kernel_args;
+            graph_rebase_kernel_params(dst);
         }
     }
     *out = clone;

@@ -30,6 +30,9 @@ struct corexCudaGraphNodeHandle {
     cudaMemcpy3DParms copy;
     struct cudaKernelNodeParams kernel;
     void *kernel_args[32];
+    void *kernel_extra[5];
+    size_t packed_size;
+    int packed_args;
     unsigned char *arg_storage;
     size_t arg_storage_bytes;
     cudaEvent_t event;

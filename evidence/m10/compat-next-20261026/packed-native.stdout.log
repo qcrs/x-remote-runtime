@@ -1,0 +1,9 @@
+cuInit(0)=0
+cuDeviceGet(&device,0)=0
+cuCtxCreate(&context,0,device)=0
+cuModuleLoad(&module,argv[1])=0
+cuModuleGetFunction(&fn,module,"library_mixed_kernel")=0
+cuMemAlloc(&ptr,4)=0
+cuStreamCreate(&stream,CU_STREAM_NON_BLOCKING)=0
+cuGraphCreate(&graph,0)=0
+PACKED_ADD_BEGIN form=extra

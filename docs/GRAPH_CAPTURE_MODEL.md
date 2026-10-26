@@ -31,8 +31,16 @@ region helpers. All GPU execution occurs on the real server/CoreX path.
 Graphs support empty, registered kernel, pointer-backed device memcpy, memset,
 event record/wait nodes, graph allocation/free nodes and bounded client host tails. Device copies include 1D, 2D and 3D regions,
 nonzero positions and pitches. Host and array endpoints are rejected. Kernel
-nodes accept kernelParams with copied pointer/value arguments; the extra buffer
-ABI is rejected. Memsets support element sizes 1, 2 and 4 through the native node
+nodes accept kernelParams with copied pointer/value arguments. Compiler/library
+kernels with exact metadata offsets also accept packed `extra` buffers, bounded
+at 4096 bytes. The client decodes them into the existing pointer/value wire DTO;
+native CoreX receives kernelParams because its direct graph-extra path crashes.
+Explicit graph queries retain the caller's latest parameter representation with
+owned storage, including padding. Setters, clone and child snapshots preserve
+that ownership. Controlled registration without exact offsets rejects `extra`.
+Both parameter forms together are invalid. Queried Driver packed launches share
+this decoder and the existing immediate/capture launch path. M10 evidence is in
+`evidence/m10/compat-next-20261026/`. Memsets support element sizes 1, 2 and 4 through the native node
 primitive. Graph inspection covers nodes, roots, edges, node types, dependencies
 and dependents. Edge mutations validate ownership, duplicate/missing edges and
 cycles before applying the batch. Clone creates independent node identities and

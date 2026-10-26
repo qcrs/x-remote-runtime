@@ -1,0 +1,17 @@
+public-client-compile=PASS
+internal-graph-abi=PASS
+expansion-client-compile=PASS
+expansion-abi=PASS
+memory-client-compile=PASS
+memory-abi=PASS
+host-client-compile=PASS
+host-abi=PASS
+control-client-compile=PASS
+control-abi=PASS
+integration=PASS
+expansion-integration=PASS
+memory-integration=PASS
+host-integration=PASS
+control-integration=PASS
+protocol-integration=PASS
+GRAPHS_RUN=PASS

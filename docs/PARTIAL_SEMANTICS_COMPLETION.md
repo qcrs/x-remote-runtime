@@ -1,5 +1,8 @@
 # M9 partial semantics completion
 
+This is the M9 snapshot. Subsequent packed-argument support, native pool-sharing
+validation and current classifications are in [M10 progress](COMPATIBILITY_NEXT.md).
+
 Clean baseline: `352a3f8360eb824a7a30639dac815caf6dff2e20`, 2026-10-13.
 All **75** baseline public PARTIAL rows are classified individually in
 [the review](../evidence/m9/partial-semantics-20261013/partial-review.csv).

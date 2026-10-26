@@ -1,0 +1,84 @@
+G7C_REGISTER_FATBINARY handle=0xffffa892c698 generation=1 wrapper=0xaaaac6625010
+G7C_FATBIN_SPAN handle=0xffffa892c698 generation=1 bytes=7338 object=<main>
+G7C_IMAGE_EXTRACT handle=0xffffa892c698 generation=1 offset=51 bytes=3576 result=PASS
+G6A_VA_ARENA base=0xffefa8320000 bytes=68719476736 protection=PROT_NONE
+M2_S2_HELLO=NEGOTIATED server=1.1.0 backend=1 backend_version=10020 devices=1 profile=1 capabilities=10
+G6E_REMOTE_SESSION=CONNECTED generation=1 host=127.0.0.1 port=36479 protocol=CRX9 version=3 default_stream=LEGACY
+G7C_MODULE_AUTO_LOAD handle=0xffffa892c698 generation=1 module_handle=0xffffa88e0e98 module_id=1 bytes=3576 result=PASS
+G7D_FUNCTION_BIND handle=0xffffa892c698 generation=1 module_id=1 host_fun=0xaaaac6611194 kernel_handle=0xffffa88e2698 kernel_id=1 name=packed_padding_kernel abi=UNKNOWN result=PASS
+G7E_ABI_ARG kernel_id=1 name=packed_padding_kernel arg=0 meta_kind=by_value offset=0 size=1 normalized=BY_VALUE
+G7E_ABI_ARG kernel_id=1 name=packed_padding_kernel arg=1 meta_kind=global_buffer offset=8 size=8 normalized=DEVICE_PTR
+G7E_ABI_ARG kernel_id=1 name=packed_padding_kernel arg=2 meta_kind=by_value offset=16 size=4 normalized=BY_VALUE
+G7E_ABI_ATTACH generation=1 module_id=1 kernel_id=1 name=packed_padding_kernel argc=3 kernarg_size=20 kernarg_align=8 abi=READY result=PASS
+G7D_FUNCTION_BIND handle=0xffffa892c698 generation=1 module_id=1 host_fun=0xaaaac6611238 kernel_handle=0xffffa88e28e8 kernel_id=2 name=packed_empty_kernel abi=UNKNOWN result=PASS
+G7E_ABI_ATTACH generation=1 module_id=1 kernel_id=2 name=packed_empty_kernel argc=0 kernarg_size=0 kernarg_align=4 abi=READY result=PASS
+G7C_REGISTER_FATBINARY_END handle=0xffffa892c698 generation=1 state=LIVE module_id=1 function_registrations=2
+G6A_CUDA_MALLOC ptr=0xffefa8320000 allocation_id=1 bytes=4 span=131072 result=PASS
+cudaMalloc((void **)&out,4)=0
+cudaGraphCreate(&graph,0)=0
+G6D_LAUNCH_ARG arg=0 kind=RAW_VALUE bytes=1
+G6A_PTR_RESOLVE ptr=0xffefa8320000 allocation_id=1 offset=0 bytes=1
+G6D_LAUNCH_ARG arg=1 kind=REMOTE_PTR allocation_id=1 offset=0
+G6D_LAUNCH_ARG arg=2 kind=RAW_VALUE bytes=4
+cudaGraphAddKernelNode(&node,graph,NULL,0,&p)=0
+cudaGraphClone(&clone,graph)=0
+cudaGraphNodeFindInClone(&copied,node,clone)=0
+cudaGraphDestroy(graph)=0
+cudaGraphKernelNodeGetParams(copied,&p)=0
+cudaGraphInstantiateWithFlags(&exec,clone,0)=0
+cudaGraphDestroy(clone)=0
+cudaGraphLaunch(exec,NULL)=0
+G6E_CUDA_DEVICE_SYNCHRONIZE hidden_transfers=0 result=PASS
+cudaDeviceSynchronize()=0
+G6A_PTR_RESOLVE ptr=0xffefa8320000 allocation_id=1 offset=0 bytes=4
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=0 bytes=4 result=PASS
+cudaMemcpy(&got,out,4,cudaMemcpyDeviceToHost)=0
+cudaGraphExecDestroy(exec)=0
+cudaGetDriverEntryPoint("cuLaunchKernel",(void **)&launch,cudaEnableDefault)=0
+G6D_LAUNCH_ARG arg=0 kind=RAW_VALUE bytes=1
+G6A_PTR_RESOLVE ptr=0xffefa8320000 allocation_id=1 offset=0 bytes=1
+G6D_LAUNCH_ARG arg=1 kind=REMOTE_PTR allocation_id=1 offset=0
+G6D_LAUNCH_ARG arg=2 kind=RAW_VALUE bytes=4
+G6E_CUDA_DEVICE_SYNCHRONIZE hidden_transfers=0 result=PASS
+cudaDeviceSynchronize()=0
+G6A_PTR_RESOLVE ptr=0xffefa8320000 allocation_id=1 offset=0 bytes=4
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=0 bytes=4 result=PASS
+cudaMemcpy(&got,out,4,cudaMemcpyDeviceToHost)=0
+G6C_CUDA_STREAM_CREATE handle=0xffffa853c430 stream_id=1 result=PASS
+cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking)=0
+cudaStreamBeginCapture(stream,cudaStreamCaptureModeThreadLocal)=0
+G6D_LAUNCH_ARG arg=0 kind=RAW_VALUE bytes=1
+G6A_PTR_RESOLVE ptr=0xffefa8320000 allocation_id=1 offset=0 bytes=1
+G6D_LAUNCH_ARG arg=1 kind=REMOTE_PTR allocation_id=1 offset=0
+G6D_LAUNCH_ARG arg=2 kind=RAW_VALUE bytes=4
+cudaStreamEndCapture(stream,&graph)=0
+cudaGraphInstantiateWithFlags(&exec,graph,0)=0
+cudaGraphDestroy(graph)=0
+cudaGraphLaunch(exec,stream)=0
+G6E_CUDA_STREAM_SYNC handle=0xffffa853c430 stream_id=1 host_visible=YES result=PASS
+cudaStreamSynchronize(stream)=0
+G6A_PTR_RESOLVE ptr=0xffefa8320000 allocation_id=1 offset=0 bytes=4
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=0 bytes=4 result=PASS
+cudaMemcpy(&got,out,4,cudaMemcpyDeviceToHost)=0
+cudaGraphExecDestroy(exec)=0
+G6C_CUDA_STREAM_DESTROY handle=0xffffa853c430 stream_id=1 hidden_transfers_drained=YES result=PASS tombstone=YES
+cudaStreamDestroy(stream)=0
+cudaGraphCreate(&graph,0)=0
+cudaGraphAddKernelNode(&node,graph,NULL,0,&p)=0
+cudaGraphKernelNodeGetParams(node,&p)=0
+cudaGraphInstantiateWithFlags(&exec,graph,0)=0
+cudaGraphDestroy(graph)=0
+cudaGraphLaunch(exec,NULL)=0
+G6E_CUDA_DEVICE_SYNCHRONIZE hidden_transfers=0 result=PASS
+cudaDeviceSynchronize()=0
+cudaGraphExecDestroy(exec)=0
+G6A_CUDA_FREE ptr=0xffefa8320000 allocation_id=1 result=PASS tombstone=YES
+cudaFree(out)=0
+COMPILER_PACKED_PADDING_EMPTY_CAPTURE=PASS
+G7C_UNREGISTER_FATBINARY handle=0xffffa892c698 generation=1 module_id=1 state=LIVE
+G6D_KERNEL_TOKEN_INVALIDATE token=0xffffa88e2698 host_fun=0xaaaac6611194 kernel_id=1 module_id=1 name=packed_padding_kernel origin=COMPILER
+G6D_KERNEL_TOKEN_INVALIDATE token=0xffffa88e28e8 host_fun=0xaaaac6611238 kernel_id=2 module_id=1 name=packed_empty_kernel origin=COMPILER
+G6D_MODULE_UNLOAD handle=0xffffa88e0e98 module_id=1 result=PASS tombstone=YES
+G7C_MODULE_AUTO_UNLOAD handle=0xffffa892c698 generation=1 module_id=1 result=PASS
+G7C_REGISTRATION_TOMBSTONE handle=0xffffa892c698 generation=1 state=DEAD
+M1_S2_RUNTIME_SHUTDOWN generation=1 state=DISCONNECTED result=PASS

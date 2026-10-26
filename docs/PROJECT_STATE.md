@@ -1,5 +1,18 @@
 # Project state
 
+M10 compatibility progress on 2026-10-26 adds metadata-backed packed kernel
+arguments to four graph APIs and queried Driver launches, including capture
+replay. All 159 incomplete public APIs have an individual remaining-limit review.
+Native pool sharing now passes a real two-process data/lifetime control; remote
+sharing remains blocked by concurrent-session and descriptor ownership. Array
+and managed prerequisites still return 801; external exporters remain absent.
+The eight prior exclusions are reclassified as ground-truth blocked. Current
+totals are **107 implemented, 75 partial, 71 ground-truth blocked, 13 backend
+unsupported, zero out of scope and zero required**, with no IMPLEMENTED upgrades.
+Independent localhost TCP/CRX9 clients, affected graph/capture regression and
+build/static gates pass. See [COMPATIBILITY_NEXT](COMPATIBILITY_NEXT.md) and
+`evidence/m10/compat-next-20261026/` for the changes, per-API decisions and evidence.
+
 M9 partial semantics completion starts from clean baseline
 `352a3f8360eb824a7a30639dac815caf6dff2e20` on 2026-10-13. All 75 baseline public
 partial APIs have an individual reason classification. Five practical gaps are

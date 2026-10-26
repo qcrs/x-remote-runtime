@@ -6,6 +6,10 @@
 #include <stdio.h>
 #include <string.h>
 
+extern cudaError_t corexRemoteLaunchKernelExtraInternal(const void *, dim3, dim3,
+                                                         size_t, cudaStream_t,
+                                                         void **, void **);
+
 /* These queried Driver entry points share the Runtime's single implicit
  * context, fake pointers and transport. No native Driver pointers escape. */
 static CUresult driver_result(cudaError_t result)
@@ -95,8 +99,10 @@ static CUresult CUDAAPI entry_launch(CUfunction function, unsigned gx, unsigned 
                                     unsigned bx, unsigned by, unsigned bz, unsigned shared,
                                     CUstream stream, void **args, void **extra)
 {
-    if(extra) return CUDA_ERROR_NOT_SUPPORTED;
     dim3 grid={gx,gy,gz}, block={bx,by,bz};
+    if(extra)
+        return driver_result(corexRemoteLaunchKernelExtraInternal((const void *)function,
+            grid,block,shared,(cudaStream_t)stream,args,extra));
     return driver_result(cudaLaunchKernel((const void *)function,grid,block,args,shared,(cudaStream_t)stream));
 }
 cudaError_t cudaGetDriverEntryPoint(const char *symbol, void **out,

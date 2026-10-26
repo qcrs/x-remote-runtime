@@ -47,12 +47,16 @@ int main(int argc,char **argv)
   CUresult (CUDAAPI *driver_launch)(CUfunction,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,CUstream,void **,void **);
   CHECK(cudaGetDriverEntryPoint("cuLaunchKernel",(void **)&driver_launch,cudaEnableLegacyStream));
   void *extra[]={NULL};
-  if(driver_launch((CUfunction)function,1,1,1,1,1,1,0,(CUstream)stream,args,extra)!=CUDA_ERROR_NOT_SUPPORTED)return 1;
-  if(driver_launch((CUfunction)function,1,1,1,1,1,1,0,(CUstream)stream,args,NULL))return 1;
+  if(driver_launch((CUfunction)function,1,1,1,1,1,1,0,(CUstream)stream,args,extra)!=CUDA_ERROR_INVALID_VALUE)return 1;
+  unsigned char packed_args[8];memcpy(packed_args,&ptr,sizeof(ptr));size_t packed_size=sizeof(packed_args);
+  void *packed_extra[]={CU_LAUNCH_PARAM_BUFFER_POINTER,packed_args,
+                        CU_LAUNCH_PARAM_BUFFER_SIZE,&packed_size,CU_LAUNCH_PARAM_END};
+  if(driver_launch((CUfunction)function,1,1,1,1,1,1,0,(CUstream)stream,NULL,packed_extra))return 1;
   CHECK(cudaLaunchKernel((const void *)mixed,grid,block,mixed_args,0,stream));
   /* Unload must wait for outstanding launches and invalidate every token. */
   CHECK(cudaLibraryUnload(library));
   if(driver_launch((CUfunction)function,1,1,1,1,1,1,0,(CUstream)stream,args,NULL)!=CUDA_ERROR_INVALID_HANDLE)return 1;
+  if(driver_launch((CUfunction)function,1,1,1,1,1,1,0,(CUstream)stream,NULL,packed_extra)!=CUDA_ERROR_INVALID_HANDLE)return 1;
   EXPECT(cudaLaunchKernel((const void *)kernel,grid,block,args,0,stream),cudaErrorInvalidResourceHandle);
   EXPECT(cudaLibraryGetKernelCount(&count,library),cudaErrorInvalidResourceHandle);
   EXPECT(cudaGetKernel(&identity,(const void *)kernel),cudaErrorInvalidResourceHandle);

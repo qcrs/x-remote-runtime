@@ -1,0 +1,7 @@
+UTC=2026-10-26T15:10:06Z
+PLATFORM=Linux-5.15.0-185-generic-aarch64-with-glibc2.35
+COREX=/usr/local/corex-4.4.0
+BASE_HEAD=e072311479897c28c83534c35d5b01435c8f8dca
+TOPOLOGY=independent client -> localhost TCP -> CRX9/V3 -> runtime_server -> CoreX
+SERVER_PID=1399205
+PORT=36479

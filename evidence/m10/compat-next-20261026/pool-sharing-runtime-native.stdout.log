@@ -1,0 +1,33 @@
+POOL_EXPORTER_PID=1399086 IMPORTER_PID=1399087
+cudaStreamCreateWithFlags(&stream,0x01)=0
+cudaMemPoolCreate(&pool,&props)=0
+cudaMemPoolExportToShareableHandle(&fd,pool,cudaMemHandleTypePosixFileDescriptor,0)=0
+cudaMallocFromPoolAsync(&pointer,sizes[i],pool,stream)=0
+cudaMemsetAsync(pointer,0x5a,sizes[i],stream)=0
+cudaStreamSynchronize(stream)=0
+cudaMemPoolExportPointer(&packet.data,pointer)=0
+RUNTIME_POOL_POINTER_EXPORT bytes=4096 result=0
+cudaMemPoolImportFromShareableHandle(&imported,(void *)(intptr_t)fd,cudaMemHandleTypePosixFileDescriptor,0)=0
+cudaMemPoolImportPointer(&alias,imported,&packet.data)=0
+cudaMemcpy(&value,alias,1,cudaMemcpyDeviceToHost)=0
+RUNTIME_POOL_CROSS_PROCESS_DATA=90
+cudaFree(alias)=0
+cudaMemPoolDestroy(imported)=0
+RUNTIME_POOL_CROSS_PROCESS_IMPORT bytes=4096 result=0
+cudaFree(pointer)=0
+cudaMallocFromPoolAsync(&pointer,sizes[i],pool,stream)=0
+cudaMemsetAsync(pointer,0x5a,sizes[i],stream)=0
+cudaStreamSynchronize(stream)=0
+cudaMemPoolExportPointer(&packet.data,pointer)=0
+RUNTIME_POOL_POINTER_EXPORT bytes=4194304 result=0
+cudaMemPoolImportFromShareableHandle(&imported,(void *)(intptr_t)fd,cudaMemHandleTypePosixFileDescriptor,0)=0
+cudaMemPoolImportPointer(&alias,imported,&packet.data)=0
+cudaMemcpy(&value,alias,1,cudaMemcpyDeviceToHost)=0
+RUNTIME_POOL_CROSS_PROCESS_DATA=90
+cudaFree(alias)=0
+cudaMemPoolDestroy(imported)=0
+RUNTIME_POOL_CROSS_PROCESS_IMPORT bytes=4194304 result=0
+cudaFree(pointer)=0
+cudaMemPoolDestroy(pool)=0
+cudaStreamDestroy(stream)=0
+RUNTIME_POOL_SHARING_PROBE=COMPLETE

@@ -1,0 +1,38 @@
+{
+  "BASE_HEAD": "e072311479897c28c83534c35d5b01435c8f8dca",
+  "PUBLIC_APIS_REVIEWED": 159,
+  "PARTIAL_APIS_REVIEWED": 75,
+  "PUBLIC_STATUS_COUNTS": {
+    "GROUND_TRUTH_BLOCKED": 71,
+    "BACKEND_UNSUPPORTED": 13,
+    "IMPLEMENTED": 107,
+    "PARTIAL_IMPLEMENTED": 75
+  },
+  "REMAINING_CLASSES": {
+    "COREX_BACKEND": 63,
+    "LOW_CURRENT_VALUE": 6,
+    "HARDWARE_ENVIRONMENT": 25,
+    "ARCHITECTURE_EXTENSION": 65
+  },
+  "PRACTICAL_EXTENSIONS": [
+    "cudaGetDriverEntryPoint",
+    "cudaGraphAddKernelNode",
+    "cudaGraphExecKernelNodeSetParams",
+    "cudaGraphKernelNodeGetParams",
+    "cudaGraphKernelNodeSetParams"
+  ],
+  "PRIOR_EXCLUSIONS_RECLASSIFIED": [
+    "cudaDestroyExternalMemory",
+    "cudaDestroyExternalSemaphore",
+    "cudaImportExternalMemory",
+    "cudaImportExternalSemaphore",
+    "cudaMemPoolExportPointer",
+    "cudaMemPoolExportToShareableHandle",
+    "cudaMemPoolImportFromShareableHandle",
+    "cudaMemPoolImportPointer"
+  ],
+  "UPGRADED_TO_IMPLEMENTED": [],
+  "VALIDATION": "PASS",
+  "AUDIT": "PASS"
+}
+COMPAT_NEXT_AUDIT=PASS
