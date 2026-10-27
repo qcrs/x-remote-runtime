@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 int main(void) {
-    if (COREX_GENERATED_API_COUNT != 49u) return 1;
+    if (COREX_GENERATED_API_COUNT != 56u) return 1;
     if (corex_generated_validate_payload(4u, 0u) != 0) return 1;
     if (corex_generated_validate_payload(4u, 0u) != 0) return 1;
     if (corex_generated_validate_response(4u, 0u) != 0) return 1;
@@ -290,12 +290,12 @@ int main(void) {
     if (corex_generated_validate_payload(77u, 13u) == 0) return 1;
     if (corex_generated_validate_response(77u, 1u) == 0) return 1;
     (void)corex_generated_cudaDeviceSetMemPool_request_fields;
-    if (corex_generated_validate_payload(78u, 12u) != 0) return 1;
-    if (corex_generated_validate_payload(78u, 12u) != 0) return 1;
+    if (corex_generated_validate_payload(78u, 16u) != 0) return 1;
+    if (corex_generated_validate_payload(78u, 16u) != 0) return 1;
     if (corex_generated_validate_response(78u, 8u) != 0) return 1;
     if (corex_generated_validate_response(78u, 8u) != 0) return 1;
-    if (corex_generated_validate_payload(78u, 11u) == 0) return 1;
-    if (corex_generated_validate_payload(78u, 13u) == 0) return 1;
+    if (corex_generated_validate_payload(78u, 15u) == 0) return 1;
+    if (corex_generated_validate_payload(78u, 17u) == 0) return 1;
     if (corex_generated_validate_response(78u, 7u) == 0) return 1;
     if (corex_generated_validate_response(78u, 9u) == 0) return 1;
     (void)corex_generated_cudaMemPoolCreate_request_fields;
@@ -418,6 +418,68 @@ int main(void) {
     if (corex_generated_validate_response(92u, 35u) == 0) return 1;
     if (corex_generated_validate_response(92u, 37u) == 0) return 1;
     (void)corex_generated_cudaFuncGetAttributes_request_fields;
+    if (corex_generated_validate_payload(93u, 8u) != 0) return 1;
+    if (corex_generated_validate_payload(93u, 8u) != 0) return 1;
+    if (corex_generated_validate_response(93u, 4u) != 0) return 1;
+    if (corex_generated_validate_response(93u, 68u) != 0) return 1;
+    if (corex_generated_validate_payload(93u, 7u) == 0) return 1;
+    if (corex_generated_validate_payload(93u, 9u) == 0) return 1;
+    if (corex_generated_validate_response(93u, 3u) == 0) return 1;
+    if (corex_generated_validate_response(93u, 69u) == 0) return 1;
+    (void)corex_generated_cudaIpcGetMemHandle_request_fields;
+    if (corex_generated_validate_payload(94u, 8u) != 0) return 1;
+    if (corex_generated_validate_payload(94u, 72u) != 0) return 1;
+    if (corex_generated_validate_response(94u, 16u) != 0) return 1;
+    if (corex_generated_validate_response(94u, 16u) != 0) return 1;
+    if (corex_generated_validate_payload(94u, 7u) == 0) return 1;
+    if (corex_generated_validate_payload(94u, 73u) == 0) return 1;
+    if (corex_generated_validate_response(94u, 15u) == 0) return 1;
+    if (corex_generated_validate_response(94u, 17u) == 0) return 1;
+    (void)corex_generated_cudaIpcOpenMemHandle_request_fields;
+    if (corex_generated_validate_payload(95u, 8u) != 0) return 1;
+    if (corex_generated_validate_payload(95u, 8u) != 0) return 1;
+    if (corex_generated_validate_response(95u, 0u) != 0) return 1;
+    if (corex_generated_validate_response(95u, 0u) != 0) return 1;
+    if (corex_generated_validate_payload(95u, 7u) == 0) return 1;
+    if (corex_generated_validate_payload(95u, 9u) == 0) return 1;
+    if (corex_generated_validate_response(95u, 1u) == 0) return 1;
+    (void)corex_generated_cudaIpcCloseMemHandle_request_fields;
+    if (corex_generated_validate_payload(96u, 16u) != 0) return 1;
+    if (corex_generated_validate_payload(96u, 16u) != 0) return 1;
+    if (corex_generated_validate_response(96u, 4u) != 0) return 1;
+    if (corex_generated_validate_response(96u, 20u) != 0) return 1;
+    if (corex_generated_validate_payload(96u, 15u) == 0) return 1;
+    if (corex_generated_validate_payload(96u, 17u) == 0) return 1;
+    if (corex_generated_validate_response(96u, 3u) == 0) return 1;
+    if (corex_generated_validate_response(96u, 21u) == 0) return 1;
+    (void)corex_generated_cudaMemPoolExportToShareableHandle_request_fields;
+    if (corex_generated_validate_payload(97u, 12u) != 0) return 1;
+    if (corex_generated_validate_payload(97u, 28u) != 0) return 1;
+    if (corex_generated_validate_response(97u, 8u) != 0) return 1;
+    if (corex_generated_validate_response(97u, 8u) != 0) return 1;
+    if (corex_generated_validate_payload(97u, 11u) == 0) return 1;
+    if (corex_generated_validate_payload(97u, 29u) == 0) return 1;
+    if (corex_generated_validate_response(97u, 7u) == 0) return 1;
+    if (corex_generated_validate_response(97u, 9u) == 0) return 1;
+    (void)corex_generated_cudaMemPoolImportFromShareableHandle_request_fields;
+    if (corex_generated_validate_payload(98u, 8u) != 0) return 1;
+    if (corex_generated_validate_payload(98u, 8u) != 0) return 1;
+    if (corex_generated_validate_response(98u, 4u) != 0) return 1;
+    if (corex_generated_validate_response(98u, 68u) != 0) return 1;
+    if (corex_generated_validate_payload(98u, 7u) == 0) return 1;
+    if (corex_generated_validate_payload(98u, 9u) == 0) return 1;
+    if (corex_generated_validate_response(98u, 3u) == 0) return 1;
+    if (corex_generated_validate_response(98u, 69u) == 0) return 1;
+    (void)corex_generated_cudaMemPoolExportPointer_request_fields;
+    if (corex_generated_validate_payload(99u, 12u) != 0) return 1;
+    if (corex_generated_validate_payload(99u, 76u) != 0) return 1;
+    if (corex_generated_validate_response(99u, 16u) != 0) return 1;
+    if (corex_generated_validate_response(99u, 16u) != 0) return 1;
+    if (corex_generated_validate_payload(99u, 11u) == 0) return 1;
+    if (corex_generated_validate_payload(99u, 77u) == 0) return 1;
+    if (corex_generated_validate_response(99u, 15u) == 0) return 1;
+    if (corex_generated_validate_response(99u, 17u) == 0) return 1;
+    (void)corex_generated_cudaMemPoolImportPointer_request_fields;
     if (COREX_GENERATED_CUDADEVICEGETPCIBUSID_RESPONSE_PCI_BUS_ID_MAX_BYTES != 32u) return 1;
     CorexGeneratedcudaDeviceGetPCIBusIdResponse input_cudaDeviceGetPCIBusId_response_pci_bus_id = {0}, output_cudaDeviceGetPCIBusId_response_pci_bus_id = {0};
     unsigned char wire_cudaDeviceGetPCIBusId_response_pci_bus_id[36u]; size_t wire_length_cudaDeviceGetPCIBusId_response_pci_bus_id = 0;
@@ -538,6 +600,66 @@ int main(void) {
         output_cudaGraphCreate_response_data.data_length != 3u || memcmp(input_cudaGraphCreate_response_data.data, output_cudaGraphCreate_response_data.data, 3u) != 0) return 1;
     input_cudaGraphCreate_response_data.data_length = 65536u;
     if (corex_generated_encode_cudaGraphCreate_response(wire_cudaGraphCreate_response_data, sizeof(wire_cudaGraphCreate_response_data), &wire_length_cudaGraphCreate_response_data, &input_cudaGraphCreate_response_data) == 0) return 1;
+    if (COREX_GENERATED_CUDAIPCGETMEMHANDLE_RESPONSE_HANDLE_MAX_BYTES != 64u) return 1;
+    CorexGeneratedcudaIpcGetMemHandleResponse input_cudaIpcGetMemHandle_response_handle = {0}, output_cudaIpcGetMemHandle_response_handle = {0};
+    unsigned char wire_cudaIpcGetMemHandle_response_handle[68u]; size_t wire_length_cudaIpcGetMemHandle_response_handle = 0;
+    input_cudaIpcGetMemHandle_response_handle.handle_length = 3u;
+    memcpy(input_cudaIpcGetMemHandle_response_handle.handle, "abc", 3u);
+    if (corex_generated_encode_cudaIpcGetMemHandle_response(wire_cudaIpcGetMemHandle_response_handle, sizeof(wire_cudaIpcGetMemHandle_response_handle), &wire_length_cudaIpcGetMemHandle_response_handle, &input_cudaIpcGetMemHandle_response_handle) != 0 ||
+        corex_generated_decode_cudaIpcGetMemHandle_response(wire_cudaIpcGetMemHandle_response_handle, wire_length_cudaIpcGetMemHandle_response_handle, &output_cudaIpcGetMemHandle_response_handle) != 0 ||
+        output_cudaIpcGetMemHandle_response_handle.handle_length != 3u || memcmp(input_cudaIpcGetMemHandle_response_handle.handle, output_cudaIpcGetMemHandle_response_handle.handle, 3u) != 0) return 1;
+    input_cudaIpcGetMemHandle_response_handle.handle_length = 65u;
+    if (corex_generated_encode_cudaIpcGetMemHandle_response(wire_cudaIpcGetMemHandle_response_handle, sizeof(wire_cudaIpcGetMemHandle_response_handle), &wire_length_cudaIpcGetMemHandle_response_handle, &input_cudaIpcGetMemHandle_response_handle) == 0) return 1;
+    if (COREX_GENERATED_CUDAIPCOPENMEMHANDLE_REQUEST_HANDLE_MAX_BYTES != 64u) return 1;
+    CorexGeneratedcudaIpcOpenMemHandleRequest input_cudaIpcOpenMemHandle_request_handle = {0}, output_cudaIpcOpenMemHandle_request_handle = {0};
+    unsigned char wire_cudaIpcOpenMemHandle_request_handle[72u]; size_t wire_length_cudaIpcOpenMemHandle_request_handle = 0;
+    input_cudaIpcOpenMemHandle_request_handle.handle_length = 3u;
+    memcpy(input_cudaIpcOpenMemHandle_request_handle.handle, "abc", 3u);
+    if (corex_generated_encode_cudaIpcOpenMemHandle_request(wire_cudaIpcOpenMemHandle_request_handle, sizeof(wire_cudaIpcOpenMemHandle_request_handle), &wire_length_cudaIpcOpenMemHandle_request_handle, &input_cudaIpcOpenMemHandle_request_handle) != 0 ||
+        corex_generated_decode_cudaIpcOpenMemHandle_request(wire_cudaIpcOpenMemHandle_request_handle, wire_length_cudaIpcOpenMemHandle_request_handle, &output_cudaIpcOpenMemHandle_request_handle) != 0 ||
+        output_cudaIpcOpenMemHandle_request_handle.handle_length != 3u || memcmp(input_cudaIpcOpenMemHandle_request_handle.handle, output_cudaIpcOpenMemHandle_request_handle.handle, 3u) != 0) return 1;
+    input_cudaIpcOpenMemHandle_request_handle.handle_length = 65u;
+    if (corex_generated_encode_cudaIpcOpenMemHandle_request(wire_cudaIpcOpenMemHandle_request_handle, sizeof(wire_cudaIpcOpenMemHandle_request_handle), &wire_length_cudaIpcOpenMemHandle_request_handle, &input_cudaIpcOpenMemHandle_request_handle) == 0) return 1;
+    if (COREX_GENERATED_CUDAMEMPOOLEXPORTTOSHAREABLEHANDLE_RESPONSE_TOKEN_MAX_BYTES != 16u) return 1;
+    CorexGeneratedcudaMemPoolExportToShareableHandleResponse input_cudaMemPoolExportToShareableHandle_response_token = {0}, output_cudaMemPoolExportToShareableHandle_response_token = {0};
+    unsigned char wire_cudaMemPoolExportToShareableHandle_response_token[20u]; size_t wire_length_cudaMemPoolExportToShareableHandle_response_token = 0;
+    input_cudaMemPoolExportToShareableHandle_response_token.token_length = 3u;
+    memcpy(input_cudaMemPoolExportToShareableHandle_response_token.token, "abc", 3u);
+    if (corex_generated_encode_cudaMemPoolExportToShareableHandle_response(wire_cudaMemPoolExportToShareableHandle_response_token, sizeof(wire_cudaMemPoolExportToShareableHandle_response_token), &wire_length_cudaMemPoolExportToShareableHandle_response_token, &input_cudaMemPoolExportToShareableHandle_response_token) != 0 ||
+        corex_generated_decode_cudaMemPoolExportToShareableHandle_response(wire_cudaMemPoolExportToShareableHandle_response_token, wire_length_cudaMemPoolExportToShareableHandle_response_token, &output_cudaMemPoolExportToShareableHandle_response_token) != 0 ||
+        output_cudaMemPoolExportToShareableHandle_response_token.token_length != 3u || memcmp(input_cudaMemPoolExportToShareableHandle_response_token.token, output_cudaMemPoolExportToShareableHandle_response_token.token, 3u) != 0) return 1;
+    input_cudaMemPoolExportToShareableHandle_response_token.token_length = 17u;
+    if (corex_generated_encode_cudaMemPoolExportToShareableHandle_response(wire_cudaMemPoolExportToShareableHandle_response_token, sizeof(wire_cudaMemPoolExportToShareableHandle_response_token), &wire_length_cudaMemPoolExportToShareableHandle_response_token, &input_cudaMemPoolExportToShareableHandle_response_token) == 0) return 1;
+    if (COREX_GENERATED_CUDAMEMPOOLIMPORTFROMSHAREABLEHANDLE_REQUEST_TOKEN_MAX_BYTES != 16u) return 1;
+    CorexGeneratedcudaMemPoolImportFromShareableHandleRequest input_cudaMemPoolImportFromShareableHandle_request_token = {0}, output_cudaMemPoolImportFromShareableHandle_request_token = {0};
+    unsigned char wire_cudaMemPoolImportFromShareableHandle_request_token[28u]; size_t wire_length_cudaMemPoolImportFromShareableHandle_request_token = 0;
+    input_cudaMemPoolImportFromShareableHandle_request_token.token_length = 3u;
+    memcpy(input_cudaMemPoolImportFromShareableHandle_request_token.token, "abc", 3u);
+    if (corex_generated_encode_cudaMemPoolImportFromShareableHandle_request(wire_cudaMemPoolImportFromShareableHandle_request_token, sizeof(wire_cudaMemPoolImportFromShareableHandle_request_token), &wire_length_cudaMemPoolImportFromShareableHandle_request_token, &input_cudaMemPoolImportFromShareableHandle_request_token) != 0 ||
+        corex_generated_decode_cudaMemPoolImportFromShareableHandle_request(wire_cudaMemPoolImportFromShareableHandle_request_token, wire_length_cudaMemPoolImportFromShareableHandle_request_token, &output_cudaMemPoolImportFromShareableHandle_request_token) != 0 ||
+        output_cudaMemPoolImportFromShareableHandle_request_token.token_length != 3u || memcmp(input_cudaMemPoolImportFromShareableHandle_request_token.token, output_cudaMemPoolImportFromShareableHandle_request_token.token, 3u) != 0) return 1;
+    input_cudaMemPoolImportFromShareableHandle_request_token.token_length = 17u;
+    if (corex_generated_encode_cudaMemPoolImportFromShareableHandle_request(wire_cudaMemPoolImportFromShareableHandle_request_token, sizeof(wire_cudaMemPoolImportFromShareableHandle_request_token), &wire_length_cudaMemPoolImportFromShareableHandle_request_token, &input_cudaMemPoolImportFromShareableHandle_request_token) == 0) return 1;
+    if (COREX_GENERATED_CUDAMEMPOOLEXPORTPOINTER_RESPONSE_EXPORT_DATA_MAX_BYTES != 64u) return 1;
+    CorexGeneratedcudaMemPoolExportPointerResponse input_cudaMemPoolExportPointer_response_export_data = {0}, output_cudaMemPoolExportPointer_response_export_data = {0};
+    unsigned char wire_cudaMemPoolExportPointer_response_export_data[68u]; size_t wire_length_cudaMemPoolExportPointer_response_export_data = 0;
+    input_cudaMemPoolExportPointer_response_export_data.export_data_length = 3u;
+    memcpy(input_cudaMemPoolExportPointer_response_export_data.export_data, "abc", 3u);
+    if (corex_generated_encode_cudaMemPoolExportPointer_response(wire_cudaMemPoolExportPointer_response_export_data, sizeof(wire_cudaMemPoolExportPointer_response_export_data), &wire_length_cudaMemPoolExportPointer_response_export_data, &input_cudaMemPoolExportPointer_response_export_data) != 0 ||
+        corex_generated_decode_cudaMemPoolExportPointer_response(wire_cudaMemPoolExportPointer_response_export_data, wire_length_cudaMemPoolExportPointer_response_export_data, &output_cudaMemPoolExportPointer_response_export_data) != 0 ||
+        output_cudaMemPoolExportPointer_response_export_data.export_data_length != 3u || memcmp(input_cudaMemPoolExportPointer_response_export_data.export_data, output_cudaMemPoolExportPointer_response_export_data.export_data, 3u) != 0) return 1;
+    input_cudaMemPoolExportPointer_response_export_data.export_data_length = 65u;
+    if (corex_generated_encode_cudaMemPoolExportPointer_response(wire_cudaMemPoolExportPointer_response_export_data, sizeof(wire_cudaMemPoolExportPointer_response_export_data), &wire_length_cudaMemPoolExportPointer_response_export_data, &input_cudaMemPoolExportPointer_response_export_data) == 0) return 1;
+    if (COREX_GENERATED_CUDAMEMPOOLIMPORTPOINTER_REQUEST_EXPORT_DATA_MAX_BYTES != 64u) return 1;
+    CorexGeneratedcudaMemPoolImportPointerRequest input_cudaMemPoolImportPointer_request_export_data = {0}, output_cudaMemPoolImportPointer_request_export_data = {0};
+    unsigned char wire_cudaMemPoolImportPointer_request_export_data[76u]; size_t wire_length_cudaMemPoolImportPointer_request_export_data = 0;
+    input_cudaMemPoolImportPointer_request_export_data.export_data_length = 3u;
+    memcpy(input_cudaMemPoolImportPointer_request_export_data.export_data, "abc", 3u);
+    if (corex_generated_encode_cudaMemPoolImportPointer_request(wire_cudaMemPoolImportPointer_request_export_data, sizeof(wire_cudaMemPoolImportPointer_request_export_data), &wire_length_cudaMemPoolImportPointer_request_export_data, &input_cudaMemPoolImportPointer_request_export_data) != 0 ||
+        corex_generated_decode_cudaMemPoolImportPointer_request(wire_cudaMemPoolImportPointer_request_export_data, wire_length_cudaMemPoolImportPointer_request_export_data, &output_cudaMemPoolImportPointer_request_export_data) != 0 ||
+        output_cudaMemPoolImportPointer_request_export_data.export_data_length != 3u || memcmp(input_cudaMemPoolImportPointer_request_export_data.export_data, output_cudaMemPoolImportPointer_request_export_data.export_data, 3u) != 0) return 1;
+    input_cudaMemPoolImportPointer_request_export_data.export_data_length = 65u;
+    if (corex_generated_encode_cudaMemPoolImportPointer_request(wire_cudaMemPoolImportPointer_request_export_data, sizeof(wire_cudaMemPoolImportPointer_request_export_data), &wire_length_cudaMemPoolImportPointer_request_export_data, &input_cudaMemPoolImportPointer_request_export_data) == 0) return 1;
     if (corex_generated_validate_payload(999u, 0) == 0 ||
         corex_generated_validate_response(999u, 0) == 0 ||
         corex_generated_validate_payload(OP_STREAM_QUERY, 7) == 0) return 1;

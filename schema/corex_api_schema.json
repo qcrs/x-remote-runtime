@@ -826,6 +826,10 @@
           "type": "u32"
         },
         {
+          "name": "handle_types",
+          "type": "u32"
+        },
+        {
           "name": "location_type",
           "type": "u32"
         },
@@ -1286,6 +1290,131 @@
       ],
       "backend_binding": "corex_backend_function_attribute",
       "server_handler": "handle_function_info"
+    },
+    {
+      "name": "cudaIpcGetMemHandle",
+      "opcode_name": "OP_IPC_GET_MEM_HANDLE",
+      "opcode": 93,
+      "capability_id": "CRX_CAP_LINEAR_MEMORY",
+      "implementation_class": "semantic_rpc",
+      "public_export": true,
+      "abi": "COREX_REMOTE_CUDART_1.1",
+      "request": [
+        {"name": "allocation", "type": "allocation_id", "object_kind": "allocation"}
+      ],
+      "response": [
+        {"name": "handle", "type": "bounded_bytes", "max_bytes": 64}
+      ],
+      "backend_binding": "cuIpcGetMemHandle",
+      "server_handler": "handle_ipc_get_mem_handle"
+    },
+    {
+      "name": "cudaIpcOpenMemHandle",
+      "opcode_name": "OP_IPC_OPEN_MEM_HANDLE",
+      "opcode": 94,
+      "capability_id": "CRX_CAP_LINEAR_MEMORY",
+      "implementation_class": "semantic_rpc",
+      "public_export": true,
+      "abi": "COREX_REMOTE_CUDART_1.1",
+      "request": [
+        {"name": "handle", "type": "bounded_bytes", "max_bytes": 64},
+        {"name": "flags", "type": "u32"}
+      ],
+      "response": [
+        {"name": "allocation", "type": "allocation_id", "object_kind": "allocation"},
+        {"name": "bytes", "type": "size_u64"}
+      ],
+      "backend_binding": "cuIpcOpenMemHandle and cuMemGetAddressRange",
+      "server_handler": "handle_ipc_open_mem_handle"
+    },
+    {
+      "name": "cudaIpcCloseMemHandle",
+      "opcode_name": "OP_IPC_CLOSE_MEM_HANDLE",
+      "opcode": 95,
+      "capability_id": "CRX_CAP_LINEAR_MEMORY",
+      "implementation_class": "semantic_rpc",
+      "public_export": true,
+      "abi": "COREX_REMOTE_CUDART_1.1",
+      "request": [
+        {"name": "allocation", "type": "allocation_id", "object_kind": "allocation"}
+      ],
+      "response": [],
+      "backend_binding": "cuIpcCloseMemHandle",
+      "server_handler": "handle_ipc_close_mem_handle"
+    },
+    {
+      "name": "cudaMemPoolExportToShareableHandle",
+      "opcode_name": "OP_POOL_EXPORT_HANDLE",
+      "opcode": 96,
+      "capability_id": "CRX_CAP_MEMORY_POOLS",
+      "implementation_class": "semantic_rpc",
+      "public_export": true,
+      "abi": "COREX_REMOTE_CUDART_1.1",
+      "request": [
+        {"name": "pool", "type": "pool_id", "object_kind": "pool"},
+        {"name": "handle_type", "type": "i32"},
+        {"name": "flags", "type": "u32"}
+      ],
+      "response": [
+        {"name": "token", "type": "bounded_bytes", "max_bytes": 16}
+      ],
+      "backend_binding": "cuMemPoolExportToShareableHandle and server broker",
+      "server_handler": "handle_pool_export_handle"
+    },
+    {
+      "name": "cudaMemPoolImportFromShareableHandle",
+      "opcode_name": "OP_POOL_IMPORT_HANDLE",
+      "opcode": 97,
+      "capability_id": "CRX_CAP_MEMORY_POOLS",
+      "implementation_class": "semantic_rpc",
+      "public_export": true,
+      "abi": "COREX_REMOTE_CUDART_1.1",
+      "request": [
+        {"name": "token", "type": "bounded_bytes", "max_bytes": 16},
+        {"name": "handle_type", "type": "i32"},
+        {"name": "flags", "type": "u32"}
+      ],
+      "response": [
+        {"name": "pool", "type": "pool_id", "object_kind": "pool"}
+      ],
+      "backend_binding": "SCM_RIGHTS and cuMemPoolImportFromShareableHandle",
+      "server_handler": "handle_pool_import_handle"
+    },
+    {
+      "name": "cudaMemPoolExportPointer",
+      "opcode_name": "OP_POOL_EXPORT_POINTER",
+      "opcode": 98,
+      "capability_id": "CRX_CAP_MEMORY_POOLS",
+      "implementation_class": "semantic_rpc",
+      "public_export": true,
+      "abi": "COREX_REMOTE_CUDART_1.1",
+      "request": [
+        {"name": "allocation", "type": "allocation_id", "object_kind": "allocation"}
+      ],
+      "response": [
+        {"name": "export_data", "type": "bounded_bytes", "max_bytes": 64}
+      ],
+      "backend_binding": "cuMemPoolExportPointer",
+      "server_handler": "handle_pool_export_pointer"
+    },
+    {
+      "name": "cudaMemPoolImportPointer",
+      "opcode_name": "OP_POOL_IMPORT_POINTER",
+      "opcode": 99,
+      "capability_id": "CRX_CAP_MEMORY_POOLS",
+      "implementation_class": "semantic_rpc",
+      "public_export": true,
+      "abi": "COREX_REMOTE_CUDART_1.1",
+      "request": [
+        {"name": "pool", "type": "pool_id", "object_kind": "pool"},
+        {"name": "export_data", "type": "bounded_bytes", "max_bytes": 64}
+      ],
+      "response": [
+        {"name": "allocation", "type": "allocation_id", "object_kind": "allocation"},
+        {"name": "bytes", "type": "size_u64"}
+      ],
+      "backend_binding": "cuMemPoolImportPointer and cuMemGetAddressRange",
+      "server_handler": "handle_pool_import_pointer"
     }
   ]
 }

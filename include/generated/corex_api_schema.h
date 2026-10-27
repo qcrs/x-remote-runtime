@@ -268,6 +268,7 @@ static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetMemPool_re
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolCreate_request_fields[] = {
     {"allocation_type", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"handle_types", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
     {"location_type", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
     {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
 };
@@ -387,6 +388,61 @@ static const CorexGeneratedFieldMetadata corex_generated_cudaFuncGetAttributes_r
     {"cache_mode_ca", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
     {"max_dynamic_shared", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
 };
+static const CorexGeneratedFieldMetadata corex_generated_cudaIpcGetMemHandle_request_fields[] = {
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+};
+static const CorexGeneratedFieldMetadata corex_generated_cudaIpcGetMemHandle_response_fields[] = {
+    {"handle", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none"},
+};
+#define COREX_GENERATED_CUDAIPCGETMEMHANDLE_RESPONSE_HANDLE_MAX_BYTES 64u
+static const CorexGeneratedFieldMetadata corex_generated_cudaIpcOpenMemHandle_request_fields[] = {
+    {"handle", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none"},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+};
+static const CorexGeneratedFieldMetadata corex_generated_cudaIpcOpenMemHandle_response_fields[] = {
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+    {"bytes", COREX_WIRE_SIZE_U64, 8u, 8u, 0u, "none"},
+};
+#define COREX_GENERATED_CUDAIPCOPENMEMHANDLE_REQUEST_HANDLE_MAX_BYTES 64u
+static const CorexGeneratedFieldMetadata corex_generated_cudaIpcCloseMemHandle_request_fields[] = {
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+};
+static const CorexGeneratedFieldMetadata corex_generated_cudaIpcCloseMemHandle_response_fields[] = {
+};
+static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolExportToShareableHandle_request_fields[] = {
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
+    {"handle_type", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+};
+static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolExportToShareableHandle_response_fields[] = {
+    {"token", COREX_WIRE_BOUNDED_BYTES, 4u, 20u, 16u, "none"},
+};
+#define COREX_GENERATED_CUDAMEMPOOLEXPORTTOSHAREABLEHANDLE_RESPONSE_TOKEN_MAX_BYTES 16u
+static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolImportFromShareableHandle_request_fields[] = {
+    {"token", COREX_WIRE_BOUNDED_BYTES, 4u, 20u, 16u, "none"},
+    {"handle_type", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+};
+static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolImportFromShareableHandle_response_fields[] = {
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
+};
+#define COREX_GENERATED_CUDAMEMPOOLIMPORTFROMSHAREABLEHANDLE_REQUEST_TOKEN_MAX_BYTES 16u
+static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolExportPointer_request_fields[] = {
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+};
+static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolExportPointer_response_fields[] = {
+    {"export_data", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none"},
+};
+#define COREX_GENERATED_CUDAMEMPOOLEXPORTPOINTER_RESPONSE_EXPORT_DATA_MAX_BYTES 64u
+static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolImportPointer_request_fields[] = {
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
+    {"export_data", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none"},
+};
+static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolImportPointer_response_fields[] = {
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+    {"bytes", COREX_WIRE_SIZE_U64, 8u, 8u, 0u, "none"},
+};
+#define COREX_GENERATED_CUDAMEMPOOLIMPORTPOINTER_REQUEST_EXPORT_DATA_MAX_BYTES 64u
 static const CorexGeneratedApiMetadata corex_generated_apis[] = {
     {"cudaDeviceSynchronize", "OP_SYNC", 4u, CRX_CAP_STREAM_EVENT, "semantic_rpc", 0u, 0u, 0u, 0u, "corex_backend_context_sync", "handle_sync", corex_generated_cudaDeviceSynchronize_request_fields, 0u, corex_generated_cudaDeviceSynchronize_response_fields, 0u},
     {"cudaStreamQuery", "OP_STREAM_QUERY", 14u, CRX_CAP_STREAM_EVENT, "object_query", 8u, 8u, 4u, 4u, "corex_backend_stream_query", "handle_stream_query", corex_generated_cudaStreamQuery_request_fields, 1u, corex_generated_cudaStreamQuery_response_fields, 1u},
@@ -422,7 +478,7 @@ static const CorexGeneratedApiMetadata corex_generated_apis[] = {
     {"cudaDeviceGetDefaultMemPool", "OP_DEVICE_DEFAULT_POOL", 75u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 4u, 4u, 8u, 8u, "corex_backend_device_default_pool", "handle_device_default_pool", corex_generated_cudaDeviceGetDefaultMemPool_request_fields, 1u, corex_generated_cudaDeviceGetDefaultMemPool_response_fields, 1u},
     {"cudaDeviceGetMemPool", "OP_DEVICE_GET_POOL", 76u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 4u, 4u, 8u, 8u, "corex_backend_device_get_pool", "handle_device_get_pool", corex_generated_cudaDeviceGetMemPool_request_fields, 1u, corex_generated_cudaDeviceGetMemPool_response_fields, 1u},
     {"cudaDeviceSetMemPool", "OP_DEVICE_SET_POOL", 77u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 12u, 12u, 0u, 0u, "corex_backend_device_set_pool", "handle_device_set_pool", corex_generated_cudaDeviceSetMemPool_request_fields, 2u, corex_generated_cudaDeviceSetMemPool_response_fields, 0u},
-    {"cudaMemPoolCreate", "OP_POOL_CREATE", 78u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 12u, 12u, 8u, 8u, "corex_backend_pool_create", "handle_pool_create", corex_generated_cudaMemPoolCreate_request_fields, 3u, corex_generated_cudaMemPoolCreate_response_fields, 1u},
+    {"cudaMemPoolCreate", "OP_POOL_CREATE", 78u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 16u, 16u, 8u, 8u, "corex_backend_pool_create", "handle_pool_create", corex_generated_cudaMemPoolCreate_request_fields, 4u, corex_generated_cudaMemPoolCreate_response_fields, 1u},
     {"cudaMemPoolDestroy", "OP_POOL_DESTROY", 79u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 8u, 8u, 0u, 0u, "corex_backend_pool_destroy", "handle_pool_destroy", corex_generated_cudaMemPoolDestroy_request_fields, 1u, corex_generated_cudaMemPoolDestroy_response_fields, 0u},
     {"cudaMemPoolTrimTo", "OP_POOL_TRIM", 80u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 16u, 16u, 0u, 0u, "corex_backend_pool_trim", "handle_pool_trim", corex_generated_cudaMemPoolTrimTo_request_fields, 2u, corex_generated_cudaMemPoolTrimTo_response_fields, 0u},
     {"cudaMemPoolGetAttribute", "OP_POOL_GET_ATTRIBUTE", 81u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 12u, 12u, 8u, 8u, "corex_backend_pool_get_attribute", "handle_pool_get_attribute", corex_generated_cudaMemPoolGetAttribute_request_fields, 2u, corex_generated_cudaMemPoolGetAttribute_response_fields, 1u},
@@ -437,8 +493,15 @@ static const CorexGeneratedApiMetadata corex_generated_apis[] = {
     {"cudaDeviceSetGraphMemAttribute", "OP_GRAPH_MEM_SET", 90u, CRX_CAP_GRAPHS, "semantic_rpc", 16u, 16u, 0u, 0u, "corex_backend_graph_mem_set", "handle_graph_mem_set", corex_generated_cudaDeviceSetGraphMemAttribute_request_fields, 3u, corex_generated_cudaDeviceSetGraphMemAttribute_response_fields, 0u},
     {"cudaDeviceGraphMemTrim", "OP_GRAPH_MEM_TRIM", 91u, CRX_CAP_GRAPHS, "semantic_rpc", 4u, 4u, 0u, 0u, "corex_backend_graph_mem_trim", "handle_graph_mem_trim", corex_generated_cudaDeviceGraphMemTrim_request_fields, 1u, corex_generated_cudaDeviceGraphMemTrim_response_fields, 0u},
     {"cudaFuncGetAttributes", "OP_FUNCTION_INFO", 92u, CRX_CAP_FUNCTION_INFO, "object_query", 8u, 8u, 36u, 36u, "corex_backend_function_attribute", "handle_function_info", corex_generated_cudaFuncGetAttributes_request_fields, 1u, corex_generated_cudaFuncGetAttributes_response_fields, 9u},
+    {"cudaIpcGetMemHandle", "OP_IPC_GET_MEM_HANDLE", 93u, CRX_CAP_LINEAR_MEMORY, "semantic_rpc", 8u, 8u, 4u, 68u, "cuIpcGetMemHandle", "handle_ipc_get_mem_handle", corex_generated_cudaIpcGetMemHandle_request_fields, 1u, corex_generated_cudaIpcGetMemHandle_response_fields, 1u},
+    {"cudaIpcOpenMemHandle", "OP_IPC_OPEN_MEM_HANDLE", 94u, CRX_CAP_LINEAR_MEMORY, "semantic_rpc", 8u, 72u, 16u, 16u, "cuIpcOpenMemHandle and cuMemGetAddressRange", "handle_ipc_open_mem_handle", corex_generated_cudaIpcOpenMemHandle_request_fields, 2u, corex_generated_cudaIpcOpenMemHandle_response_fields, 2u},
+    {"cudaIpcCloseMemHandle", "OP_IPC_CLOSE_MEM_HANDLE", 95u, CRX_CAP_LINEAR_MEMORY, "semantic_rpc", 8u, 8u, 0u, 0u, "cuIpcCloseMemHandle", "handle_ipc_close_mem_handle", corex_generated_cudaIpcCloseMemHandle_request_fields, 1u, corex_generated_cudaIpcCloseMemHandle_response_fields, 0u},
+    {"cudaMemPoolExportToShareableHandle", "OP_POOL_EXPORT_HANDLE", 96u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 16u, 16u, 4u, 20u, "cuMemPoolExportToShareableHandle and server broker", "handle_pool_export_handle", corex_generated_cudaMemPoolExportToShareableHandle_request_fields, 3u, corex_generated_cudaMemPoolExportToShareableHandle_response_fields, 1u},
+    {"cudaMemPoolImportFromShareableHandle", "OP_POOL_IMPORT_HANDLE", 97u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 12u, 28u, 8u, 8u, "SCM_RIGHTS and cuMemPoolImportFromShareableHandle", "handle_pool_import_handle", corex_generated_cudaMemPoolImportFromShareableHandle_request_fields, 3u, corex_generated_cudaMemPoolImportFromShareableHandle_response_fields, 1u},
+    {"cudaMemPoolExportPointer", "OP_POOL_EXPORT_POINTER", 98u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 8u, 8u, 4u, 68u, "cuMemPoolExportPointer", "handle_pool_export_pointer", corex_generated_cudaMemPoolExportPointer_request_fields, 1u, corex_generated_cudaMemPoolExportPointer_response_fields, 1u},
+    {"cudaMemPoolImportPointer", "OP_POOL_IMPORT_POINTER", 99u, CRX_CAP_MEMORY_POOLS, "semantic_rpc", 12u, 76u, 16u, 16u, "cuMemPoolImportPointer and cuMemGetAddressRange", "handle_pool_import_pointer", corex_generated_cudaMemPoolImportPointer_request_fields, 2u, corex_generated_cudaMemPoolImportPointer_response_fields, 2u},
 };
-#define COREX_GENERATED_API_COUNT 49u
+#define COREX_GENERATED_API_COUNT 56u
 static inline int corex_generated_validate_payload(uint32_t opcode, size_t length)
 {
     for (size_t i = 0; i < COREX_GENERATED_API_COUNT; ++i)
@@ -503,7 +566,14 @@ static inline int corex_generated_validate_response(uint32_t opcode, size_t leng
     X(89u, handle_graph_mem_get, CRX_CAP_GRAPHS) \
     X(90u, handle_graph_mem_set, CRX_CAP_GRAPHS) \
     X(91u, handle_graph_mem_trim, CRX_CAP_GRAPHS) \
-    X(92u, handle_function_info, CRX_CAP_FUNCTION_INFO)
+    X(92u, handle_function_info, CRX_CAP_FUNCTION_INFO) \
+    X(93u, handle_ipc_get_mem_handle, CRX_CAP_LINEAR_MEMORY) \
+    X(94u, handle_ipc_open_mem_handle, CRX_CAP_LINEAR_MEMORY) \
+    X(95u, handle_ipc_close_mem_handle, CRX_CAP_LINEAR_MEMORY) \
+    X(96u, handle_pool_export_handle, CRX_CAP_MEMORY_POOLS) \
+    X(97u, handle_pool_import_handle, CRX_CAP_MEMORY_POOLS) \
+    X(98u, handle_pool_export_pointer, CRX_CAP_MEMORY_POOLS) \
+    X(99u, handle_pool_import_pointer, CRX_CAP_MEMORY_POOLS)
 typedef struct {
     uint8_t _empty;
 } CorexGeneratedcudaDeviceSynchronizeRequest;
@@ -2546,25 +2616,28 @@ static inline int corex_generated_call_cudaDeviceSetMemPool(CorexGeneratedRpcCal
 }
 typedef struct {
     uint32_t allocation_type;
+    uint32_t handle_types;
     uint32_t location_type;
     int32_t device;
 } CorexGeneratedcudaMemPoolCreateRequest;
 static inline int corex_generated_encode_cudaMemPoolCreate_request(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaMemPoolCreateRequest *value)
 {
     if (!encoded_length || !value) return -1;
-    if (!output || capacity < 12u) return -1;
+    if (!output || capacity < 16u) return -1;
     size_t position = 0;
     corex_protocol_write_u32(output, &position, (uint32_t)value->allocation_type);
+    corex_protocol_write_u32(output, &position, (uint32_t)value->handle_types);
     corex_protocol_write_u32(output, &position, (uint32_t)value->location_type);
     corex_protocol_write_u32(output, &position, (uint32_t)value->device);
     *encoded_length = position;
-    return position <= 12u ? 0 : -1;
+    return position <= 16u ? 0 : -1;
 }
 static inline int corex_generated_decode_cudaMemPoolCreate_request(const unsigned char *input, size_t length, CorexGeneratedcudaMemPoolCreateRequest *value)
 {
-    if (!input || !value || length != 12u) return -1;
+    if (!input || !value || length != 16u) return -1;
     size_t position = 0;
     uint32_t allocation_type_wire; if (corex_protocol_take_u32(input, length, &position, &allocation_type_wire) != 0) return -1; value->allocation_type = (uint32_t)allocation_type_wire;
+    uint32_t handle_types_wire; if (corex_protocol_take_u32(input, length, &position, &handle_types_wire) != 0) return -1; value->handle_types = (uint32_t)handle_types_wire;
     uint32_t location_type_wire; if (corex_protocol_take_u32(input, length, &position, &location_type_wire) != 0) return -1; value->location_type = (uint32_t)location_type_wire;
     uint32_t device_wire; if (corex_protocol_take_u32(input, length, &position, &device_wire) != 0) return -1; value->device = (int32_t)device_wire;
     return position == length ? 0 : -1;
@@ -2590,7 +2663,7 @@ static inline int corex_generated_decode_cudaMemPoolCreate_response(const unsign
 }
 static inline int corex_generated_call_cudaMemPoolCreate(CorexGeneratedRpcCall rpc_call, const CorexGeneratedcudaMemPoolCreateRequest *request, CorexGeneratedcudaMemPoolCreateResponse *response)
 {
-    unsigned char request_wire[12u];
+    unsigned char request_wire[16u];
     size_t request_length = 0;
     unsigned char *response_wire = NULL;
     uint32_t response_length = 0;
@@ -3481,6 +3554,456 @@ static inline int corex_generated_call_cudaFuncGetAttributes(CorexGeneratedRpcCa
         return -1;
     }
     int result = corex_generated_decode_cudaFuncGetAttributes_response(response_wire, response_length, response);
+    free(response_wire);
+    return result;
+}
+typedef struct {
+    uint64_t allocation;
+} CorexGeneratedcudaIpcGetMemHandleRequest;
+static inline int corex_generated_encode_cudaIpcGetMemHandle_request(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaIpcGetMemHandleRequest *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 8u) return -1;
+    size_t position = 0;
+    corex_protocol_write_u64(output, &position, (uint64_t)value->allocation);
+    *encoded_length = position;
+    return position <= 8u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaIpcGetMemHandle_request(const unsigned char *input, size_t length, CorexGeneratedcudaIpcGetMemHandleRequest *value)
+{
+    if (!input || !value || length != 8u) return -1;
+    size_t position = 0;
+    uint64_t allocation_wire; if (corex_protocol_take_u64(input, length, &position, &allocation_wire) != 0) return -1; value->allocation = (uint64_t)allocation_wire;
+    return position == length ? 0 : -1;
+}
+typedef struct {
+    uint32_t handle_length;
+    uint8_t handle[COREX_GENERATED_CUDAIPCGETMEMHANDLE_RESPONSE_HANDLE_MAX_BYTES];
+} CorexGeneratedcudaIpcGetMemHandleResponse;
+static inline int corex_generated_encode_cudaIpcGetMemHandle_response(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaIpcGetMemHandleResponse *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 4u) return -1;
+    size_t position = 0;
+    if (value->handle_length > COREX_GENERATED_CUDAIPCGETMEMHANDLE_RESPONSE_HANDLE_MAX_BYTES) return -1;
+    if (position > capacity || capacity - position < 4u + value->handle_length) return -1;
+    corex_protocol_write_u32(output, &position, value->handle_length);
+    if (value->handle_length) memcpy(output + position, value->handle, value->handle_length);
+    position += value->handle_length;
+    *encoded_length = position;
+    return position <= 68u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaIpcGetMemHandle_response(const unsigned char *input, size_t length, CorexGeneratedcudaIpcGetMemHandleResponse *value)
+{
+    if (!input || !value || length < 4u || length > 68u) return -1;
+    size_t position = 0;
+    uint32_t handle_length; if (corex_protocol_take_u32(input, length, &position, &handle_length) != 0 || handle_length > COREX_GENERATED_CUDAIPCGETMEMHANDLE_RESPONSE_HANDLE_MAX_BYTES || handle_length > length - position) return -1;
+    if (handle_length) memcpy(value->handle, input + position, handle_length);
+    value->handle_length = handle_length; position += handle_length;
+    return position == length ? 0 : -1;
+}
+static inline int corex_generated_call_cudaIpcGetMemHandle(CorexGeneratedRpcCall rpc_call, const CorexGeneratedcudaIpcGetMemHandleRequest *request, CorexGeneratedcudaIpcGetMemHandleResponse *response)
+{
+    unsigned char request_wire[8u];
+    size_t request_length = 0;
+    unsigned char *response_wire = NULL;
+    uint32_t response_length = 0;
+    if (!rpc_call || !request || !response ||
+        corex_generated_encode_cudaIpcGetMemHandle_request(request_wire, sizeof(request_wire), &request_length, request) != 0)
+        return -1;
+    if (rpc_call(93u, request_wire, (uint32_t)request_length, &response_wire, &response_length) != 0) {
+        free(response_wire);
+        return -1;
+    }
+    int result = corex_generated_decode_cudaIpcGetMemHandle_response(response_wire, response_length, response);
+    free(response_wire);
+    return result;
+}
+typedef struct {
+    uint32_t handle_length;
+    uint8_t handle[COREX_GENERATED_CUDAIPCOPENMEMHANDLE_REQUEST_HANDLE_MAX_BYTES];
+    uint32_t flags;
+} CorexGeneratedcudaIpcOpenMemHandleRequest;
+static inline int corex_generated_encode_cudaIpcOpenMemHandle_request(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaIpcOpenMemHandleRequest *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 8u) return -1;
+    size_t position = 0;
+    if (value->handle_length > COREX_GENERATED_CUDAIPCOPENMEMHANDLE_REQUEST_HANDLE_MAX_BYTES) return -1;
+    if (position > capacity || capacity - position < 4u + value->handle_length) return -1;
+    corex_protocol_write_u32(output, &position, value->handle_length);
+    if (value->handle_length) memcpy(output + position, value->handle, value->handle_length);
+    position += value->handle_length;
+    corex_protocol_write_u32(output, &position, (uint32_t)value->flags);
+    *encoded_length = position;
+    return position <= 72u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaIpcOpenMemHandle_request(const unsigned char *input, size_t length, CorexGeneratedcudaIpcOpenMemHandleRequest *value)
+{
+    if (!input || !value || length < 8u || length > 72u) return -1;
+    size_t position = 0;
+    uint32_t handle_length; if (corex_protocol_take_u32(input, length, &position, &handle_length) != 0 || handle_length > COREX_GENERATED_CUDAIPCOPENMEMHANDLE_REQUEST_HANDLE_MAX_BYTES || handle_length > length - position) return -1;
+    if (handle_length) memcpy(value->handle, input + position, handle_length);
+    value->handle_length = handle_length; position += handle_length;
+    uint32_t flags_wire; if (corex_protocol_take_u32(input, length, &position, &flags_wire) != 0) return -1; value->flags = (uint32_t)flags_wire;
+    return position == length ? 0 : -1;
+}
+typedef struct {
+    uint64_t allocation;
+    uint64_t bytes;
+} CorexGeneratedcudaIpcOpenMemHandleResponse;
+static inline int corex_generated_encode_cudaIpcOpenMemHandle_response(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaIpcOpenMemHandleResponse *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 16u) return -1;
+    size_t position = 0;
+    corex_protocol_write_u64(output, &position, (uint64_t)value->allocation);
+    corex_protocol_write_u64(output, &position, (uint64_t)value->bytes);
+    *encoded_length = position;
+    return position <= 16u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaIpcOpenMemHandle_response(const unsigned char *input, size_t length, CorexGeneratedcudaIpcOpenMemHandleResponse *value)
+{
+    if (!input || !value || length != 16u) return -1;
+    size_t position = 0;
+    uint64_t allocation_wire; if (corex_protocol_take_u64(input, length, &position, &allocation_wire) != 0) return -1; value->allocation = (uint64_t)allocation_wire;
+    uint64_t bytes_wire; if (corex_protocol_take_u64(input, length, &position, &bytes_wire) != 0) return -1; value->bytes = (uint64_t)bytes_wire;
+    return position == length ? 0 : -1;
+}
+static inline int corex_generated_call_cudaIpcOpenMemHandle(CorexGeneratedRpcCall rpc_call, const CorexGeneratedcudaIpcOpenMemHandleRequest *request, CorexGeneratedcudaIpcOpenMemHandleResponse *response)
+{
+    unsigned char request_wire[72u];
+    size_t request_length = 0;
+    unsigned char *response_wire = NULL;
+    uint32_t response_length = 0;
+    if (!rpc_call || !request || !response ||
+        corex_generated_encode_cudaIpcOpenMemHandle_request(request_wire, sizeof(request_wire), &request_length, request) != 0)
+        return -1;
+    if (rpc_call(94u, request_wire, (uint32_t)request_length, &response_wire, &response_length) != 0) {
+        free(response_wire);
+        return -1;
+    }
+    int result = corex_generated_decode_cudaIpcOpenMemHandle_response(response_wire, response_length, response);
+    free(response_wire);
+    return result;
+}
+typedef struct {
+    uint64_t allocation;
+} CorexGeneratedcudaIpcCloseMemHandleRequest;
+static inline int corex_generated_encode_cudaIpcCloseMemHandle_request(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaIpcCloseMemHandleRequest *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 8u) return -1;
+    size_t position = 0;
+    corex_protocol_write_u64(output, &position, (uint64_t)value->allocation);
+    *encoded_length = position;
+    return position <= 8u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaIpcCloseMemHandle_request(const unsigned char *input, size_t length, CorexGeneratedcudaIpcCloseMemHandleRequest *value)
+{
+    if (!input || !value || length != 8u) return -1;
+    size_t position = 0;
+    uint64_t allocation_wire; if (corex_protocol_take_u64(input, length, &position, &allocation_wire) != 0) return -1; value->allocation = (uint64_t)allocation_wire;
+    return position == length ? 0 : -1;
+}
+typedef struct {
+    uint8_t _empty;
+} CorexGeneratedcudaIpcCloseMemHandleResponse;
+static inline int corex_generated_encode_cudaIpcCloseMemHandle_response(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaIpcCloseMemHandleResponse *value)
+{
+    if (!encoded_length || !value) return -1;
+    (void)output; (void)capacity;
+    size_t position = 0;
+    *encoded_length = position;
+    return position <= 0u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaIpcCloseMemHandle_response(const unsigned char *input, size_t length, CorexGeneratedcudaIpcCloseMemHandleResponse *value)
+{
+    if (!value || length != 0u) return -1;
+    (void)input;
+    size_t position = 0;
+    return position == length ? 0 : -1;
+}
+static inline int corex_generated_call_cudaIpcCloseMemHandle(CorexGeneratedRpcCall rpc_call, const CorexGeneratedcudaIpcCloseMemHandleRequest *request, CorexGeneratedcudaIpcCloseMemHandleResponse *response)
+{
+    unsigned char request_wire[8u];
+    size_t request_length = 0;
+    unsigned char *response_wire = NULL;
+    uint32_t response_length = 0;
+    if (!rpc_call || !request || !response ||
+        corex_generated_encode_cudaIpcCloseMemHandle_request(request_wire, sizeof(request_wire), &request_length, request) != 0)
+        return -1;
+    if (rpc_call(95u, request_wire, (uint32_t)request_length, &response_wire, &response_length) != 0) {
+        free(response_wire);
+        return -1;
+    }
+    int result = corex_generated_decode_cudaIpcCloseMemHandle_response(response_wire, response_length, response);
+    free(response_wire);
+    return result;
+}
+typedef struct {
+    uint64_t pool;
+    int32_t handle_type;
+    uint32_t flags;
+} CorexGeneratedcudaMemPoolExportToShareableHandleRequest;
+static inline int corex_generated_encode_cudaMemPoolExportToShareableHandle_request(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaMemPoolExportToShareableHandleRequest *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 16u) return -1;
+    size_t position = 0;
+    corex_protocol_write_u64(output, &position, (uint64_t)value->pool);
+    corex_protocol_write_u32(output, &position, (uint32_t)value->handle_type);
+    corex_protocol_write_u32(output, &position, (uint32_t)value->flags);
+    *encoded_length = position;
+    return position <= 16u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaMemPoolExportToShareableHandle_request(const unsigned char *input, size_t length, CorexGeneratedcudaMemPoolExportToShareableHandleRequest *value)
+{
+    if (!input || !value || length != 16u) return -1;
+    size_t position = 0;
+    uint64_t pool_wire; if (corex_protocol_take_u64(input, length, &position, &pool_wire) != 0) return -1; value->pool = (uint64_t)pool_wire;
+    uint32_t handle_type_wire; if (corex_protocol_take_u32(input, length, &position, &handle_type_wire) != 0) return -1; value->handle_type = (int32_t)handle_type_wire;
+    uint32_t flags_wire; if (corex_protocol_take_u32(input, length, &position, &flags_wire) != 0) return -1; value->flags = (uint32_t)flags_wire;
+    return position == length ? 0 : -1;
+}
+typedef struct {
+    uint32_t token_length;
+    uint8_t token[COREX_GENERATED_CUDAMEMPOOLEXPORTTOSHAREABLEHANDLE_RESPONSE_TOKEN_MAX_BYTES];
+} CorexGeneratedcudaMemPoolExportToShareableHandleResponse;
+static inline int corex_generated_encode_cudaMemPoolExportToShareableHandle_response(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaMemPoolExportToShareableHandleResponse *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 4u) return -1;
+    size_t position = 0;
+    if (value->token_length > COREX_GENERATED_CUDAMEMPOOLEXPORTTOSHAREABLEHANDLE_RESPONSE_TOKEN_MAX_BYTES) return -1;
+    if (position > capacity || capacity - position < 4u + value->token_length) return -1;
+    corex_protocol_write_u32(output, &position, value->token_length);
+    if (value->token_length) memcpy(output + position, value->token, value->token_length);
+    position += value->token_length;
+    *encoded_length = position;
+    return position <= 20u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaMemPoolExportToShareableHandle_response(const unsigned char *input, size_t length, CorexGeneratedcudaMemPoolExportToShareableHandleResponse *value)
+{
+    if (!input || !value || length < 4u || length > 20u) return -1;
+    size_t position = 0;
+    uint32_t token_length; if (corex_protocol_take_u32(input, length, &position, &token_length) != 0 || token_length > COREX_GENERATED_CUDAMEMPOOLEXPORTTOSHAREABLEHANDLE_RESPONSE_TOKEN_MAX_BYTES || token_length > length - position) return -1;
+    if (token_length) memcpy(value->token, input + position, token_length);
+    value->token_length = token_length; position += token_length;
+    return position == length ? 0 : -1;
+}
+static inline int corex_generated_call_cudaMemPoolExportToShareableHandle(CorexGeneratedRpcCall rpc_call, const CorexGeneratedcudaMemPoolExportToShareableHandleRequest *request, CorexGeneratedcudaMemPoolExportToShareableHandleResponse *response)
+{
+    unsigned char request_wire[16u];
+    size_t request_length = 0;
+    unsigned char *response_wire = NULL;
+    uint32_t response_length = 0;
+    if (!rpc_call || !request || !response ||
+        corex_generated_encode_cudaMemPoolExportToShareableHandle_request(request_wire, sizeof(request_wire), &request_length, request) != 0)
+        return -1;
+    if (rpc_call(96u, request_wire, (uint32_t)request_length, &response_wire, &response_length) != 0) {
+        free(response_wire);
+        return -1;
+    }
+    int result = corex_generated_decode_cudaMemPoolExportToShareableHandle_response(response_wire, response_length, response);
+    free(response_wire);
+    return result;
+}
+typedef struct {
+    uint32_t token_length;
+    uint8_t token[COREX_GENERATED_CUDAMEMPOOLIMPORTFROMSHAREABLEHANDLE_REQUEST_TOKEN_MAX_BYTES];
+    int32_t handle_type;
+    uint32_t flags;
+} CorexGeneratedcudaMemPoolImportFromShareableHandleRequest;
+static inline int corex_generated_encode_cudaMemPoolImportFromShareableHandle_request(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaMemPoolImportFromShareableHandleRequest *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 12u) return -1;
+    size_t position = 0;
+    if (value->token_length > COREX_GENERATED_CUDAMEMPOOLIMPORTFROMSHAREABLEHANDLE_REQUEST_TOKEN_MAX_BYTES) return -1;
+    if (position > capacity || capacity - position < 4u + value->token_length) return -1;
+    corex_protocol_write_u32(output, &position, value->token_length);
+    if (value->token_length) memcpy(output + position, value->token, value->token_length);
+    position += value->token_length;
+    corex_protocol_write_u32(output, &position, (uint32_t)value->handle_type);
+    corex_protocol_write_u32(output, &position, (uint32_t)value->flags);
+    *encoded_length = position;
+    return position <= 28u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaMemPoolImportFromShareableHandle_request(const unsigned char *input, size_t length, CorexGeneratedcudaMemPoolImportFromShareableHandleRequest *value)
+{
+    if (!input || !value || length < 12u || length > 28u) return -1;
+    size_t position = 0;
+    uint32_t token_length; if (corex_protocol_take_u32(input, length, &position, &token_length) != 0 || token_length > COREX_GENERATED_CUDAMEMPOOLIMPORTFROMSHAREABLEHANDLE_REQUEST_TOKEN_MAX_BYTES || token_length > length - position) return -1;
+    if (token_length) memcpy(value->token, input + position, token_length);
+    value->token_length = token_length; position += token_length;
+    uint32_t handle_type_wire; if (corex_protocol_take_u32(input, length, &position, &handle_type_wire) != 0) return -1; value->handle_type = (int32_t)handle_type_wire;
+    uint32_t flags_wire; if (corex_protocol_take_u32(input, length, &position, &flags_wire) != 0) return -1; value->flags = (uint32_t)flags_wire;
+    return position == length ? 0 : -1;
+}
+typedef struct {
+    uint64_t pool;
+} CorexGeneratedcudaMemPoolImportFromShareableHandleResponse;
+static inline int corex_generated_encode_cudaMemPoolImportFromShareableHandle_response(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaMemPoolImportFromShareableHandleResponse *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 8u) return -1;
+    size_t position = 0;
+    corex_protocol_write_u64(output, &position, (uint64_t)value->pool);
+    *encoded_length = position;
+    return position <= 8u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaMemPoolImportFromShareableHandle_response(const unsigned char *input, size_t length, CorexGeneratedcudaMemPoolImportFromShareableHandleResponse *value)
+{
+    if (!input || !value || length != 8u) return -1;
+    size_t position = 0;
+    uint64_t pool_wire; if (corex_protocol_take_u64(input, length, &position, &pool_wire) != 0) return -1; value->pool = (uint64_t)pool_wire;
+    return position == length ? 0 : -1;
+}
+static inline int corex_generated_call_cudaMemPoolImportFromShareableHandle(CorexGeneratedRpcCall rpc_call, const CorexGeneratedcudaMemPoolImportFromShareableHandleRequest *request, CorexGeneratedcudaMemPoolImportFromShareableHandleResponse *response)
+{
+    unsigned char request_wire[28u];
+    size_t request_length = 0;
+    unsigned char *response_wire = NULL;
+    uint32_t response_length = 0;
+    if (!rpc_call || !request || !response ||
+        corex_generated_encode_cudaMemPoolImportFromShareableHandle_request(request_wire, sizeof(request_wire), &request_length, request) != 0)
+        return -1;
+    if (rpc_call(97u, request_wire, (uint32_t)request_length, &response_wire, &response_length) != 0) {
+        free(response_wire);
+        return -1;
+    }
+    int result = corex_generated_decode_cudaMemPoolImportFromShareableHandle_response(response_wire, response_length, response);
+    free(response_wire);
+    return result;
+}
+typedef struct {
+    uint64_t allocation;
+} CorexGeneratedcudaMemPoolExportPointerRequest;
+static inline int corex_generated_encode_cudaMemPoolExportPointer_request(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaMemPoolExportPointerRequest *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 8u) return -1;
+    size_t position = 0;
+    corex_protocol_write_u64(output, &position, (uint64_t)value->allocation);
+    *encoded_length = position;
+    return position <= 8u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaMemPoolExportPointer_request(const unsigned char *input, size_t length, CorexGeneratedcudaMemPoolExportPointerRequest *value)
+{
+    if (!input || !value || length != 8u) return -1;
+    size_t position = 0;
+    uint64_t allocation_wire; if (corex_protocol_take_u64(input, length, &position, &allocation_wire) != 0) return -1; value->allocation = (uint64_t)allocation_wire;
+    return position == length ? 0 : -1;
+}
+typedef struct {
+    uint32_t export_data_length;
+    uint8_t export_data[COREX_GENERATED_CUDAMEMPOOLEXPORTPOINTER_RESPONSE_EXPORT_DATA_MAX_BYTES];
+} CorexGeneratedcudaMemPoolExportPointerResponse;
+static inline int corex_generated_encode_cudaMemPoolExportPointer_response(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaMemPoolExportPointerResponse *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 4u) return -1;
+    size_t position = 0;
+    if (value->export_data_length > COREX_GENERATED_CUDAMEMPOOLEXPORTPOINTER_RESPONSE_EXPORT_DATA_MAX_BYTES) return -1;
+    if (position > capacity || capacity - position < 4u + value->export_data_length) return -1;
+    corex_protocol_write_u32(output, &position, value->export_data_length);
+    if (value->export_data_length) memcpy(output + position, value->export_data, value->export_data_length);
+    position += value->export_data_length;
+    *encoded_length = position;
+    return position <= 68u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaMemPoolExportPointer_response(const unsigned char *input, size_t length, CorexGeneratedcudaMemPoolExportPointerResponse *value)
+{
+    if (!input || !value || length < 4u || length > 68u) return -1;
+    size_t position = 0;
+    uint32_t export_data_length; if (corex_protocol_take_u32(input, length, &position, &export_data_length) != 0 || export_data_length > COREX_GENERATED_CUDAMEMPOOLEXPORTPOINTER_RESPONSE_EXPORT_DATA_MAX_BYTES || export_data_length > length - position) return -1;
+    if (export_data_length) memcpy(value->export_data, input + position, export_data_length);
+    value->export_data_length = export_data_length; position += export_data_length;
+    return position == length ? 0 : -1;
+}
+static inline int corex_generated_call_cudaMemPoolExportPointer(CorexGeneratedRpcCall rpc_call, const CorexGeneratedcudaMemPoolExportPointerRequest *request, CorexGeneratedcudaMemPoolExportPointerResponse *response)
+{
+    unsigned char request_wire[8u];
+    size_t request_length = 0;
+    unsigned char *response_wire = NULL;
+    uint32_t response_length = 0;
+    if (!rpc_call || !request || !response ||
+        corex_generated_encode_cudaMemPoolExportPointer_request(request_wire, sizeof(request_wire), &request_length, request) != 0)
+        return -1;
+    if (rpc_call(98u, request_wire, (uint32_t)request_length, &response_wire, &response_length) != 0) {
+        free(response_wire);
+        return -1;
+    }
+    int result = corex_generated_decode_cudaMemPoolExportPointer_response(response_wire, response_length, response);
+    free(response_wire);
+    return result;
+}
+typedef struct {
+    uint64_t pool;
+    uint32_t export_data_length;
+    uint8_t export_data[COREX_GENERATED_CUDAMEMPOOLIMPORTPOINTER_REQUEST_EXPORT_DATA_MAX_BYTES];
+} CorexGeneratedcudaMemPoolImportPointerRequest;
+static inline int corex_generated_encode_cudaMemPoolImportPointer_request(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaMemPoolImportPointerRequest *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 12u) return -1;
+    size_t position = 0;
+    corex_protocol_write_u64(output, &position, (uint64_t)value->pool);
+    if (value->export_data_length > COREX_GENERATED_CUDAMEMPOOLIMPORTPOINTER_REQUEST_EXPORT_DATA_MAX_BYTES) return -1;
+    if (position > capacity || capacity - position < 4u + value->export_data_length) return -1;
+    corex_protocol_write_u32(output, &position, value->export_data_length);
+    if (value->export_data_length) memcpy(output + position, value->export_data, value->export_data_length);
+    position += value->export_data_length;
+    *encoded_length = position;
+    return position <= 76u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaMemPoolImportPointer_request(const unsigned char *input, size_t length, CorexGeneratedcudaMemPoolImportPointerRequest *value)
+{
+    if (!input || !value || length < 12u || length > 76u) return -1;
+    size_t position = 0;
+    uint64_t pool_wire; if (corex_protocol_take_u64(input, length, &position, &pool_wire) != 0) return -1; value->pool = (uint64_t)pool_wire;
+    uint32_t export_data_length; if (corex_protocol_take_u32(input, length, &position, &export_data_length) != 0 || export_data_length > COREX_GENERATED_CUDAMEMPOOLIMPORTPOINTER_REQUEST_EXPORT_DATA_MAX_BYTES || export_data_length > length - position) return -1;
+    if (export_data_length) memcpy(value->export_data, input + position, export_data_length);
+    value->export_data_length = export_data_length; position += export_data_length;
+    return position == length ? 0 : -1;
+}
+typedef struct {
+    uint64_t allocation;
+    uint64_t bytes;
+} CorexGeneratedcudaMemPoolImportPointerResponse;
+static inline int corex_generated_encode_cudaMemPoolImportPointer_response(unsigned char *output, size_t capacity, size_t *encoded_length, const CorexGeneratedcudaMemPoolImportPointerResponse *value)
+{
+    if (!encoded_length || !value) return -1;
+    if (!output || capacity < 16u) return -1;
+    size_t position = 0;
+    corex_protocol_write_u64(output, &position, (uint64_t)value->allocation);
+    corex_protocol_write_u64(output, &position, (uint64_t)value->bytes);
+    *encoded_length = position;
+    return position <= 16u ? 0 : -1;
+}
+static inline int corex_generated_decode_cudaMemPoolImportPointer_response(const unsigned char *input, size_t length, CorexGeneratedcudaMemPoolImportPointerResponse *value)
+{
+    if (!input || !value || length != 16u) return -1;
+    size_t position = 0;
+    uint64_t allocation_wire; if (corex_protocol_take_u64(input, length, &position, &allocation_wire) != 0) return -1; value->allocation = (uint64_t)allocation_wire;
+    uint64_t bytes_wire; if (corex_protocol_take_u64(input, length, &position, &bytes_wire) != 0) return -1; value->bytes = (uint64_t)bytes_wire;
+    return position == length ? 0 : -1;
+}
+static inline int corex_generated_call_cudaMemPoolImportPointer(CorexGeneratedRpcCall rpc_call, const CorexGeneratedcudaMemPoolImportPointerRequest *request, CorexGeneratedcudaMemPoolImportPointerResponse *response)
+{
+    unsigned char request_wire[76u];
+    size_t request_length = 0;
+    unsigned char *response_wire = NULL;
+    uint32_t response_length = 0;
+    if (!rpc_call || !request || !response ||
+        corex_generated_encode_cudaMemPoolImportPointer_request(request_wire, sizeof(request_wire), &request_length, request) != 0)
+        return -1;
+    if (rpc_call(99u, request_wire, (uint32_t)request_length, &response_wire, &response_length) != 0) {
+        free(response_wire);
+        return -1;
+    }
+    int result = corex_generated_decode_cudaMemPoolImportPointer_response(response_wire, response_length, response);
     free(response_wire);
     return result;
 }

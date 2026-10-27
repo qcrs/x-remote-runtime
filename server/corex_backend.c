@@ -33,6 +33,10 @@ CUresult corex_backend_mem_info(size_t *free_bytes, size_t *total_bytes) { retur
 CUresult corex_backend_mem_alloc(CUdeviceptr *pointer, size_t bytes) { return cuMemAlloc(pointer, bytes); }
 CUresult corex_backend_mem_alloc_pitch(CUdeviceptr *pointer, size_t *pitch, size_t width, size_t height, unsigned int element_size) { return cuMemAllocPitch(pointer, pitch, width, height, element_size); }
 CUresult corex_backend_mem_free(CUdeviceptr pointer) { return cuMemFree(pointer); }
+CUresult corex_backend_ipc_mem_get_handle(CUipcMemHandle *handle, CUdeviceptr pointer) { return cuIpcGetMemHandle(handle, pointer); }
+CUresult corex_backend_ipc_mem_open(CUdeviceptr *pointer, CUipcMemHandle handle, unsigned int flags) { return cuIpcOpenMemHandle(pointer, handle, flags); }
+CUresult corex_backend_ipc_mem_close(CUdeviceptr pointer) { return cuIpcCloseMemHandle(pointer); }
+CUresult corex_backend_mem_get_address_range(CUdeviceptr *base, size_t *bytes, CUdeviceptr pointer) { return cuMemGetAddressRange(base, bytes, pointer); }
 CUresult corex_backend_host_alloc(void **pointer, size_t bytes) { return cuMemAllocHost(pointer, bytes); }
 CUresult corex_backend_host_free(void *pointer) { return cuMemFreeHost(pointer); }
 CUresult corex_backend_copy_h2d(CUdeviceptr dst, const void *src, size_t bytes) { return cuMemcpyHtoD(dst, src, bytes); }
@@ -89,6 +93,10 @@ CUresult corex_backend_device_default_pool(CUmemoryPool *pool, CUdevice device) 
 CUresult corex_backend_device_get_pool(CUmemoryPool *pool, CUdevice device) { return cuDeviceGetMemPool(pool,device); }
 CUresult corex_backend_device_set_pool(CUdevice device, CUmemoryPool pool) { return cuDeviceSetMemPool(device,pool); }
 CUresult corex_backend_pool_create(CUmemoryPool *pool, const CUmemPoolProps *props) { return cuMemPoolCreate(pool,props); }
+CUresult corex_backend_pool_export_handle(int *fd, CUmemoryPool pool, CUmemAllocationHandleType type, unsigned long long flags) { return cuMemPoolExportToShareableHandle(fd,pool,type,flags); }
+CUresult corex_backend_pool_import_handle(CUmemoryPool *pool, int fd, CUmemAllocationHandleType type, unsigned long long flags) { return cuMemPoolImportFromShareableHandle(pool,(void *)(intptr_t)fd,type,flags); }
+CUresult corex_backend_pool_export_pointer(CUmemPoolPtrExportData *data, CUdeviceptr pointer) { return cuMemPoolExportPointer(data,pointer); }
+CUresult corex_backend_pool_import_pointer(CUdeviceptr *pointer, CUmemoryPool pool, CUmemPoolPtrExportData *data) { return cuMemPoolImportPointer(pointer,pool,data); }
 CUresult corex_backend_pool_destroy(CUmemoryPool pool) { return cuMemPoolDestroy(pool); }
 CUresult corex_backend_pool_trim(CUmemoryPool pool, size_t bytes)
 {

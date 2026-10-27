@@ -9,7 +9,9 @@ application + compiler-generated CUDA ABI
   -> public libcorex_remote_cudart.so.1
   -> one process-owned RuntimeContext
   -> CRX9/V3 socket requests and responses
-  -> connection-owned ServerSession
+  -> server listener and shared-resource broker
+  -> one worker process per connection
+  -> worker-owned ServerSession and CoreX context
   -> corex_backend (statically linked Driver seam)
   -> CoreX Driver / MR-V100
 ```
@@ -51,9 +53,37 @@ handwritten. The registry dispatches into
 [ServerSession handlers](../server/runtime_server.c), which validate requests and
 resolve IDs before calling the [CoreX backend](../server/corex_backend.c).
 The seam owns direct Driver calls; the client DSO has no native Driver/Runtime
-link dependency. The server currently serves one connection at a time in one
-native device/context, then cleans it and recreates the context for the next
-session. This is not concurrent multi-client scheduling.
+link dependency. The listener accepts up to `MAX_WORKERS` concurrent connections
+and forks one worker process for each. Every worker owns one CoreX context and
+one `ServerSession`; the session's allocations, streams, events, modules, pools,
+transfers, graphs and client generations remain isolated. Workers use private
+Unix `SOCK_SEQPACKET` channels to ask the listener to transfer descriptors and
+maintain shared-resource references. The listener does not merge session
+registries.
+
+This process boundary follows measured CoreX 4.4 behavior. The native same-
+process two-context probe passes context creation, pool import/access and
+independent allocations in each context, but `cuMemPoolImportPointer` in the
+second context returns 801. The corresponding cross-process pool and pointer
+import passes with data checks. Separate worker processes therefore match the
+sharing mode CoreX supports. See the native probe output in
+`evidence/m11/shared-resources-20261027/`.
+
+The listener tracks each exported resource's owner worker and imported-reference
+count. When an exporter connection ends, its worker marks exports as closing and
+waits for importers to close or disconnect before destroying its context. Abrupt
+importer loss is detected through the worker channel; the listener drops that
+worker's outstanding references. POSIX pool descriptors move between workers
+with `SCM_RIGHTS`; clients receive an endpoint-minted token in a local descriptor,
+not a native server descriptor. Ordinary IPC mapping identity still uses
+generation-tagged fake VA, and pool pointers use session-local AllocationIDs.
+CoreX allows an imported pool handle to be destroyed while an imported pointer
+remains usable and freeable, so pool identity and mapping lifetime retire
+independently.
+
+The listener and broker remain a single event loop, and worker capacity is
+bounded. Shared ownership is implemented only for explicit IPC-memory and
+memory-pool handle paths; other session resources remain private.
 
 ## Identity and lifetime
 
@@ -64,6 +94,7 @@ session. This is not concurrent multi-client scheduling.
 | EventID | generation-tagged token and recorded frontier | session owns native event; record/wait propagates dependencies |
 | ModuleID / KernelID | compiler or controlled/library registration tokens and ABI metadata | module owns native code/global storage; kernels refer to module; unload drains work and invalidates kernels/aliases |
 | PoolID | generation-tagged default/current/custom token | native device-zero pool; destruction invalidates pool token while measured native semantics allow live allocations to survive |
+| Shared resource handle | bounded IPC bytes or endpoint-minted POSIX-FD token | listener broker owns native descriptor/handle identity and per-worker references; exporter worker waits for imports before context teardown |
 | GraphID / NodeID / GraphExecID | generation-tagged monotonic graph tokens and parameter/resource snapshots | session owns native DAG/node/exec records; executable snapshots survive source graph destruction but do not retain ordinary resource owners |
 | TransferID | hidden transfer record with host destination, generation and frontier | session owns staging and completion event independently of allocation retirement |
 
@@ -82,10 +113,12 @@ client synchronization/query/frontier retirement boundaries, not simply when a
 server submission returns. Stream/event/legacy-default-stream frontiers preserve
 causal ordering across these hidden transfers. Transport failure invalidates
 pending D2H without writing old results into host memory. Reset drains work and
-closes the session; EOF also triggers server cleanup. Cleanup ends capture and
-retires graphs/execs, stream work, transfer staging, events/streams, allocations,
-modules/kernels and custom pools before context recreation. Default pool settings
-are restored for session isolation.
+closes the session; EOF also triggers server cleanup. Worker cleanup first closes
+imported mappings and releases their broker references, then marks owned exports
+as closing and waits for importing workers. It subsequently retires graphs/execs,
+stream work, transfer staging, events/streams, allocations, modules/kernels and
+custom pools before destroying that worker's context. Default pool settings are
+restored for session isolation.
 
 Native Graphs and bounded capture reuse these registries, launch serializers and
 frontiers. Graph allocation reservations, executable ownership, child graphs and

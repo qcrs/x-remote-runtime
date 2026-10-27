@@ -1,0 +1,15 @@
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -I/usr/local/corex-4.4.0/include -Iinclude/internal -Iinclude/generated server/runtime_server.c server/corex_backend.c src/corex_metadata.c -L/usr/local/corex-4.4.0/lib64 -Wl,-rpath,/usr/local/corex-4.4.0/lib64 -lcuda -o /tmp/m11-ipc-build/bin/runtime_server
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -fPIC -Iinclude/internal -Iinclude/generated -pthread -c src/corex_remote_cuda.c -o /tmp/m11-ipc-build/obj/corex_remote_cuda.o
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -fPIC -Iinclude/internal -pthread -c src/corex_runtime_context.c -o /tmp/m11-ipc-build/obj/corex_runtime_context.o
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -fPIC -Iinclude/internal -c src/corex_launch_config.c -o /tmp/m11-ipc-build/obj/corex_launch_config.o
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -fPIC -fvisibility=hidden -Iinclude/internal -c src/corex_fatbin_runtime.c -o /tmp/m11-ipc-build/obj/corex_fatbin_runtime.o
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -fPIC -fvisibility=hidden -Iinclude/internal -c src/corex_metadata.c -o /tmp/m11-ipc-build/obj/corex_metadata.o
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -fPIC -I/usr/local/corex-4.4.0/include -Iinclude/internal -c src/corex_device_api.c -o /tmp/m11-ipc-build/obj/corex_device_api.o
+gcc -shared -Wl,-z,defs -Wl,-soname,libcorex_remote_cudart.so.1 -Wl,--version-script=packaging/corex_remote_cudart.map /tmp/m11-ipc-build/obj/corex_remote_cuda.o /tmp/m11-ipc-build/obj/corex_runtime_context.o /tmp/m11-ipc-build/obj/corex_launch_config.o /tmp/m11-ipc-build/obj/corex_device_api.o /tmp/m11-ipc-build/obj/corex_fatbin_runtime.o /tmp/m11-ipc-build/obj/corex_metadata.o -ldl -lm -pthread -o /tmp/m11-ipc-build/lib/libcorex_remote_cudart.so.1.1.0
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -I/usr/local/corex-4.4.0/include tests/integration/ipc_memory.c -L/tmp/m11-ipc-build/lib -Wl,-rpath,/tmp/m11-ipc-build/lib -lcorex_remote_cudart -o /tmp/m11-ipc-build/bin/ipc_memory
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -Iinclude/internal tests/protocol/protocol_golden.c -o /tmp/m11-ipc-build/bin/protocol_golden_test
+/tmp/m11-ipc-build/bin/protocol_golden_test
+python3 scripts/verify-abi.py /tmp/m11-ipc-build/lib/libcorex_remote_cudart.so.1.1.0 packaging/EXPECTED-EXPORTED-FUNCTIONS.txt
+COREX_REMOTE_BIND=127.0.0.1 COREX_REMOTE_PORT=50080 /tmp/m11-ipc-build/bin/runtime_server
+COREX_REMOTE_HOST=127.0.0.1 COREX_REMOTE_PORT=50080 /tmp/m11-ipc-build/bin/ipc_memory
+INTERRUPT server after client completion (Ctrl-C)

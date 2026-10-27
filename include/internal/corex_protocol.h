@@ -151,7 +151,14 @@ typedef enum {
     OP_GRAPH_MEM_SET = 90,
     OP_GRAPH_MEM_TRIM = 91,
     OP_FUNCTION_INFO        = 92,
-    OP__COUNT               = 93,
+    OP_IPC_GET_MEM_HANDLE   = 93,
+    OP_IPC_OPEN_MEM_HANDLE  = 94,
+    OP_IPC_CLOSE_MEM_HANDLE = 95,
+    OP_POOL_EXPORT_HANDLE   = 96,
+    OP_POOL_IMPORT_HANDLE   = 97,
+    OP_POOL_EXPORT_POINTER  = 98,
+    OP_POOL_IMPORT_POINTER  = 99,
+    OP__COUNT               = 100,
 } CorexProtocolOpcode;
 
 #define CRX_HELLO_SCHEMA_VERSION 1u

@@ -1,0 +1,47 @@
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5424:16: error: initialized field overwritten [-Werror=override-init]
+ 5424 |     [opcode] = {function, capability},
+      |                ^
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5372:43: note: in expansion of macro ‘REGISTRY_ENTRY’
+ 5372 | #define SERVER_REGISTRY_DUPLICATE_TEST(X) X(OP_ALLOC, handle_alloc, CRX_CAP_LINEAR_MEMORY)
+      |                                           ^
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5421:5: note: in expansion of macro ‘SERVER_REGISTRY_DUPLICATE_TEST’
+ 5421 |     SERVER_REGISTRY_DUPLICATE_TEST(X)
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5426:5: note: in expansion of macro ‘SERVER_HANDLER_REGISTRY’
+ 5426 |     SERVER_HANDLER_REGISTRY(REGISTRY_ENTRY)
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5424:16: note: (near initialization for ‘g_handlers[1]’)
+ 5424 |     [opcode] = {function, capability},
+      |                ^
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5372:43: note: in expansion of macro ‘REGISTRY_ENTRY’
+ 5372 | #define SERVER_REGISTRY_DUPLICATE_TEST(X) X(OP_ALLOC, handle_alloc, CRX_CAP_LINEAR_MEMORY)
+      |                                           ^
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5421:5: note: in expansion of macro ‘SERVER_REGISTRY_DUPLICATE_TEST’
+ 5421 |     SERVER_REGISTRY_DUPLICATE_TEST(X)
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5426:5: note: in expansion of macro ‘SERVER_HANDLER_REGISTRY’
+ 5426 |     SERVER_HANDLER_REGISTRY(REGISTRY_ENTRY)
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+/home/lvtong/corex-remote-runtime/server/runtime_server.c: In function ‘server_registry_validate’:
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5433:58: error: duplicate case value
+ 5433 | #define UNIQUE_OPCODE_CASE(opcode, function, capability) case opcode: break;
+      |                                                          ^~~~
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5372:43: note: in expansion of macro ‘UNIQUE_OPCODE_CASE’
+ 5372 | #define SERVER_REGISTRY_DUPLICATE_TEST(X) X(OP_ALLOC, handle_alloc, CRX_CAP_LINEAR_MEMORY)
+      |                                           ^
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5421:5: note: in expansion of macro ‘SERVER_REGISTRY_DUPLICATE_TEST’
+ 5421 |     SERVER_REGISTRY_DUPLICATE_TEST(X)
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5435:9: note: in expansion of macro ‘SERVER_HANDLER_REGISTRY’
+ 5435 |         SERVER_HANDLER_REGISTRY(UNIQUE_OPCODE_CASE)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5433:58: note: previously used here
+ 5433 | #define UNIQUE_OPCODE_CASE(opcode, function, capability) case opcode: break;
+      |                                                          ^~~~
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5377:5: note: in expansion of macro ‘UNIQUE_OPCODE_CASE’
+ 5377 |     X(OP_ALLOC, handle_alloc, CRX_CAP_LINEAR_MEMORY) \
+      |     ^
+/home/lvtong/corex-remote-runtime/server/runtime_server.c:5435:9: note: in expansion of macro ‘SERVER_HANDLER_REGISTRY’
+ 5435 |         SERVER_HANDLER_REGISTRY(UNIQUE_OPCODE_CASE)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors

@@ -1,0 +1,8 @@
+Date: 2026-10-27
+Architecture: aarch64
+Compiler: gcc 11.4.0
+CoreX SDK: /usr/local/corex-4.4.0
+Backend: Iluvatar MR-V100
+Transport: independent client processes over localhost TCP / CRX9 v3
+Server port: 50080
+Server and client binaries were built under /tmp/m11-ipc-build; repository build/ and dist/ were not changed.

@@ -37,10 +37,25 @@ CUresult corex_backend_mem_alloc_pitch(CUdeviceptr *pointer, size_t *pitch,
                                         size_t width, size_t height,
                                         unsigned int element_size);
 CUresult corex_backend_mem_free(CUdeviceptr pointer);
+CUresult corex_backend_ipc_mem_get_handle(CUipcMemHandle *handle, CUdeviceptr pointer);
+CUresult corex_backend_ipc_mem_open(CUdeviceptr *pointer, CUipcMemHandle handle, unsigned int flags);
+CUresult corex_backend_ipc_mem_close(CUdeviceptr pointer);
+CUresult corex_backend_mem_get_address_range(CUdeviceptr *base, size_t *bytes, CUdeviceptr pointer);
 CUresult corex_backend_device_default_pool(CUmemoryPool *pool, CUdevice device);
 CUresult corex_backend_device_get_pool(CUmemoryPool *pool, CUdevice device);
 CUresult corex_backend_device_set_pool(CUdevice device, CUmemoryPool pool);
 CUresult corex_backend_pool_create(CUmemoryPool *pool, const CUmemPoolProps *props);
+CUresult corex_backend_pool_export_handle(int *fd, CUmemoryPool pool,
+                                          CUmemAllocationHandleType handle_type,
+                                          unsigned long long flags);
+CUresult corex_backend_pool_import_handle(CUmemoryPool *pool, int fd,
+                                          CUmemAllocationHandleType handle_type,
+                                          unsigned long long flags);
+CUresult corex_backend_pool_export_pointer(CUmemPoolPtrExportData *data,
+                                           CUdeviceptr pointer);
+CUresult corex_backend_pool_import_pointer(CUdeviceptr *pointer,
+                                           CUmemoryPool pool,
+                                           CUmemPoolPtrExportData *data);
 CUresult corex_backend_pool_destroy(CUmemoryPool pool);
 CUresult corex_backend_pool_trim(CUmemoryPool pool, size_t bytes);
 CUresult corex_backend_pool_get_attribute(CUmemoryPool pool, CUmemPool_attribute attr, void *value);

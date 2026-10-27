@@ -7,13 +7,19 @@
 #include "corex_protocol.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <netinet/in.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
+#include <sys/random.h>
 #include <sys/socket.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #define PORT    50051
@@ -41,6 +47,11 @@ static int configured_port(void)
 #define MAX_TRANSFERS 128
 #define MAX_ARGS     32
 #define MAX_POOLS    32
+#define MAX_WORKERS  128
+#define MAX_SHARED_POOLS 512
+#define MAX_BROKER_USES 1024
+#define MAX_SHARED_IPC 512
+#define MAX_BROKER_IPC_USES 1024
 #define MAX_PAYLOAD  (64u * 1024u * 1024u)
 
 #define STREAM_STATE_READY   0u
@@ -59,6 +70,12 @@ typedef struct {
     uint64_t parent_module_id; /* zero: owned allocation, otherwise module-owned */
     uint64_t graph_id;
     int graph_active, graph_paired;
+    int ipc_imported;
+    int pool_imported_pointer;
+    int pool_imported_allocation;
+    uint64_t pool_id;
+    CUdeviceptr ipc_open_ptr;
+    unsigned char ipc_handle[64];
     uint32_t layout_kind;
     size_t width;
     size_t height;
@@ -107,6 +124,10 @@ typedef struct {
     uint64_t id;
     CUmemoryPool pool;
     int is_default;
+    int is_shared_import;
+    uint32_t imported_pointer_refs;
+    uint32_t imported_allocation_refs;
+    unsigned char shared_token[16];
 } PoolEntry;
 
 typedef struct {
@@ -171,6 +192,28 @@ static CUcontext g_ctx = NULL;
 static CUdevice g_device = 0;
 static uint32_t g_backend_version = 0;
 static int g_memory_pools_supported = 0;
+static int g_broker_fd = -1;
+static int g_random_fd = -1;
+
+enum { BROKER_REGISTER = 1, BROKER_IMPORT = 2, BROKER_RELEASE_IMPORT = 3,
+       BROKER_OWNER_RELEASE_WAIT = 4, BROKER_IPC_REGISTER = 5,
+       BROKER_IPC_IMPORT = 6, BROKER_IPC_RELEASE_IMPORT = 7 };
+typedef struct {
+    uint32_t operation, status;
+    unsigned char token[16];
+    unsigned char ipc_handle[64];
+} BrokerPacket;
+typedef struct { int used; unsigned char token[16]; int fd; pid_t owner_pid; uint32_t import_refs; int owner_released; } SharedPoolEntry;
+typedef struct { int used; unsigned char handle[64]; pid_t owner_pid; uint32_t import_refs; int owner_released; } SharedIpcEntry;
+typedef struct { int used; pid_t worker_pid; int fd; int waiting_for_owner; } WorkerChannel;
+typedef struct { int used; pid_t worker_pid; unsigned char token[16]; uint32_t count; } BrokerUse;
+typedef struct { int used; pid_t worker_pid; unsigned char handle[64]; uint32_t count; } BrokerIpcUse;
+static SharedPoolEntry g_shared_pools[MAX_SHARED_POOLS];
+static SharedIpcEntry g_shared_ipc[MAX_SHARED_IPC];
+static WorkerChannel g_worker_channels[MAX_WORKERS];
+static BrokerUse g_broker_uses[MAX_BROKER_USES];
+static BrokerIpcUse g_broker_ipc_uses[MAX_BROKER_IPC_USES];
+
 static int send_response(int fd, uint32_t opcode, uint32_t req_id,
                          uint32_t status, const void *payload, uint32_t payload_len);
 
@@ -296,6 +339,418 @@ static int send_response(
         return -1;
 
     return 0;
+}
+
+static int broker_send_packet(int fd, const BrokerPacket *packet, int passed_fd)
+{
+    struct iovec iov = {.iov_base = (void *)packet, .iov_len = sizeof(*packet)};
+    char control[CMSG_SPACE(sizeof(int))] = {0};
+    struct msghdr message = {.msg_iov = &iov, .msg_iovlen = 1};
+    if (passed_fd >= 0) {
+        message.msg_control = control;
+        message.msg_controllen = sizeof(control);
+        struct cmsghdr *header = CMSG_FIRSTHDR(&message);
+        header->cmsg_level = SOL_SOCKET;
+        header->cmsg_type = SCM_RIGHTS;
+        header->cmsg_len = CMSG_LEN(sizeof(int));
+        memcpy(CMSG_DATA(header), &passed_fd, sizeof(passed_fd));
+    }
+    return sendmsg(fd, &message, MSG_NOSIGNAL) == (ssize_t)sizeof(*packet) ? 0 : -1;
+}
+
+static int broker_receive_packet(int fd, BrokerPacket *packet, int *received_fd)
+{
+    struct iovec iov = {.iov_base = packet, .iov_len = sizeof(*packet)};
+    char control[CMSG_SPACE(sizeof(int))] = {0};
+    struct msghdr message = {
+        .msg_iov = &iov,
+        .msg_iovlen = 1,
+        .msg_control = control,
+        .msg_controllen = sizeof(control),
+    };
+    *received_fd = -1;
+    ssize_t bytes = recvmsg(fd, &message, MSG_CMSG_CLOEXEC);
+    if (bytes != (ssize_t)sizeof(*packet))
+        return -1;
+    for (struct cmsghdr *header = CMSG_FIRSTHDR(&message); header;
+         header = CMSG_NXTHDR(&message, header)) {
+        if (header->cmsg_level == SOL_SOCKET && header->cmsg_type == SCM_RIGHTS &&
+            header->cmsg_len == CMSG_LEN(sizeof(int))) {
+            if (*received_fd >= 0) {
+                close(*received_fd);
+                return -1;
+            }
+            memcpy(received_fd, CMSG_DATA(header), sizeof(*received_fd));
+        }
+    }
+    return 0;
+}
+
+static int worker_broker_call(uint32_t operation, unsigned char token[16],
+                              int passed_fd, int *received_fd)
+{
+    if (g_broker_fd < 0)
+        return ST_INTERNAL;
+    BrokerPacket request = {.operation = operation};
+    if (token)
+        memcpy(request.token, token, sizeof(request.token));
+    if (broker_send_packet(g_broker_fd, &request, passed_fd) != 0)
+        return ST_INTERNAL;
+    BrokerPacket response;
+    int fd = -1;
+    if (broker_receive_packet(g_broker_fd, &response, &fd) != 0)
+        return ST_INTERNAL;
+    if (token && response.status == ST_OK && operation == BROKER_REGISTER)
+        memcpy(token, response.token, sizeof(response.token));
+    if (received_fd)
+        *received_fd = fd;
+    else if (fd >= 0)
+        close(fd);
+    return (int)response.status;
+}
+
+static int worker_broker_ipc_call(uint32_t operation, const unsigned char handle[64])
+{
+    if (g_broker_fd < 0 || !handle)
+        return ST_INTERNAL;
+    BrokerPacket request = {.operation = operation};
+    memcpy(request.ipc_handle, handle, sizeof(request.ipc_handle));
+    if (broker_send_packet(g_broker_fd, &request, -1) != 0)
+        return ST_INTERNAL;
+    BrokerPacket response;
+    int received_fd = -1;
+    if (broker_receive_packet(g_broker_fd, &response, &received_fd) != 0)
+        return ST_INTERNAL;
+    if (received_fd >= 0)
+        close(received_fd);
+    return (int)response.status;
+}
+
+static int token_equal(const unsigned char left[16], const unsigned char right[16])
+{
+    return memcmp(left, right, 16) == 0;
+}
+
+static SharedPoolEntry *broker_find_pool(const unsigned char token[16])
+{
+    for (size_t i = 0; i < MAX_SHARED_POOLS; ++i)
+        if (g_shared_pools[i].used && token_equal(g_shared_pools[i].token, token))
+            return &g_shared_pools[i];
+    return NULL;
+}
+
+static void broker_remove_pool(SharedPoolEntry *entry)
+{
+    if (!entry || !entry->used)
+        return;
+    close(entry->fd);
+    memset(entry, 0, sizeof(*entry));
+}
+
+static SharedIpcEntry *broker_find_ipc(const unsigned char handle[64])
+{
+    for (size_t i = 0; i < MAX_SHARED_IPC; ++i)
+        if (g_shared_ipc[i].used &&
+            memcmp(g_shared_ipc[i].handle, handle, sizeof(g_shared_ipc[i].handle)) == 0)
+            return &g_shared_ipc[i];
+    return NULL;
+}
+
+static BrokerUse *broker_find_use(pid_t worker_pid, const unsigned char token[16])
+{
+    for (size_t i = 0; i < MAX_BROKER_USES; ++i)
+        if (g_broker_uses[i].used && g_broker_uses[i].worker_pid == worker_pid &&
+            token_equal(g_broker_uses[i].token, token))
+            return &g_broker_uses[i];
+    return NULL;
+}
+
+static int broker_add_use(pid_t worker_pid, const unsigned char token[16])
+{
+    BrokerUse *use = broker_find_use(worker_pid, token);
+    if (use) {
+        if (use->count == UINT32_MAX)
+            return -1;
+        ++use->count;
+        return 0;
+    }
+    for (size_t i = 0; i < MAX_BROKER_USES; ++i) {
+        if (!g_broker_uses[i].used) {
+            g_broker_uses[i].used = 1;
+            g_broker_uses[i].worker_pid = worker_pid;
+            g_broker_uses[i].count = 1;
+            memcpy(g_broker_uses[i].token, token, 16);
+            return 0;
+        }
+    }
+    return -1;
+}
+
+static BrokerIpcUse *broker_find_ipc_use(pid_t worker_pid, const unsigned char handle[64])
+{
+    for (size_t i = 0; i < MAX_BROKER_IPC_USES; ++i)
+        if (g_broker_ipc_uses[i].used && g_broker_ipc_uses[i].worker_pid == worker_pid &&
+            memcmp(g_broker_ipc_uses[i].handle, handle, 64) == 0)
+            return &g_broker_ipc_uses[i];
+    return NULL;
+}
+
+static int broker_add_ipc_use(pid_t worker_pid, const unsigned char handle[64])
+{
+    BrokerIpcUse *use = broker_find_ipc_use(worker_pid, handle);
+    if (use) {
+        if (use->count == UINT32_MAX)
+            return -1;
+        ++use->count;
+        return 0;
+    }
+    for (size_t i = 0; i < MAX_BROKER_IPC_USES; ++i) {
+        if (!g_broker_ipc_uses[i].used) {
+            g_broker_ipc_uses[i].used = 1;
+            g_broker_ipc_uses[i].worker_pid = worker_pid;
+            g_broker_ipc_uses[i].count = 1;
+            memcpy(g_broker_ipc_uses[i].handle, handle, 64);
+            return 0;
+        }
+    }
+    return -1;
+}
+
+static int broker_owner_drained(pid_t owner_pid)
+{
+    for (size_t i = 0; i < MAX_SHARED_POOLS; ++i)
+        if (g_shared_pools[i].used && g_shared_pools[i].owner_pid == owner_pid &&
+            g_shared_pools[i].import_refs)
+            return 0;
+    for (size_t i = 0; i < MAX_SHARED_IPC; ++i)
+        if (g_shared_ipc[i].used && g_shared_ipc[i].owner_pid == owner_pid &&
+            g_shared_ipc[i].import_refs)
+            return 0;
+    for (size_t i = 0; i < MAX_SHARED_POOLS; ++i)
+        if (g_shared_pools[i].used && g_shared_pools[i].owner_pid == owner_pid)
+            broker_remove_pool(&g_shared_pools[i]);
+    for (size_t i = 0; i < MAX_SHARED_IPC; ++i)
+        if (g_shared_ipc[i].used && g_shared_ipc[i].owner_pid == owner_pid)
+            memset(&g_shared_ipc[i], 0, sizeof(g_shared_ipc[i]));
+    return 1;
+}
+
+static int broker_send_worker_response(pid_t worker_pid, uint32_t status)
+{
+    for (size_t i = 0; i < MAX_WORKERS; ++i) {
+        WorkerChannel *worker = &g_worker_channels[i];
+        if (worker->used && worker->worker_pid == worker_pid && worker->waiting_for_owner) {
+            BrokerPacket response = {.operation = BROKER_OWNER_RELEASE_WAIT, .status = status};
+            worker->waiting_for_owner = 0;
+            return broker_send_packet(worker->fd, &response, -1);
+        }
+    }
+    return -1;
+}
+
+static void broker_maybe_finish_owner(pid_t owner_pid)
+{
+    int waiting = 0;
+    for (size_t i = 0; i < MAX_WORKERS; ++i)
+        if (g_worker_channels[i].used && g_worker_channels[i].worker_pid == owner_pid &&
+            g_worker_channels[i].waiting_for_owner)
+            waiting = 1;
+    if (waiting && broker_owner_drained(owner_pid))
+        (void)broker_send_worker_response(owner_pid, ST_OK);
+}
+
+static int broker_generate_token(unsigned char token[16])
+{
+    for (unsigned attempt = 0; attempt < 8; ++attempt) {
+        size_t offset = 0;
+        while (offset < 16) {
+            ssize_t count = read(g_random_fd, token + offset, 16 - offset);
+            if (count < 0 && errno == EINTR)
+                continue;
+            if (count <= 0)
+                return -1;
+            offset += (size_t)count;
+        }
+        unsigned char any = 0;
+        for (size_t i = 0; i < 16; ++i)
+            any |= token[i];
+        if (any && !broker_find_pool(token))
+            return 0;
+    }
+    return -1;
+}
+
+static int broker_handle_worker_request(size_t worker_index)
+{
+    WorkerChannel *worker = &g_worker_channels[worker_index];
+    BrokerPacket request = {0}, response = {0};
+    int passed_fd = -1;
+    if (broker_receive_packet(worker->fd, &request, &passed_fd) != 0)
+        return -1;
+    response.operation = request.operation;
+    response.status = ST_BAD_REQUEST;
+
+    if (request.operation == BROKER_REGISTER && passed_fd >= 0) {
+        SharedPoolEntry *slot = NULL;
+        for (size_t i = 0; i < MAX_SHARED_POOLS; ++i)
+            if (!g_shared_pools[i].used) { slot = &g_shared_pools[i]; break; }
+        if (slot && broker_generate_token(response.token) == 0) {
+            slot->used = 1;
+            slot->fd = passed_fd;
+            slot->owner_pid = worker->worker_pid;
+            memcpy(slot->token, response.token, sizeof(slot->token));
+            passed_fd = -1;
+            response.status = ST_OK;
+        } else {
+            response.status = ST_NO_RESOURCE;
+        }
+    } else if (request.operation == BROKER_IMPORT && passed_fd < 0) {
+        SharedPoolEntry *entry = broker_find_pool(request.token);
+        if (!entry || entry->owner_released) {
+            response.status = ST_NOT_FOUND;
+        } else if (entry->import_refs == UINT32_MAX ||
+                   broker_add_use(worker->worker_pid, request.token) != 0) {
+            response.status = ST_NO_RESOURCE;
+        } else {
+            ++entry->import_refs;
+            response.status = ST_OK;
+            int send_result = broker_send_packet(worker->fd, &response, entry->fd);
+            if (send_result != 0) {
+                BrokerUse *use = broker_find_use(worker->worker_pid, request.token);
+                if (use && --use->count == 0) memset(use, 0, sizeof(*use));
+                --entry->import_refs;
+                return -1;
+            }
+            return 0;
+        }
+    } else if (request.operation == BROKER_RELEASE_IMPORT && passed_fd < 0) {
+        SharedPoolEntry *entry = broker_find_pool(request.token);
+        BrokerUse *use = broker_find_use(worker->worker_pid, request.token);
+        if (entry && use && use->count) {
+            --entry->import_refs;
+            if (--use->count == 0)
+                memset(use, 0, sizeof(*use));
+            response.status = ST_OK;
+            pid_t owner_pid = entry->owner_pid;
+            if (entry->owner_released && entry->import_refs == 0)
+                broker_remove_pool(entry);
+            (void)broker_send_packet(worker->fd, &response, -1);
+            broker_maybe_finish_owner(owner_pid);
+            return 0;
+        }
+        response.status = ST_NOT_FOUND;
+    } else if (request.operation == BROKER_OWNER_RELEASE_WAIT && passed_fd < 0) {
+        for (size_t i = 0; i < MAX_SHARED_POOLS; ++i)
+            if (g_shared_pools[i].used && g_shared_pools[i].owner_pid == worker->worker_pid)
+                g_shared_pools[i].owner_released = 1;
+        for (size_t i = 0; i < MAX_SHARED_IPC; ++i)
+            if (g_shared_ipc[i].used && g_shared_ipc[i].owner_pid == worker->worker_pid)
+                g_shared_ipc[i].owner_released = 1;
+        if (broker_owner_drained(worker->worker_pid)) {
+            response.status = ST_OK;
+        } else {
+            worker->waiting_for_owner = 1;
+            return 0;
+        }
+    } else if (request.operation == BROKER_IPC_REGISTER && passed_fd < 0) {
+        SharedIpcEntry *entry = broker_find_ipc(request.ipc_handle);
+        if (entry) {
+            response.status = entry->owner_pid == worker->worker_pid ? ST_OK : ST_BAD_REQUEST;
+        } else {
+            for (size_t i = 0; i < MAX_SHARED_IPC; ++i)
+                if (!g_shared_ipc[i].used) { entry = &g_shared_ipc[i]; break; }
+            if (entry) {
+                entry->used = 1;
+                entry->owner_pid = worker->worker_pid;
+                memcpy(entry->handle, request.ipc_handle, sizeof(entry->handle));
+                response.status = ST_OK;
+            } else {
+                response.status = ST_NO_RESOURCE;
+            }
+        }
+    } else if (request.operation == BROKER_IPC_IMPORT && passed_fd < 0) {
+        SharedIpcEntry *entry = broker_find_ipc(request.ipc_handle);
+        if (!entry || entry->owner_released) {
+            response.status = ST_NOT_FOUND;
+        } else if (entry->import_refs == UINT32_MAX ||
+                   broker_add_ipc_use(worker->worker_pid, request.ipc_handle) != 0) {
+            response.status = ST_NO_RESOURCE;
+        } else {
+            ++entry->import_refs;
+            response.status = ST_OK;
+        }
+    } else if (request.operation == BROKER_IPC_RELEASE_IMPORT && passed_fd < 0) {
+        SharedIpcEntry *entry = broker_find_ipc(request.ipc_handle);
+        BrokerIpcUse *use = broker_find_ipc_use(worker->worker_pid, request.ipc_handle);
+        if (entry && use && use->count) {
+            --entry->import_refs;
+            if (--use->count == 0)
+                memset(use, 0, sizeof(*use));
+            response.status = ST_OK;
+            pid_t owner_pid = entry->owner_pid;
+            if (entry->owner_released && entry->import_refs == 0)
+                memset(entry, 0, sizeof(*entry));
+            (void)broker_send_packet(worker->fd, &response, -1);
+            broker_maybe_finish_owner(owner_pid);
+            return 0;
+        }
+        response.status = ST_NOT_FOUND;
+    }
+
+    if (passed_fd >= 0)
+        close(passed_fd);
+    return broker_send_packet(worker->fd, &response, -1);
+}
+
+static void broker_drop_worker(pid_t worker_pid)
+{
+    for (size_t i = 0; i < MAX_BROKER_USES; ++i) {
+        BrokerUse *use = &g_broker_uses[i];
+        if (!use->used || use->worker_pid != worker_pid)
+            continue;
+        SharedPoolEntry *entry = broker_find_pool(use->token);
+        if (entry) {
+            if (entry->import_refs >= use->count)
+                entry->import_refs -= use->count;
+            else
+                entry->import_refs = 0;
+        }
+        memset(use, 0, sizeof(*use));
+    }
+    for (size_t i = 0; i < MAX_BROKER_IPC_USES; ++i) {
+        BrokerIpcUse *use = &g_broker_ipc_uses[i];
+        if (!use->used || use->worker_pid != worker_pid)
+            continue;
+        SharedIpcEntry *entry = broker_find_ipc(use->handle);
+        if (entry) {
+            if (entry->import_refs >= use->count)
+                entry->import_refs -= use->count;
+            else
+                entry->import_refs = 0;
+        }
+        memset(use, 0, sizeof(*use));
+    }
+    for (size_t i = 0; i < MAX_SHARED_POOLS; ++i) {
+        SharedPoolEntry *entry = &g_shared_pools[i];
+        if (entry->used && entry->owner_pid == worker_pid)
+            entry->owner_released = 1;
+    }
+    for (size_t i = 0; i < MAX_SHARED_POOLS; ++i)
+        if (g_shared_pools[i].used && g_shared_pools[i].owner_released &&
+            g_shared_pools[i].import_refs == 0)
+            broker_remove_pool(&g_shared_pools[i]);
+    for (size_t i = 0; i < MAX_SHARED_IPC; ++i) {
+        SharedIpcEntry *entry = &g_shared_ipc[i];
+        if (entry->used && entry->owner_pid == worker_pid)
+            entry->owner_released = 1;
+    }
+    for (size_t i = 0; i < MAX_SHARED_IPC; ++i)
+        if (g_shared_ipc[i].used && g_shared_ipc[i].owner_released &&
+            g_shared_ipc[i].import_refs == 0)
+            memset(&g_shared_ipc[i], 0, sizeof(g_shared_ipc[i]));
+    for (size_t i = 0; i < MAX_WORKERS; ++i)
+        if (g_worker_channels[i].used && g_worker_channels[i].waiting_for_owner)
+            broker_maybe_finish_owner(g_worker_channels[i].worker_pid);
 }
 
 /* ============================================================
@@ -577,6 +1032,22 @@ static PoolEntry *find_pool(ServerSession *session, uint64_t id)
     return NULL;
 }
 
+static void release_imported_pool_pointer(ServerSession *session, uint64_t pool_id)
+{
+    PoolEntry *pool=find_pool(session,pool_id);
+    if (!pool || !pool->is_shared_import || !pool->imported_pointer_refs)
+        return;
+    --pool->imported_pointer_refs;
+}
+
+static void release_imported_pool_allocation(ServerSession *session, uint64_t pool_id)
+{
+    PoolEntry *pool=find_pool(session,pool_id);
+    if (!pool || !pool->is_shared_import || !pool->imported_allocation_refs)
+        return;
+    --pool->imported_allocation_refs;
+}
+
 static PoolEntry *new_pool_slot(ServerSession *session)
 {
     for (int i=0;i<MAX_POOLS;++i) if (!session->pools[i].used) {
@@ -638,6 +1109,73 @@ static uint32_t ensure_default_pool(ServerSession *session)
  */
 
 static void cleanup_graphs(ServerSession *session);
+
+static int cleanup_session_imports(ServerSession *session)
+{
+    int has_imports = 0;
+    for (int i = 0; i < MAX_ALLOCS; ++i)
+        if (session->allocations[i].used &&
+            (session->allocations[i].ipc_imported ||
+             session->allocations[i].pool_imported_pointer ||
+             session->allocations[i].pool_imported_allocation))
+            has_imports = 1;
+    for (int i = 0; i < MAX_POOLS; ++i)
+        if (session->pools[i].used && session->pools[i].is_shared_import)
+            has_imports = 1;
+    if (!has_imports)
+        return 0;
+    if (corex_backend_context_sync() != CUDA_SUCCESS)
+        return -1;
+
+    for (int i = 0; i < MAX_ALLOCS; ++i) {
+        Allocation *allocation = &session->allocations[i];
+        if (!allocation->used)
+            continue;
+        if (allocation->ipc_imported) {
+            CUresult result = corex_backend_ipc_mem_close(allocation->ipc_open_ptr);
+            if (result != CUDA_SUCCESS)
+                continue;
+            if (worker_broker_ipc_call(BROKER_IPC_RELEASE_IMPORT,
+                                       allocation->ipc_handle) != ST_OK)
+                return -1;
+            memset(allocation, 0, sizeof(*allocation));
+        } else if (allocation->pool_imported_pointer) {
+            CUresult result = corex_backend_mem_free(allocation->ptr);
+            if (result != CUDA_SUCCESS)
+                continue;
+            release_imported_pool_pointer(session, allocation->pool_id);
+            memset(allocation, 0, sizeof(*allocation));
+        } else if (allocation->pool_imported_allocation) {
+            CUresult result = corex_backend_mem_free(allocation->ptr);
+            if (result != CUDA_SUCCESS)
+                continue;
+            release_imported_pool_allocation(session, allocation->pool_id);
+            memset(allocation, 0, sizeof(*allocation));
+        }
+    }
+
+    for (int i = 0; i < MAX_POOLS; ++i) {
+        PoolEntry *pool = &session->pools[i];
+        if (!pool->used || !pool->is_shared_import || pool->imported_pointer_refs ||
+            pool->imported_allocation_refs)
+            continue;
+        if (corex_backend_pool_destroy(pool->pool) != CUDA_SUCCESS)
+            return -1;
+        if (worker_broker_call(BROKER_RELEASE_IMPORT, pool->shared_token, -1, NULL) != ST_OK)
+            return -1;
+        memset(pool, 0, sizeof(*pool));
+    }
+    for (int i = 0; i < MAX_ALLOCS; ++i)
+        if (session->allocations[i].used &&
+            (session->allocations[i].ipc_imported ||
+             session->allocations[i].pool_imported_pointer ||
+             session->allocations[i].pool_imported_allocation))
+            return -1;
+    for (int i = 0; i < MAX_POOLS; ++i)
+        if (session->pools[i].used && session->pools[i].is_shared_import)
+            return -1;
+    return 0;
+}
 
 static void cleanup_session(ServerSession *session)
 {
@@ -734,9 +1272,22 @@ static void cleanup_session(ServerSession *session)
             "cleanup allocation_id=%llu\n",
             (unsigned long long)session->allocations[i].id);
 
-        if (session->allocations[i].ptr && !session->allocations[i].parent_module_id &&
+        int imported_storage_released = 0;
+        if (session->allocations[i].ptr && session->allocations[i].ipc_imported)
+            imported_storage_released =
+                corex_backend_ipc_mem_close(session->allocations[i].ipc_open_ptr) == CUDA_SUCCESS;
+        else if (session->allocations[i].ptr && !session->allocations[i].parent_module_id &&
             (!session->allocations[i].graph_id || session->allocations[i].graph_active))
-            corex_backend_mem_free(session->allocations[i].ptr);
+            imported_storage_released =
+                corex_backend_mem_free(session->allocations[i].ptr) == CUDA_SUCCESS;
+
+        if (session->allocations[i].pool_imported_pointer && imported_storage_released)
+            release_imported_pool_pointer(session,session->allocations[i].pool_id);
+        if (session->allocations[i].pool_imported_allocation && imported_storage_released)
+            release_imported_pool_allocation(session,session->allocations[i].pool_id);
+        if (session->allocations[i].ipc_imported && imported_storage_released)
+            (void)worker_broker_ipc_call(BROKER_IPC_RELEASE_IMPORT,
+                                         session->allocations[i].ipc_handle);
 
         memset(&session->allocations[i], 0, sizeof(session->allocations[i]));
     }
@@ -789,6 +1340,9 @@ static void cleanup_session(ServerSession *session)
         if (!entry->used || entry->is_default) continue;
         CUresult result=corex_backend_pool_destroy(entry->pool);
         printf("cleanup pool_id=%llu destroy_rc=%d\n",(unsigned long long)entry->id,(int)result);
+        if (entry->is_shared_import && !entry->imported_pointer_refs &&
+            !entry->imported_allocation_refs)
+            (void)worker_broker_call(BROKER_RELEASE_IMPORT,entry->shared_token,-1,NULL);
     }
 
     server_session_init(session);
@@ -1354,7 +1908,7 @@ static int handle_free(
     if (!a)
         return send_response(fd, OP_FREE, req_id, ST_NOT_FOUND, NULL, 0);
 
-    if(a->parent_module_id)
+    if(a->parent_module_id || a->ipc_imported)
         return send_response(fd,OP_FREE,req_id,ST_BAD_REQUEST,NULL,0);
 
     /*
@@ -1388,6 +1942,11 @@ static int handle_free(
     if (r != CUDA_SUCCESS)
         return send_response(fd, OP_FREE, req_id, ST_CUDA_ERROR, NULL, 0);
 
+    if (a->pool_imported_pointer)
+        release_imported_pool_pointer(session,a->pool_id);
+    if (a->pool_imported_allocation)
+        release_imported_pool_allocation(session,a->pool_id);
+
     printf(
         "FREE request=%u allocation_id=%llu\n",
         req_id,
@@ -1397,6 +1956,112 @@ static int handle_free(
     else memset(a, 0, sizeof(*a));
 
     return send_response(fd, OP_FREE, req_id, ST_OK, NULL, 0);
+}
+
+static int handle_ipc_get_mem_handle(ServerSession *session, int fd, uint32_t req_id,
+                                     const unsigned char *payload, uint32_t len)
+{
+    CorexGeneratedcudaIpcGetMemHandleRequest request;
+    if (corex_generated_decode_cudaIpcGetMemHandle_request(payload, len, &request))
+        return send_response(fd, OP_IPC_GET_MEM_HANDLE, req_id, ST_BAD_REQUEST, NULL, 0);
+    Allocation *allocation = find_allocation(session, request.allocation);
+    if (!allocation || allocation->parent_module_id || allocation->ipc_imported ||
+        allocation->pool_imported_pointer ||
+        allocation->graph_id)
+        return send_response(fd, OP_IPC_GET_MEM_HANDLE, req_id, ST_BAD_REQUEST, NULL, 0);
+
+    CUipcMemHandle handle;
+    CUresult result = corex_backend_ipc_mem_get_handle(&handle, allocation->ptr);
+    if (result != CUDA_SUCCESS)
+        return send_response(fd, OP_IPC_GET_MEM_HANDLE, req_id, pool_status(result), NULL, 0);
+    if (worker_broker_ipc_call(BROKER_IPC_REGISTER,
+                               (const unsigned char *)&handle) != ST_OK)
+        return send_response(fd, OP_IPC_GET_MEM_HANDLE, req_id, ST_NO_RESOURCE, NULL, 0);
+    CorexGeneratedcudaIpcGetMemHandleResponse response = {.handle_length = sizeof(handle)};
+    memcpy(response.handle, &handle, sizeof(handle));
+    unsigned char wire[72];
+    size_t length = 0;
+    if (corex_generated_encode_cudaIpcGetMemHandle_response(wire, sizeof(wire), &length, &response))
+        return send_response(fd, OP_IPC_GET_MEM_HANDLE, req_id, ST_INTERNAL, NULL, 0);
+    return send_response(fd, OP_IPC_GET_MEM_HANDLE, req_id, ST_OK, wire, (uint32_t)length);
+}
+
+static int handle_ipc_open_mem_handle(ServerSession *session, int fd, uint32_t req_id,
+                                      const unsigned char *payload, uint32_t len)
+{
+    CorexGeneratedcudaIpcOpenMemHandleRequest request;
+    if (corex_generated_decode_cudaIpcOpenMemHandle_request(payload, len, &request) ||
+        request.handle_length != sizeof(CUipcMemHandle) ||
+        request.flags > CU_IPC_MEM_LAZY_ENABLE_PEER_ACCESS)
+        return send_response(fd, OP_IPC_OPEN_MEM_HANDLE, req_id, ST_BAD_REQUEST, NULL, 0);
+
+    Allocation *allocation = new_allocation_slot(session);
+    if (!allocation)
+        return send_response(fd, OP_IPC_OPEN_MEM_HANDLE, req_id, ST_NO_RESOURCE, NULL, 0);
+    CUipcMemHandle handle;
+    memcpy(&handle, request.handle, sizeof(handle));
+    int broker_status = worker_broker_ipc_call(BROKER_IPC_IMPORT,
+                                                (const unsigned char *)&handle);
+    if (broker_status != ST_OK) {
+        memset(allocation, 0, sizeof(*allocation));
+        return send_response(fd, OP_IPC_OPEN_MEM_HANDLE, req_id,
+                             broker_status == ST_NOT_FOUND ? ST_NOT_FOUND : ST_NO_RESOURCE,
+                             NULL, 0);
+    }
+    CUresult result = corex_backend_ipc_mem_open(&allocation->ptr, handle, request.flags);
+    if (result != CUDA_SUCCESS) {
+        memset(allocation, 0, sizeof(*allocation));
+        (void)worker_broker_ipc_call(BROKER_IPC_RELEASE_IMPORT,
+                                     (const unsigned char *)&handle);
+        return send_response(fd, OP_IPC_OPEN_MEM_HANDLE, req_id, pool_status(result), NULL, 0);
+    }
+
+    CUdeviceptr base = 0;
+    CUdeviceptr imported = allocation->ptr;
+    size_t bytes = 0;
+    result = corex_backend_mem_get_address_range(&base, &bytes, imported);
+    if (result != CUDA_SUCCESS || !bytes) {
+        corex_backend_ipc_mem_close(imported);
+        memset(allocation, 0, sizeof(*allocation));
+        (void)worker_broker_ipc_call(BROKER_IPC_RELEASE_IMPORT,
+                                     (const unsigned char *)&handle);
+        return send_response(fd, OP_IPC_OPEN_MEM_HANDLE, req_id,
+                             result == CUDA_SUCCESS ? ST_CUDA_ERROR : pool_status(result), NULL, 0);
+    }
+    allocation->ptr = base;
+    allocation->ipc_open_ptr = imported;
+    allocation->size = bytes;
+    allocation->ipc_imported = 1;
+    memcpy(allocation->ipc_handle, &handle, sizeof(handle));
+
+    CorexGeneratedcudaIpcOpenMemHandleResponse response = {
+        .allocation = allocation->id,
+        .bytes = bytes,
+    };
+    unsigned char wire[16];
+    size_t length = 0;
+    corex_generated_encode_cudaIpcOpenMemHandle_response(wire, sizeof(wire), &length, &response);
+    return send_response(fd, OP_IPC_OPEN_MEM_HANDLE, req_id, ST_OK, wire, (uint32_t)length);
+}
+
+static int handle_ipc_close_mem_handle(ServerSession *session, int fd, uint32_t req_id,
+                                       const unsigned char *payload, uint32_t len)
+{
+    CorexGeneratedcudaIpcCloseMemHandleRequest request;
+    if (corex_generated_decode_cudaIpcCloseMemHandle_request(payload, len, &request))
+        return send_response(fd, OP_IPC_CLOSE_MEM_HANDLE, req_id, ST_BAD_REQUEST, NULL, 0);
+    Allocation *allocation = find_allocation(session, request.allocation);
+    if (!allocation || !allocation->ipc_imported)
+        return send_response(fd, OP_IPC_CLOSE_MEM_HANDLE, req_id, ST_NOT_FOUND, NULL, 0);
+    if (lifetime_context_barrier("IPC_CLOSE", "ALLOCATION", allocation->id) != 0)
+        return send_response(fd, OP_IPC_CLOSE_MEM_HANDLE, req_id, ST_CUDA_ERROR, NULL, 0);
+    CUresult result = corex_backend_ipc_mem_close(allocation->ipc_open_ptr);
+    if (result == CUDA_SUCCESS) {
+        (void)worker_broker_ipc_call(BROKER_IPC_RELEASE_IMPORT,
+                                     (const unsigned char *)allocation->ipc_handle);
+        memset(allocation, 0, sizeof(*allocation));
+    }
+    return send_response(fd, OP_IPC_CLOSE_MEM_HANDLE, req_id, pool_status(result), NULL, 0);
 }
 
 static int handle_sync(
@@ -2659,7 +3324,8 @@ static int handle_device_set_pool(ServerSession *session,int fd,uint32_t req_id,
         return send_response(fd,OP_DEVICE_SET_POOL,req_id,ST_BAD_REQUEST,NULL,0);
     if (request.device!=0) return send_response(fd,OP_DEVICE_SET_POOL,req_id,ST_INVALID_DEVICE,NULL,0);
     PoolEntry *entry=find_pool(session,request.pool);
-    if (!entry) return send_response(fd,OP_DEVICE_SET_POOL,req_id,ST_NOT_FOUND,NULL,0);
+    if (!entry)
+        return send_response(fd,OP_DEVICE_SET_POOL,req_id,ST_NOT_FOUND,NULL,0);
     uint32_t status=ensure_default_pool(session);
     if (status!=ST_OK) return send_response(fd,OP_DEVICE_SET_POOL,req_id,status,NULL,0);
     CUresult result=corex_backend_device_set_pool(g_device,entry->pool);
@@ -2671,13 +3337,16 @@ static int handle_pool_create(ServerSession *session,int fd,uint32_t req_id,cons
 {
     CorexGeneratedcudaMemPoolCreateRequest request;
     if (corex_generated_decode_cudaMemPoolCreate_request(payload,len,&request) ||
-        request.allocation_type!=CU_MEM_ALLOCATION_TYPE_PINNED || request.location_type!=CU_MEM_LOCATION_TYPE_DEVICE)
+        request.allocation_type!=CU_MEM_ALLOCATION_TYPE_PINNED || request.location_type!=CU_MEM_LOCATION_TYPE_DEVICE ||
+        (request.handle_types != CU_MEM_HANDLE_TYPE_NONE &&
+         request.handle_types != CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR))
         return send_response(fd,OP_POOL_CREATE,req_id,ST_BAD_REQUEST,NULL,0);
     if (request.device!=0) return send_response(fd,OP_POOL_CREATE,req_id,ST_INVALID_DEVICE,NULL,0);
     if (!g_memory_pools_supported) return send_response(fd,OP_POOL_CREATE,req_id,ST_NOT_SUPPORTED,NULL,0);
     PoolEntry *entry=new_pool_slot(session);
     if (!entry) return send_response(fd,OP_POOL_CREATE,req_id,ST_NO_RESOURCE,NULL,0);
     CUmemPoolProps props={0};props.allocType=CU_MEM_ALLOCATION_TYPE_PINNED;
+    props.handleTypes=(CUmemAllocationHandleType)request.handle_types;
     props.location.type=CU_MEM_LOCATION_TYPE_DEVICE;props.location.id=g_device;
     CUresult result=corex_backend_pool_create(&entry->pool,&props);
     if (result!=CUDA_SUCCESS) {memset(entry,0,sizeof(*entry));return send_response(fd,OP_POOL_CREATE,req_id,pool_status(result),NULL,0);}
@@ -2685,6 +3354,134 @@ static int handle_pool_create(ServerSession *session,int fd,uint32_t req_id,cons
     unsigned char wire[8];size_t length=0;
     corex_generated_encode_cudaMemPoolCreate_response(wire,sizeof(wire),&length,&response);
     return send_response(fd,OP_POOL_CREATE,req_id,ST_OK,wire,(uint32_t)length);
+}
+
+static int handle_pool_export_handle(ServerSession *session,int fd,uint32_t req_id,
+                                     const unsigned char *payload,uint32_t len)
+{
+    CorexGeneratedcudaMemPoolExportToShareableHandleRequest request;
+    if (corex_generated_decode_cudaMemPoolExportToShareableHandle_request(payload,len,&request) ||
+        request.handle_type!=CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR || request.flags!=0)
+        return send_response(fd,OP_POOL_EXPORT_HANDLE,req_id,ST_BAD_REQUEST,NULL,0);
+    PoolEntry *pool=find_pool(session,request.pool);
+    if (!pool)
+        return send_response(fd,OP_POOL_EXPORT_HANDLE,req_id,ST_NOT_FOUND,NULL,0);
+    int native_fd=-1;
+    CUresult result=corex_backend_pool_export_handle(&native_fd,pool->pool,
+        (CUmemAllocationHandleType)request.handle_type,request.flags);
+    if (result!=CUDA_SUCCESS)
+        return send_response(fd,OP_POOL_EXPORT_HANDLE,req_id,pool_status(result),NULL,0);
+    unsigned char token[16]={0};
+    uint32_t broker_status=(uint32_t)worker_broker_call(BROKER_REGISTER,token,native_fd,NULL);
+    close(native_fd);
+    if (broker_status!=ST_OK)
+        return send_response(fd,OP_POOL_EXPORT_HANDLE,req_id,broker_status,NULL,0);
+    CorexGeneratedcudaMemPoolExportToShareableHandleResponse response={.token_length=sizeof(token)};
+    memcpy(response.token,token,sizeof(token));
+    unsigned char wire[20];size_t encoded=0;
+    if (corex_generated_encode_cudaMemPoolExportToShareableHandle_response(wire,sizeof(wire),&encoded,&response))
+        return send_response(fd,OP_POOL_EXPORT_HANDLE,req_id,ST_INTERNAL,NULL,0);
+    return send_response(fd,OP_POOL_EXPORT_HANDLE,req_id,ST_OK,wire,(uint32_t)encoded);
+}
+
+static int handle_pool_import_handle(ServerSession *session,int fd,uint32_t req_id,
+                                     const unsigned char *payload,uint32_t len)
+{
+    CorexGeneratedcudaMemPoolImportFromShareableHandleRequest request;
+    if (corex_generated_decode_cudaMemPoolImportFromShareableHandle_request(payload,len,&request) ||
+        request.token_length!=16 || request.handle_type!=CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR ||
+        request.flags!=0)
+        return send_response(fd,OP_POOL_IMPORT_HANDLE,req_id,ST_BAD_REQUEST,NULL,0);
+    int native_fd=-1;
+    uint32_t broker_status=(uint32_t)worker_broker_call(BROKER_IMPORT,request.token,-1,&native_fd);
+    if (broker_status!=ST_OK)
+        return send_response(fd,OP_POOL_IMPORT_HANDLE,req_id,broker_status,NULL,0);
+    PoolEntry *pool=new_pool_slot(session);
+    if (!pool) {
+        close(native_fd);
+        (void)worker_broker_call(BROKER_RELEASE_IMPORT,request.token,-1,NULL);
+        return send_response(fd,OP_POOL_IMPORT_HANDLE,req_id,ST_NO_RESOURCE,NULL,0);
+    }
+    CUresult result=corex_backend_pool_import_handle(&pool->pool,native_fd,
+        (CUmemAllocationHandleType)request.handle_type,request.flags);
+    close(native_fd);
+    if (result!=CUDA_SUCCESS) {
+        memset(pool,0,sizeof(*pool));
+        (void)worker_broker_call(BROKER_RELEASE_IMPORT,request.token,-1,NULL);
+        return send_response(fd,OP_POOL_IMPORT_HANDLE,req_id,pool_status(result),NULL,0);
+    }
+    pool->is_shared_import=1;
+    memcpy(pool->shared_token,request.token,sizeof(pool->shared_token));
+    CorexGeneratedcudaMemPoolImportFromShareableHandleResponse response={.pool=pool->id};
+    unsigned char wire[8];size_t encoded=0;
+    corex_generated_encode_cudaMemPoolImportFromShareableHandle_response(wire,sizeof(wire),&encoded,&response);
+    return send_response(fd,OP_POOL_IMPORT_HANDLE,req_id,ST_OK,wire,(uint32_t)encoded);
+}
+
+static int handle_pool_export_pointer(ServerSession *session,int fd,uint32_t req_id,
+                                      const unsigned char *payload,uint32_t len)
+{
+    CorexGeneratedcudaMemPoolExportPointerRequest request;
+    if (corex_generated_decode_cudaMemPoolExportPointer_request(payload,len,&request))
+        return send_response(fd,OP_POOL_EXPORT_POINTER,req_id,ST_BAD_REQUEST,NULL,0);
+    Allocation *allocation=find_allocation(session,request.allocation);
+    if (!allocation || !allocation->pool_id || allocation->parent_module_id ||
+        allocation->graph_id || allocation->ipc_imported ||
+        allocation->pool_imported_pointer || allocation->pool_imported_allocation)
+        return send_response(fd,OP_POOL_EXPORT_POINTER,req_id,ST_BAD_REQUEST,NULL,0);
+    CUmemPoolPtrExportData data;
+    CUresult result=corex_backend_pool_export_pointer(&data,allocation->ptr);
+    if (result!=CUDA_SUCCESS)
+        return send_response(fd,OP_POOL_EXPORT_POINTER,req_id,pool_status(result),NULL,0);
+    CorexGeneratedcudaMemPoolExportPointerResponse response={.export_data_length=sizeof(data)};
+    memcpy(response.export_data,&data,sizeof(data));
+    unsigned char wire[68];size_t encoded=0;
+    if (corex_generated_encode_cudaMemPoolExportPointer_response(wire,sizeof(wire),&encoded,&response))
+        return send_response(fd,OP_POOL_EXPORT_POINTER,req_id,ST_INTERNAL,NULL,0);
+    return send_response(fd,OP_POOL_EXPORT_POINTER,req_id,ST_OK,wire,(uint32_t)encoded);
+}
+
+static int handle_pool_import_pointer(ServerSession *session,int fd,uint32_t req_id,
+                                      const unsigned char *payload,uint32_t len)
+{
+    CorexGeneratedcudaMemPoolImportPointerRequest request;
+    if (corex_generated_decode_cudaMemPoolImportPointer_request(payload,len,&request) ||
+        request.export_data_length!=sizeof(CUmemPoolPtrExportData))
+        return send_response(fd,OP_POOL_IMPORT_POINTER,req_id,ST_BAD_REQUEST,NULL,0);
+    PoolEntry *pool=find_pool(session,request.pool);
+    if (!pool || !pool->is_shared_import)
+        return send_response(fd,OP_POOL_IMPORT_POINTER,req_id,ST_NOT_FOUND,NULL,0);
+    if (pool->imported_pointer_refs == UINT32_MAX)
+        return send_response(fd,OP_POOL_IMPORT_POINTER,req_id,ST_NO_RESOURCE,NULL,0);
+    Allocation *allocation=new_allocation_slot(session);
+    if (!allocation)
+        return send_response(fd,OP_POOL_IMPORT_POINTER,req_id,ST_NO_RESOURCE,NULL,0);
+    CUmemPoolPtrExportData data;
+    memcpy(&data,request.export_data,sizeof(data));
+    CUdeviceptr imported=0;
+    CUresult result=corex_backend_pool_import_pointer(&imported,pool->pool,&data);
+    if (result!=CUDA_SUCCESS) {
+        memset(allocation,0,sizeof(*allocation));
+        return send_response(fd,OP_POOL_IMPORT_POINTER,req_id,pool_status(result),NULL,0);
+    }
+    CUdeviceptr base=0;
+    size_t bytes=0;
+    result=corex_backend_mem_get_address_range(&base,&bytes,imported);
+    if (result!=CUDA_SUCCESS || !bytes) {
+        (void)corex_backend_mem_free(imported);
+        memset(allocation,0,sizeof(*allocation));
+        return send_response(fd,OP_POOL_IMPORT_POINTER,req_id,
+            result==CUDA_SUCCESS?ST_CUDA_ERROR:pool_status(result),NULL,0);
+    }
+    allocation->ptr=base;
+    allocation->size=bytes;
+    allocation->pool_id=pool->id;
+    allocation->pool_imported_pointer=1;
+    ++pool->imported_pointer_refs;
+    CorexGeneratedcudaMemPoolImportPointerResponse response={.allocation=allocation->id,.bytes=bytes};
+    unsigned char wire[16];size_t encoded=0;
+    corex_generated_encode_cudaMemPoolImportPointer_response(wire,sizeof(wire),&encoded,&response);
+    return send_response(fd,OP_POOL_IMPORT_POINTER,req_id,ST_OK,wire,(uint32_t)encoded);
 }
 
 static int handle_pool_destroy(ServerSession *session,int fd,uint32_t req_id,const unsigned char *payload,uint32_t len)
@@ -2701,10 +3498,13 @@ static int handle_pool_destroy(ServerSession *session,int fd,uint32_t req_id,con
         if (result!=CUDA_SUCCESS) return send_response(fd,OP_POOL_DESTROY,req_id,pool_status(result),NULL,0);
         session->current_pool_id=fallback->id;
     }
-    /* Native destruction defers release while allocations remain. PoolID
-     * disappears immediately, AllocationIDs retain their existing ownership. */
+    /* CoreX retains imported storage for outstanding pointers after pool destroy. */
     CUresult result=corex_backend_pool_destroy(entry->pool);
-    if (result==CUDA_SUCCESS) memset(entry,0,sizeof(*entry));
+    if (result==CUDA_SUCCESS) {
+        if (entry->is_shared_import)
+            (void)worker_broker_call(BROKER_RELEASE_IMPORT,entry->shared_token,-1,NULL);
+        memset(entry,0,sizeof(*entry));
+    }
     return send_response(fd,OP_POOL_DESTROY,req_id,pool_status(result),NULL,0);
 }
 
@@ -2791,12 +3591,21 @@ static int allocate_async(ServerSession *session,int fd,uint32_t req_id,uint64_t
     CUstream stream=NULL;
     if (resolve_stream_id(session,stream_id,&stream)) return send_response(fd,opcode,req_id,ST_NOT_FOUND,NULL,0);
     PoolEntry *pool=NULL;
+    PoolEntry *effective_pool=NULL;
     if (pool_id) {
         pool=find_pool(session,pool_id);
-        if (!pool) return send_response(fd,opcode,req_id,ST_NOT_FOUND,NULL,0);
+        if (!pool)
+            return send_response(fd,opcode,req_id,ST_NOT_FOUND,NULL,0);
+        if (pool->is_shared_import && pool->imported_allocation_refs == UINT32_MAX)
+            return send_response(fd,opcode,req_id,ST_NO_RESOURCE,NULL,0);
+        effective_pool=pool;
     } else {
         uint32_t status=ensure_default_pool(session);
         if (status!=ST_OK) return send_response(fd,opcode,req_id,status,NULL,0);
+        effective_pool=find_pool(session,session->current_pool_id);
+        if (effective_pool && effective_pool->is_shared_import &&
+            effective_pool->imported_allocation_refs == UINT32_MAX)
+            return send_response(fd,opcode,req_id,ST_NO_RESOURCE,NULL,0);
     }
     Allocation *slot=new_allocation_slot(session);
     if (!slot) return send_response(fd,opcode,req_id,ST_NO_RESOURCE,NULL,0);
@@ -2804,6 +3613,11 @@ static int allocate_async(ServerSession *session,int fd,uint32_t req_id,uint64_t
         :corex_backend_mem_alloc_async(&slot->ptr,(size_t)bytes,stream);
     if (result!=CUDA_SUCCESS) {memset(slot,0,sizeof(*slot));return send_response(fd,opcode,req_id,pool_status(result),NULL,0);}
     slot->size=(size_t)bytes;
+    slot->pool_id=effective_pool ? effective_pool->id : session->current_pool_id;
+    if (effective_pool && effective_pool->is_shared_import) {
+        slot->pool_imported_allocation=1;
+        ++effective_pool->imported_allocation_refs;
+    }
     /* Both generated responses have one AllocationID with the same codec. */
     CorexGeneratedcudaMallocAsyncResponse response={.allocation=slot->id};
     unsigned char wire[8];size_t length=0;
@@ -2838,7 +3652,11 @@ static int handle_free_async(ServerSession *session,int fd,uint32_t req_id,const
     Allocation *allocation=find_allocation(session,request.allocation);CUstream stream=NULL;
     if (!allocation || resolve_stream_id(session,request.stream,&stream))
         return send_response(fd,OP_FREE_ASYNC,req_id,ST_NOT_FOUND,NULL,0);
-    if (allocation->parent_module_id) return send_response(fd,OP_FREE_ASYNC,req_id,ST_BAD_REQUEST,NULL,0);
+    if (allocation->parent_module_id || allocation->ipc_imported ||
+        allocation->pool_imported_pointer)
+        return send_response(fd,OP_FREE_ASYNC,req_id,ST_BAD_REQUEST,NULL,0);
+    if (allocation->pool_imported_allocation)
+        return send_response(fd,OP_FREE_ASYNC,req_id,ST_NOT_SUPPORTED,NULL,0);
     CUresult result=corex_backend_mem_free_async(allocation->ptr,stream);
     /* A submitted free invalidates identity immediately. TransferID staging
      * remains independent and is consumed at its normal frontier retirement. */
@@ -4728,34 +5546,25 @@ static int serve_session(ServerSession *session, int fd)
  * ============================================================
  */
 
-int main(void)
+static int serve_connection(int fd)
 {
-    if (server_registry_validate() != 0) {
-        fprintf(stderr, "SERVER_HANDLER_REGISTRY=INVALID\n");
-        return 1;
-    }
     CUdevice device = 0;
     char device_name[256];
-
-    CUresult r = corex_backend_init();
-
-    if (r != CUDA_SUCCESS) {
-        fprintf(stderr, "cuInit failed rc=%d\n", (int)r);
+    CUresult result = corex_backend_init();
+    if (result != CUDA_SUCCESS) {
+        fprintf(stderr, "cuInit failed rc=%d\n", (int)result);
         return 1;
     }
 
     int device_count = 0;
-    r = corex_backend_device_count(&device_count);
-
-    if (r != CUDA_SUCCESS || device_count < 1) {
-        fprintf(stderr, "no CoreX device rc=%d count=%d\n", (int)r, device_count);
+    result = corex_backend_device_count(&device_count);
+    if (result != CUDA_SUCCESS || device_count < 1) {
+        fprintf(stderr, "no CoreX device rc=%d count=%d\n", (int)result, device_count);
         return 1;
     }
-
-    r = corex_backend_device_get(&device, 0);
-
-    if (r != CUDA_SUCCESS) {
-        fprintf(stderr, "cuDeviceGet failed rc=%d\n", (int)r);
+    result = corex_backend_device_get(&device, 0);
+    if (result != CUDA_SUCCESS) {
+        fprintf(stderr, "cuDeviceGet failed rc=%d\n", (int)result);
         return 1;
     }
 
@@ -4767,40 +5576,101 @@ int main(void)
         g_backend_version = (uint32_t)driver_version;
 
     memset(device_name, 0, sizeof(device_name));
-    r = corex_backend_device_name(device_name, sizeof(device_name), device);
-
-    if (r != CUDA_SUCCESS) {
-        fprintf(stderr, "cuDeviceGetName failed rc=%d\n", (int)r);
+    result = corex_backend_device_name(device_name, sizeof(device_name), device);
+    if (result != CUDA_SUCCESS) {
+        fprintf(stderr, "cuDeviceGetName failed rc=%d\n", (int)result);
+        return 1;
+    }
+    result = corex_backend_context_create(&g_ctx, 0, device);
+    if (result != CUDA_SUCCESS) {
+        fprintf(stderr, "cuCtxCreate failed rc=%d\n", (int)result);
         return 1;
     }
 
-    r = corex_backend_context_create(&g_ctx, 0, device);
+    ServerSession *session = (ServerSession *)malloc(sizeof(*session));
+    if (!session) {
+        fprintf(stderr, "SESSION_ALLOC_FAILED\n");
+        corex_backend_context_destroy(g_ctx);
+        g_ctx = NULL;
+        return 1;
+    }
+    server_session_init(session);
+    printf("WORKER_GPU=%s pid=%ld\n", device_name, (long)getpid());
+    printf("SESSION_START\n");
+    printf("SESSION_IDS next_allocation_id=%llu next_stream_id=%llu\n",
+           (unsigned long long)session->next_alloc_id,
+           (unsigned long long)session->next_stream_id);
+    fflush(stdout);
 
-    if (r != CUDA_SUCCESS) {
-        fprintf(stderr, "cuCtxCreate failed rc=%d\n", (int)r);
+    (void)serve_session(session, fd);
+    int cleanup_imports_status = cleanup_session_imports(session);
+    int owner_release_status = cleanup_imports_status == 0
+        ? worker_broker_call(BROKER_OWNER_RELEASE_WAIT, NULL, -1, NULL)
+        : ST_INTERNAL;
+    cleanup_session(session);
+    free(session);
+
+    result = corex_backend_context_destroy(g_ctx);
+    g_ctx = NULL;
+    printf("SESSION_CONTEXT_DESTROY rc=%d pid=%ld\n", (int)result, (long)getpid());
+    fflush(stdout);
+    return result == CUDA_SUCCESS && cleanup_imports_status == 0 &&
+        owner_release_status == ST_OK ? 0 : 1;
+}
+
+static void close_inherited_broker_fds(void)
+{
+    if (g_random_fd >= 0) {
+        close(g_random_fd);
+        g_random_fd = -1;
+    }
+    for (size_t i = 0; i < MAX_SHARED_POOLS; ++i) {
+        if (g_shared_pools[i].used && g_shared_pools[i].fd >= 0)
+            close(g_shared_pools[i].fd);
+    }
+    for (size_t i = 0; i < MAX_WORKERS; ++i) {
+        if (g_worker_channels[i].used && g_worker_channels[i].fd >= 0)
+            close(g_worker_channels[i].fd);
+    }
+}
+
+static void remove_worker_channel(size_t index)
+{
+    WorkerChannel *worker = &g_worker_channels[index];
+    if (!worker->used)
+        return;
+    pid_t worker_pid = worker->worker_pid;
+    int worker_fd = worker->fd;
+    memset(worker, 0, sizeof(*worker));
+    close(worker_fd);
+    broker_drop_worker(worker_pid);
+}
+
+int main(void)
+{
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    if (server_registry_validate() != 0) {
+        fprintf(stderr, "SERVER_HANDLER_REGISTRY=INVALID\n");
+        return 1;
+    }
+
+    g_random_fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+    if (g_random_fd < 0) {
+        perror("open /dev/urandom");
         return 1;
     }
 
     int listen_fd = socket(AF_INET, SOCK_STREAM, 0);
-
     if (listen_fd < 0) {
         perror("socket");
-        corex_backend_context_destroy(g_ctx);
         return 1;
     }
-
     int yes = 1;
-    setsockopt(
-        listen_fd,
-        SOL_SOCKET,
-        SO_REUSEADDR,
-        &yes,
-        sizeof(yes));
+    setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
 
     struct sockaddr_in addr;
     int listen_port = configured_port();
     memset(&addr, 0, sizeof(addr));
-
     addr.sin_family = AF_INET;
     addr.sin_port = htons((uint16_t)listen_port);
     const char *listen_host = getenv("COREX_REMOTE_BIND");
@@ -4809,84 +5679,121 @@ int main(void)
     if (inet_pton(AF_INET, listen_host, &addr.sin_addr) != 1) {
         fprintf(stderr, "COREX_REMOTE_BIND must be an IPv4 address: %s\n", listen_host);
         close(listen_fd);
-        corex_backend_context_destroy(g_ctx);
         return 1;
     }
-
-    if (bind(
-            listen_fd,
-            (struct sockaddr *)&addr,
-            sizeof(addr)) != 0) {
-
+    if (bind(listen_fd, (struct sockaddr *)&addr, sizeof(addr)) != 0) {
         perror("bind");
         close(listen_fd);
-        corex_backend_context_destroy(g_ctx);
         return 1;
     }
-
-    if (listen(listen_fd, 8) != 0) {
+    if (listen(listen_fd, 64) != 0) {
         perror("listen");
         close(listen_fd);
-        corex_backend_context_destroy(g_ctx);
         return 1;
     }
 
     printf("===== CoreX Remote Runtime Server =====\n");
-    printf("GPU=%s\n", device_name);
+    printf("SERVER_MODEL=PROCESS_PER_SESSION_BROKERED\n");
     printf("startup_modules=0\n");
     printf("startup_kernels=0\n");
     printf("protocol=CRX9 version=%u default_stream=LEGACY\n", CRX_PROTOCOL_VERSION);
     printf("listen=%s:%d\n", listen_host, listen_port);
     printf("SERVER_READY\n");
-    fflush(stdout);
 
     for (;;) {
-        int fd = accept(listen_fd, NULL, NULL);
+        struct pollfd poll_fds[MAX_WORKERS + 1];
+        size_t worker_indices[MAX_WORKERS + 1];
+        nfds_t count = 1;
+        poll_fds[0] = (struct pollfd){.fd = listen_fd, .events = POLLIN};
+        worker_indices[0] = SIZE_MAX;
+        for (size_t i = 0; i < MAX_WORKERS; ++i) {
+            if (!g_worker_channels[i].used)
+                continue;
+            poll_fds[count] = (struct pollfd){.fd = g_worker_channels[i].fd,
+                                               .events = POLLIN};
+            worker_indices[count++] = i;
+        }
 
+        int ready = poll(poll_fds, count, 250);
+        while (waitpid(-1, NULL, WNOHANG) > 0) { }
+        if (ready < 0) {
+            if (errno == EINTR)
+                continue;
+            perror("poll");
+            break;
+        }
+        for (nfds_t p = 1; p < count; ++p) {
+            if (!poll_fds[p].revents)
+                continue;
+            size_t index = worker_indices[p];
+            if (index >= MAX_WORKERS || !g_worker_channels[index].used)
+                continue;
+            if ((poll_fds[p].revents & POLLIN) &&
+                broker_handle_worker_request(index) != 0) {
+                remove_worker_channel(index);
+            } else if (poll_fds[p].revents & (POLLERR | POLLHUP | POLLNVAL)) {
+                remove_worker_channel(index);
+            }
+        }
+
+        if (!(poll_fds[0].revents & POLLIN))
+            continue;
+        size_t worker_slot = MAX_WORKERS;
+        for (size_t i = 0; i < MAX_WORKERS; ++i)
+            if (!g_worker_channels[i].used) { worker_slot = i; break; }
+        if (worker_slot == MAX_WORKERS) {
+            int rejected = accept(listen_fd, NULL, NULL);
+            if (rejected >= 0)
+                close(rejected);
+            continue;
+        }
+
+        int fd = accept(listen_fd, NULL, NULL);
         if (fd < 0) {
             if (errno == EINTR)
                 continue;
-
             perror("accept");
             break;
         }
-
-        ServerSession *session = (ServerSession *)malloc(sizeof(*session));
-        if (!session) {
-            fprintf(stderr, "SESSION_ALLOC_FAILED\n");
+        int broker_pair[2];
+        if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, broker_pair) != 0) {
+            perror("socketpair");
             close(fd);
             continue;
         }
-        server_session_init(session);
 
-        printf("SESSION_START\n");
-        printf("SESSION_IDS next_allocation_id=%llu next_stream_id=%llu\n",
-               (unsigned long long)session->next_alloc_id,
-               (unsigned long long)session->next_stream_id);
-        fflush(stdout);
+        pid_t parent_pid = getpid();
+        pid_t worker_pid = fork();
+        if (worker_pid < 0) {
+            perror("fork");
+            close(fd);
+            close(broker_pair[0]);
+            close(broker_pair[1]);
+            continue;
+        }
+        if (worker_pid == 0) {
+            close(listen_fd);
+            close(broker_pair[0]);
+            close_inherited_broker_fds();
+            g_broker_fd = broker_pair[1];
+            if (prctl(PR_SET_PDEATHSIG, SIGTERM) != 0 || getppid() != parent_pid)
+                _exit(1);
+            int result = serve_connection(fd);
+            close(fd);
+            close(g_broker_fd);
+            fflush(NULL);
+            _exit(result);
+        }
 
-        (void)serve_session(session, fd);
-
-        cleanup_session(session);
-        /* Each independent Runtime session starts with a fresh context;
-         * reset also clears context controls and backend pool selection. */
-        CUresult reset_result = corex_backend_context_destroy(g_ctx);
-        g_ctx = NULL;
-        if (reset_result == CUDA_SUCCESS)
-            reset_result = corex_backend_context_create(&g_ctx, 0, g_device);
-        printf("SESSION_CONTEXT_RESET rc=%d\n", (int)reset_result);
-        free(session);
         close(fd);
-        fflush(stdout);
-        if (reset_result != CUDA_SUCCESS) break;
+        close(broker_pair[1]);
+        g_worker_channels[worker_slot] = (WorkerChannel){
+            .used = 1, .worker_pid = worker_pid, .fd = broker_pair[0],
+        };
+        printf("SESSION_ACCEPTED pid=%ld\n", (long)worker_pid);
     }
 
     close(listen_fd);
-
-    if (g_ctx) {
-        corex_backend_context_destroy(g_ctx);
-        g_ctx = NULL;
-    }
-
+    close(g_random_fd);
     return 0;
 }

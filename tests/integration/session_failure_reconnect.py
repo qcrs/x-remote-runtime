@@ -115,8 +115,13 @@ def start_bad_protocol_server(port):
 
 def main():
     root = Path(__file__).resolve().parents[2]
-    server_binary = str(root / "dist/bin/runtime_server")
-    runtime_library = str(root / "dist/lib/libcorex_remote_cudart.so.1.1.0")
+    server_binary = os.environ.get(
+        "M1_S5_TEST_SERVER_BINARY", str(root / "dist/bin/runtime_server")
+    )
+    runtime_library = os.environ.get(
+        "M1_S5_TEST_RUNTIME_LIBRARY",
+        str(root / "dist/lib/libcorex_remote_cudart.so.1.1.0"),
+    )
     output = Path(os.environ.get("OUT", root / "evidence/m1/s5/failure-reconnect"))
     output.mkdir(parents=True, exist_ok=True)
     port = int(os.environ.get("M1_S5_TEST_PORT", "50061"))

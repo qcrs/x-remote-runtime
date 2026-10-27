@@ -1,5 +1,26 @@
 # Project state
 
+M11 compatibility work on 2026-10-27 implements remote CUDA IPC memory export,
+open, and close over CRX9 opcodes 93-95, and adds partial POSIX-FD memory-pool
+sharing through the worker broker. Separate clients verify data across normal
+and abrupt exporter exits, repeated IPC opens, stale handles, and importer
+disconnect cleanup. Pool probes also verify imported mappings after pool-handle
+destruction, both pool destruction orders, and worker context cleanup. The
+broker retains the owner worker/context while imported resources hold references.
+CoreX's native same-process probe passes two contexts, pool import/access, and
+independent allocations, but pointer import into the second context returns 801;
+the cross-process pool and pointer import succeeds with data checks. IPC event
+APIs remain ground-truth blocked because remote event-handle RPC and broker
+lifecycle are not implemented. Arbitrary external pool handles and cross-device
+pool access remain outside this slice. Current public totals are 110 implemented,
+79 partial, 64 ground-truth blocked, 13 backend unsupported, zero out of scope and
+zero required. Build and ABI/export checks, generated protocol/schema/registry
+checks, API contracts, evidence links, scope, and backend-seam checks pass. The
+M11 worker server also passes baseline, lifecycle, session-isolation, multithread,
+and failure/reconnect regressions. See `evidence/m11/ipc-memory-20261027/`,
+`evidence/m11/shared-resources-20261027/`,
+`evidence/m11/regressions-20261027/`, and the authoritative API ledger.
+
 M10 compatibility progress on 2026-10-26 adds metadata-backed packed kernel
 arguments to four graph APIs and queried Driver launches, including capture
 replay. All 159 incomplete public APIs have an individual remaining-limit review.

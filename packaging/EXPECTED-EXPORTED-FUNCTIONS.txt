@@ -125,6 +125,13 @@ cudaMemPoolSetAccess
 cudaMallocAsync
 cudaMallocFromPoolAsync
 cudaFreeAsync
+cudaMemPoolExportToShareableHandle
+cudaMemPoolImportFromShareableHandle
+cudaMemPoolExportPointer
+cudaMemPoolImportPointer
+cudaIpcGetMemHandle
+cudaIpcOpenMemHandle
+cudaIpcCloseMemHandle
 cudaGetDriverEntryPoint
 
 cudaGraphCreate

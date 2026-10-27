@@ -114,12 +114,15 @@ the commands above are the release entrypoints.
 Supported families include linear/pointer-backed pitched and 3D memory,
 streams/events, staged host transfers, compiler registration and kernel launches,
 device/context/function queries, registered global/constant symbols, native pools
-and stream-ordered allocation, bounded native Graphs and Stream Capture.
+and stream-ordered allocation, bounded native Graphs and Stream Capture, and
+tracked CUDA IPC mappings and limited POSIX-FD memory-pool sharing for handles
+minted by the same runtime endpoint.
 Partial support has explicit limits: single-stream ThreadLocal capture,
 device-only Graph copies and process-serialized client host functions/Graph tails.
 Arrays, texture objects, managed allocation and cooperative launch are unavailable
-on the measured backend. IPC, peer/multi-device, graphics/external interop, pool
-sharing and User Object architecture are outside the release boundary.
+on the measured backend. IPC event sharing, peer/multi-device, graphics/external
+interop, arbitrary pool handles, cross-device pool access and User Object
+architecture are outside the release boundary.
 
 This prototype does not claim full CUDA compatibility, production readiness,
 PyTorch support, cross-ISA support or performance qualification.

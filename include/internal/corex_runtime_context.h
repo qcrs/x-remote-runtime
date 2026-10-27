@@ -31,9 +31,14 @@ typedef struct {
     uintptr_t virtual_base;
     size_t size;
     uint64_t allocation_id;
+    uint64_t pool_id;
     uint64_t parent_module_id; /* nonzero: module-owned global storage */
     uint64_t graph_id; /* graph reservation shares this allocation/fake-VA record */
     int graph_active, graph_paired;
+    int ipc_imported;
+    int pool_imported_pointer;
+    uint32_t ipc_open_references;
+    unsigned char ipc_handle[64];
     const void *host_symbol;
     uint32_t layout_kind;
     size_t logical_width_bytes;

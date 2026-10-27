@@ -179,6 +179,13 @@ COREX_REMOTE_CUDART_1.1 {
         cudaMallocAsync;
         cudaMallocFromPoolAsync;
         cudaFreeAsync;
+        cudaMemPoolExportToShareableHandle;
+        cudaMemPoolImportFromShareableHandle;
+        cudaMemPoolExportPointer;
+        cudaMemPoolImportPointer;
+        cudaIpcGetMemHandle;
+        cudaIpcOpenMemHandle;
+        cudaIpcCloseMemHandle;
         cudaGraphEventRecordNodeGetEvent;
         cudaGraphEventWaitNodeGetEvent;
         cudaGraphEventRecordNodeSetEvent;

@@ -1,0 +1,200 @@
+===== CoreX Remote Runtime Server =====
+SERVER_MODEL=PROCESS_PER_SESSION_BROKERED
+startup_modules=0
+startup_kernels=0
+protocol=CRX9 version=3 default_stream=LEGACY
+listen=127.0.0.1:42371
+SERVER_READY
+SESSION_ACCEPTED pid=1799822
+SESSION_ACCEPTED pid=1799825
+WORKER_GPU=Iluvatar MR-V100 pid=1799822
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+WORKER_GPU=Iluvatar MR-V100 pid=1799825
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+cleanup_sync rc=0
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799822
+ALLOC request=2 allocation_id=1 size=8192
+MEMSET request=3 allocation_id=1 offset=0 value=90 bytes=8192
+SYNC request=4
+SESSION_ACCEPTED pid=1799831
+WORKER_GPU=Iluvatar MR-V100 pid=1799831
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+cleanup_sync rc=0
+SESSION_ACCEPTED pid=1799835
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799831
+WORKER_GPU=Iluvatar MR-V100 pid=1799835
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+D2H request=3 allocation_id=1 offset=8191 bytes=1
+SESSION_ACCEPTED pid=1799838
+WORKER_GPU=Iluvatar MR-V100 pid=1799838
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+cleanup_sync rc=0
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799838
+D2H request=4 allocation_id=1 offset=8191 bytes=1
+D2H request=5 allocation_id=1 offset=8191 bytes=1
+D2H request=6 allocation_id=1 offset=8191 bytes=1
+LIFETIME_BARRIER op=IPC_CLOSE resource=ALLOCATION id=1 scope=CONTEXT rc=0 result=PASS
+cleanup_sync rc=0
+cleanup allocation_id=1
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799825
+SESSION_CLOSE
+cleanup_sync rc=0
+SESSION_ACCEPTED pid=1799844
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799835
+WORKER_GPU=Iluvatar MR-V100 pid=1799844
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+ALLOC request=2 allocation_id=1 size=8192
+MEMSET request=3 allocation_id=1 offset=0 value=90 bytes=8192
+SYNC request=4
+SESSION_ACCEPTED pid=1799857
+WORKER_GPU=Iluvatar MR-V100 pid=1799857
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+cleanup_sync rc=0
+SESSION_ACCEPTED pid=1799861
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799857
+WORKER_GPU=Iluvatar MR-V100 pid=1799861
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+D2H request=3 allocation_id=1 offset=8191 bytes=1
+SESSION_ACCEPTED pid=1799864
+WORKER_GPU=Iluvatar MR-V100 pid=1799864
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+cleanup_sync rc=0
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799864
+D2H request=4 allocation_id=1 offset=8191 bytes=1
+D2H request=5 allocation_id=1 offset=8191 bytes=1
+D2H request=6 allocation_id=1 offset=8191 bytes=1
+LIFETIME_BARRIER op=IPC_CLOSE resource=ALLOCATION id=1 scope=CONTEXT rc=0 result=PASS
+cleanup_sync rc=0
+cleanup allocation_id=1
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799844
+SESSION_CLOSE
+cleanup_sync rc=0
+SESSION_ACCEPTED pid=1799871
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799861
+WORKER_GPU=Iluvatar MR-V100 pid=1799871
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+CREATE_STREAM request=3 stream_id=1 flags=1
+ALLOC_ASYNC allocation_id=1 pool_id=1 stream_id=1 bytes=4096
+MEMSET_ASYNC request=6 allocation_id=1 offset=0 value=58 bytes=4096
+ALLOC_ASYNC allocation_id=2 pool_id=1 stream_id=1 bytes=4194304
+MEMSET_ASYNC request=8 allocation_id=2 offset=0 value=107 bytes=4194304
+STREAM_SYNC request=9 stream_id=1 result=PASS
+SESSION_ACCEPTED pid=1799902
+WORKER_GPU=Iluvatar MR-V100 pid=1799902
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+D2H request=8 allocation_id=1 offset=0 bytes=1
+D2H request=9 allocation_id=1 offset=4095 bytes=1
+D2H request=10 allocation_id=2 offset=0 bytes=1
+D2H request=11 allocation_id=2 offset=4194303 bytes=1
+SESSION_ACCEPTED pid=1799932
+WORKER_GPU=Iluvatar MR-V100 pid=1799932
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+D2H request=5 allocation_id=1 offset=0 bytes=1
+D2H request=6 allocation_id=1 offset=4095 bytes=1
+cleanup_sync rc=0
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799932
+D2H request=12 allocation_id=1 offset=0 bytes=1
+D2H request=13 allocation_id=1 offset=4095 bytes=1
+D2H request=14 allocation_id=2 offset=0 bytes=1
+D2H request=15 allocation_id=2 offset=4194303 bytes=1
+D2H request=17 allocation_id=1 offset=0 bytes=1
+D2H request=18 allocation_id=1 offset=4095 bytes=1
+LIFETIME_BARRIER op=FREE resource=ALLOCATION id=1 scope=CONTEXT rc=0 result=PASS
+FREE request=19 allocation_id=1
+LIFETIME_BARRIER op=FREE resource=ALLOCATION id=2 scope=CONTEXT rc=0 result=PASS
+FREE request=20 allocation_id=2
+cleanup stream_id=1 sync_rc=0
+cleanup_sync rc=0
+cleanup stream_id=1 destroy_rc=0
+cleanup_sync rc=0
+cleanup allocation_id=1
+cleanup allocation_id=2
+SESSION_ACCEPTED pid=1799936
+cleanup pool_id=1 destroy_rc=0
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799902
+SESSION_CONTEXT_DESTROY rc=0 pid=1799871
+WORKER_GPU=Iluvatar MR-V100 pid=1799936
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+cleanup_sync rc=0
+SESSION_ACCEPTED pid=1799942
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799936
+WORKER_GPU=Iluvatar MR-V100 pid=1799942
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+CREATE_STREAM request=3 stream_id=1 flags=1
+ALLOC_ASYNC allocation_id=1 pool_id=1 stream_id=1 bytes=4096
+MEMSET_ASYNC request=6 allocation_id=1 offset=0 value=58 bytes=4096
+ALLOC_ASYNC allocation_id=2 pool_id=1 stream_id=1 bytes=4194304
+MEMSET_ASYNC request=8 allocation_id=2 offset=0 value=107 bytes=4194304
+STREAM_SYNC request=9 stream_id=1 result=PASS
+SESSION_ACCEPTED pid=1799945
+WORKER_GPU=Iluvatar MR-V100 pid=1799945
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+D2H request=8 allocation_id=1 offset=0 bytes=1
+D2H request=9 allocation_id=1 offset=4095 bytes=1
+D2H request=10 allocation_id=2 offset=0 bytes=1
+D2H request=11 allocation_id=2 offset=4194303 bytes=1
+SESSION_ACCEPTED pid=1799949
+WORKER_GPU=Iluvatar MR-V100 pid=1799949
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+D2H request=5 allocation_id=1 offset=0 bytes=1
+D2H request=6 allocation_id=1 offset=4095 bytes=1
+cleanup_sync rc=0
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799949
+D2H request=12 allocation_id=1 offset=0 bytes=1
+D2H request=13 allocation_id=1 offset=4095 bytes=1
+D2H request=14 allocation_id=2 offset=0 bytes=1
+D2H request=15 allocation_id=2 offset=4194303 bytes=1
+D2H request=17 allocation_id=1 offset=0 bytes=1
+D2H request=18 allocation_id=1 offset=4095 bytes=1
+LIFETIME_BARRIER op=FREE resource=ALLOCATION id=1 scope=CONTEXT rc=0 result=PASS
+FREE request=19 allocation_id=1
+LIFETIME_BARRIER op=FREE resource=ALLOCATION id=2 scope=CONTEXT rc=0 result=PASS
+FREE request=20 allocation_id=2
+cleanup stream_id=1 sync_rc=0
+cleanup_sync rc=0
+cleanup stream_id=1 destroy_rc=0
+cleanup_sync rc=0
+cleanup allocation_id=1
+cleanup allocation_id=2
+SESSION_ACCEPTED pid=1799968
+cleanup pool_id=1 destroy_rc=0
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799945
+SESSION_CONTEXT_DESTROY rc=0 pid=1799942
+WORKER_GPU=Iluvatar MR-V100 pid=1799968
+SESSION_START
+SESSION_IDS next_allocation_id=1 next_stream_id=1
+cleanup_sync rc=0
+SESSION_CLEANUP_EMPTY=YES
+SESSION_CONTEXT_DESTROY rc=0 pid=1799968

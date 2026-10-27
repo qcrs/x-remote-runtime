@@ -102,6 +102,8 @@ typedef struct corexCudaEventHandle  *cudaEvent_t;
 typedef struct corexCudaGraphHandle *cudaGraph_t;
 typedef struct corexCudaGraphNodeHandle *cudaGraphNode_t;
 typedef struct corexCudaGraphExecHandle *cudaGraphExec_t;
+typedef struct cudaIpcMemHandle_st { char reserved[64]; } cudaIpcMemHandle_t;
+#define cudaIpcMemLazyEnablePeerAccess 0x01
 enum cudaStreamCaptureStatus { cudaStreamCaptureStatusNone=0,cudaStreamCaptureStatusActive=1,cudaStreamCaptureStatusInvalidated=2 };
 enum cudaStreamCaptureMode { cudaStreamCaptureModeGlobal=0,cudaStreamCaptureModeThreadLocal=1,cudaStreamCaptureModeRelaxed=2 };
 typedef struct { unsigned char from_port, to_port, type, reserved[5]; } cudaGraphEdgeData;
@@ -152,6 +154,7 @@ struct cudaMemPoolProps {
     void *win32SecurityAttributes;
     unsigned char reserved[64];
 };
+typedef struct cudaMemPoolPtrExportData { unsigned char reserved[64]; } cudaMemPoolPtrExportData;
 struct cudaMemAllocNodeParams {
     struct cudaMemPoolProps poolProps;
     const struct cudaMemAccessDesc *accessDescs;
@@ -316,6 +319,13 @@ cudaError_t cudaDeviceGetDefaultMemPool(cudaMemPool_t *pool, int device);
 cudaError_t cudaDeviceGetMemPool(cudaMemPool_t *pool, int device);
 cudaError_t cudaDeviceSetMemPool(int device, cudaMemPool_t pool);
 cudaError_t cudaMemPoolCreate(cudaMemPool_t *pool, const struct cudaMemPoolProps *props);
+cudaError_t cudaMemPoolExportToShareableHandle(void *shareableHandle, cudaMemPool_t pool,
+    enum cudaMemAllocationHandleType handleType, unsigned int flags);
+cudaError_t cudaMemPoolImportFromShareableHandle(cudaMemPool_t *pool, void *shareableHandle,
+    enum cudaMemAllocationHandleType handleType, unsigned int flags);
+cudaError_t cudaMemPoolExportPointer(struct cudaMemPoolPtrExportData *exportData, void *ptr);
+cudaError_t cudaMemPoolImportPointer(void **ptr, cudaMemPool_t pool,
+    struct cudaMemPoolPtrExportData *exportData);
 cudaError_t cudaMemPoolDestroy(cudaMemPool_t pool);
 cudaError_t cudaMemPoolTrimTo(cudaMemPool_t pool, size_t bytes);
 cudaError_t cudaMemPoolGetAttribute(cudaMemPool_t pool, enum cudaMemPoolAttr attr, void *value);
@@ -417,6 +427,9 @@ cudaError_t cudaMemcpyToSymbol(const void *symbol,const void *src,size_t count,s
 cudaError_t cudaMemcpyFromSymbol(void *dst,const void *symbol,size_t count,size_t offset,cudaMemcpyKind kind);
 cudaError_t cudaMemcpyToSymbolAsync(const void *symbol,const void *src,size_t count,size_t offset,cudaMemcpyKind kind,cudaStream_t stream);
 cudaError_t cudaMemcpyFromSymbolAsync(void *dst,const void *symbol,size_t count,size_t offset,cudaMemcpyKind kind,cudaStream_t stream);
+cudaError_t cudaIpcGetMemHandle(cudaIpcMemHandle_t *handle,void *devPtr);
+cudaError_t cudaIpcOpenMemHandle(void **devPtr,cudaIpcMemHandle_t handle,unsigned int flags);
+cudaError_t cudaIpcCloseMemHandle(void *devPtr);
 
 cudaError_t cudaGraphCreate(cudaGraph_t *pGraph, unsigned int flags);
 

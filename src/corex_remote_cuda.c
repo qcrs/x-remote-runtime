@@ -17,6 +17,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #ifndef COREX_REMOTE_SERVER_HOST
@@ -2400,7 +2401,9 @@ static cudaError_t allocate_linear_locked(void **devPtr, size_t size,
     } else if (remote_alloc((uint64_t)size, &allocation_id) != 0)
         G6E_RETURN(map_last_rpc_error(cudaErrorMemoryAllocation));
 
-    return commit_linear_identity(slot,size,allocation_id,span,devPtr);
+    cudaError_t committed=commit_linear_identity(slot,size,allocation_id,span,devPtr);
+    if(committed==cudaSuccess)slot->pool_id=pool_id;
+    return committed;
 }
 
 static cudaError_t cudaMalloc_locked(void **devPtr, size_t size)
@@ -2421,6 +2424,8 @@ static cudaError_t cudaFree_locked(void *devPtr)
     if (!slot)
         G6E_RETURN(cudaErrorInvalidDevicePointer);
 
+    if (slot->ipc_imported)
+        G6E_RETURN(cudaErrorInvalidDevicePointer);
     if(slot->parent_module_id) G6E_RETURN(cudaErrorInvalidDevicePointer);
     if(slot->graph_id && !slot->graph_active) G6E_RETURN(cudaErrorNotSupported);
 
@@ -5156,6 +5161,130 @@ cudaError_t cudaFree(void *devPtr)
     return result;
 }
 
+cudaError_t cudaIpcGetMemHandle(cudaIpcMemHandle_t *handle, void *devPtr)
+{
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = cudaSuccess;
+    if (!handle || !devPtr) {
+        result = cudaErrorInvalidValue;
+    } else if ((result = ensure_runtime()) == cudaSuccess) {
+        VirtualAllocation *allocation = find_exact_live_base(devPtr);
+        if (!allocation || allocation->ipc_imported || allocation->parent_module_id ||
+            allocation->graph_id) {
+            result = cudaErrorInvalidDevicePointer;
+        } else {
+            CorexGeneratedcudaIpcGetMemHandleRequest request = {
+                .allocation = allocation->allocation_id,
+            };
+            CorexGeneratedcudaIpcGetMemHandleResponse response = {0};
+            if (corex_generated_call_cudaIpcGetMemHandle(generated_rpc_call, &request, &response))
+                result = map_last_rpc_error(cudaErrorInvalidDevicePointer);
+            else if (response.handle_length != sizeof(*handle))
+                result = cudaErrorUnknown;
+            else
+                memcpy(handle, response.handle, sizeof(*handle));
+        }
+    }
+    corex_runtime_context_unlock(context);
+    return record_error(result);
+}
+
+cudaError_t cudaIpcOpenMemHandle(void **devPtr, cudaIpcMemHandle_t handle, unsigned int flags)
+{
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = cudaSuccess;
+    if (!devPtr || flags != cudaIpcMemLazyEnablePeerAccess) {
+        result = cudaErrorInvalidValue;
+    } else {
+        *devPtr = NULL;
+        result = ensure_runtime();
+        if (result == cudaSuccess && capture_active_locked())
+            result = cudaErrorStreamCaptureUnsupported;
+        if (result == cudaSuccess) {
+            for (size_t i = 0; i < G6A_MAX_ALLOCS; ++i) {
+                VirtualAllocation *existing = &g_allocs[i];
+                if (existing->live && existing->ipc_imported &&
+                    memcmp(existing->ipc_handle, &handle, sizeof(handle)) == 0) {
+                    if (existing->ipc_open_references == UINT32_MAX)
+                        result = cudaErrorUnknown;
+                    else {
+                        ++existing->ipc_open_references;
+                        *devPtr = (void *)existing->virtual_base;
+                    }
+                    break;
+                }
+            }
+        }
+        if (result == cudaSuccess && !*devPtr) {
+            CorexGeneratedcudaIpcOpenMemHandleRequest request = {
+                .handle_length = sizeof(handle),
+                .flags = flags,
+            };
+            memcpy(request.handle, &handle, sizeof(handle));
+            CorexGeneratedcudaIpcOpenMemHandleResponse response;
+            if (corex_generated_call_cudaIpcOpenMemHandle(generated_rpc_call, &request, &response)) {
+                result = map_last_rpc_error(cudaErrorInvalidResourceHandle);
+            } else if (!response.allocation || !response.bytes || response.bytes > SIZE_MAX) {
+                result = cudaErrorUnknown;
+            } else {
+                VirtualAllocation *slot = NULL;
+                size_t span = 0;
+                result = prepare_linear_identity((size_t)response.bytes, &slot, &span);
+                if (result == cudaSuccess)
+                    result = commit_linear_identity(slot, (size_t)response.bytes,
+                                                    response.allocation, span, devPtr);
+                if (result == cudaSuccess)
+                    slot->ipc_imported = 1;
+                if (result == cudaSuccess) {
+                    slot->ipc_open_references = 1;
+                    memcpy(slot->ipc_handle, &handle, sizeof(handle));
+                }
+                else {
+                    CorexGeneratedcudaIpcCloseMemHandleRequest close_request = {
+                        .allocation = response.allocation,
+                    };
+                    CorexGeneratedcudaIpcCloseMemHandleResponse close_response;
+                    (void)corex_generated_call_cudaIpcCloseMemHandle(
+                        generated_rpc_call, &close_request, &close_response);
+                }
+            }
+        }
+    }
+    corex_runtime_context_unlock(context);
+    return record_error(result);
+}
+
+cudaError_t cudaIpcCloseMemHandle(void *devPtr)
+{
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = devPtr ? ensure_runtime() : cudaErrorInvalidValue;
+    VirtualAllocation *allocation = result == cudaSuccess ? find_exact_live_base(devPtr) : NULL;
+    if (result == cudaSuccess && (!allocation || !allocation->ipc_imported))
+        result = cudaErrorInvalidValue;
+    if (result == cudaSuccess && allocation->ipc_open_references > 1) {
+        --allocation->ipc_open_references;
+    } else if (result == cudaSuccess) {
+        result = drain_allocation_transfers_blocking(allocation->allocation_id);
+        if (result == cudaSuccess) {
+            CorexGeneratedcudaIpcCloseMemHandleRequest request = {
+                .allocation = allocation->allocation_id,
+            };
+            CorexGeneratedcudaIpcCloseMemHandleResponse response;
+            if (corex_generated_call_cudaIpcCloseMemHandle(generated_rpc_call, &request, &response))
+                result = map_last_rpc_error(cudaErrorUnknown);
+            else {
+                allocation->live = 0;
+                allocation->allocation_id = 0;
+            }
+        }
+    }
+    corex_runtime_context_unlock(context);
+    return record_error(result);
+}
+
 cudaError_t cudaMemcpy(
     void *dst,
     const void *src,
@@ -6413,11 +6542,13 @@ static cudaError_t pool_create_locked(cudaMemPool_t *pool,const struct cudaMemPo
         props->win32SecurityAttributes) G6E_RETURN(cudaErrorInvalidValue);
     if(props->location.id!=0) G6E_RETURN(cudaErrorInvalidDevice);
     for(size_t i=0;i<sizeof(props->reserved);++i)if(props->reserved[i])G6E_RETURN(cudaErrorInvalidValue);
-    if(props->handleTypes!=cudaMemHandleTypeNone)G6E_RETURN(cudaErrorNotSupported);
+    if(props->handleTypes!=cudaMemHandleTypeNone &&
+       props->handleTypes!=cudaMemHandleTypePosixFileDescriptor)
+        G6E_RETURN(cudaErrorNotSupported);
     cudaError_t result=pool_runtime_locked();if(result!=cudaSuccess)return result;
     CorexRuntimeContext *context=corex_runtime_context_get();
     if(context->pool_handle_next==COREX_MAX_POOL_HANDLES)G6E_RETURN(cudaErrorMemoryAllocation);
-    CorexGeneratedcudaMemPoolCreateRequest request={.allocation_type=props->allocType,.location_type=props->location.type,.device=0};
+    CorexGeneratedcudaMemPoolCreateRequest request={.allocation_type=props->allocType,.handle_types=props->handleTypes,.location_type=props->location.type,.device=0};
     CorexGeneratedcudaMemPoolCreateResponse response;
     if(corex_generated_call_cudaMemPoolCreate(generated_rpc_call,&request,&response))
         G6E_RETURN(map_last_rpc_error(cudaErrorMemoryAllocation));
@@ -6429,6 +6560,170 @@ cudaError_t cudaMemPoolCreate(cudaMemPool_t *pool,const struct cudaMemPoolProps 
     CorexRuntimeContext *context=corex_runtime_context_get();corex_runtime_context_lock(context);
     cudaError_t result=pool_create_locked(pool,props);
     corex_runtime_context_unlock(context);return result;
+}
+
+#define COREX_POOL_HANDLE_MAGIC 0x43585048u
+#define COREX_POOL_HANDLE_VERSION 1u
+#define COREX_POOL_HANDLE_BYTES 24u
+
+static cudaError_t write_pool_handle_fd(int fd, const uint8_t token[16])
+{
+    unsigned char bytes[COREX_POOL_HANDLE_BYTES] = {0};
+    uint32_t magic = htonl(COREX_POOL_HANDLE_MAGIC);
+    uint32_t version = htonl(COREX_POOL_HANDLE_VERSION);
+    memcpy(bytes, &magic, sizeof(magic));
+    memcpy(bytes + 4, &version, sizeof(version));
+    memcpy(bytes + 8, token, 16);
+    return pwrite(fd, bytes, sizeof(bytes), 0) == (ssize_t)sizeof(bytes)
+        ? cudaSuccess : cudaErrorInvalidResourceHandle;
+}
+
+static cudaError_t read_pool_handle_fd(int fd, uint8_t token[16])
+{
+    unsigned char bytes[COREX_POOL_HANDLE_BYTES];
+    if (fd < 0 || pread(fd, bytes, sizeof(bytes), 0) != (ssize_t)sizeof(bytes))
+        return cudaErrorInvalidResourceHandle;
+    uint32_t magic = 0, version = 0;
+    memcpy(&magic, bytes, sizeof(magic));
+    memcpy(&version, bytes + 4, sizeof(version));
+    if (ntohl(magic) != COREX_POOL_HANDLE_MAGIC ||
+        ntohl(version) != COREX_POOL_HANDLE_VERSION)
+        return cudaErrorInvalidResourceHandle;
+    memcpy(token, bytes + 8, 16);
+    return cudaSuccess;
+}
+
+cudaError_t cudaMemPoolExportToShareableHandle(void *shareableHandle, cudaMemPool_t pool,
+    enum cudaMemAllocationHandleType handleType, unsigned int flags)
+{
+    CorexRuntimeContext *context=corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = cudaSuccess;
+    if (!shareableHandle || handleType != cudaMemHandleTypePosixFileDescriptor || flags != 0) {
+        result = cudaErrorInvalidValue;
+    } else {
+        result = pool_runtime_locked();
+        struct corexCudaPoolHandle *entry = result == cudaSuccess ? resolve_pool_handle(pool) : NULL;
+        if (result == cudaSuccess && !entry)
+            result = cudaErrorInvalidResourceHandle;
+        int fd = result == cudaSuccess ? memfd_create("corex-remote-pool", MFD_CLOEXEC) : -1;
+        if (result == cudaSuccess && fd < 0)
+            result = cudaErrorMemoryAllocation;
+        if (result == cudaSuccess) {
+            CorexGeneratedcudaMemPoolExportToShareableHandleRequest request = {
+                .pool=entry->pool_id, .handle_type=handleType, .flags=flags};
+            CorexGeneratedcudaMemPoolExportToShareableHandleResponse response = {0};
+            if (corex_generated_call_cudaMemPoolExportToShareableHandle(generated_rpc_call,&request,&response))
+                result = map_last_rpc_error(cudaErrorInvalidResourceHandle);
+            else if (response.token_length != 16)
+                result = cudaErrorUnknown;
+            else
+                result = write_pool_handle_fd(fd, response.token);
+        }
+        if (result == cudaSuccess)
+            memcpy(shareableHandle, &fd, sizeof(fd));
+        else if (fd >= 0)
+            close(fd);
+    }
+    corex_runtime_context_unlock(context);
+    return record_error(result);
+}
+
+cudaError_t cudaMemPoolImportFromShareableHandle(cudaMemPool_t *pool, void *shareableHandle,
+    enum cudaMemAllocationHandleType handleType, unsigned int flags)
+{
+    CorexRuntimeContext *context=corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = cudaSuccess;
+    if (!pool || !shareableHandle || handleType != cudaMemHandleTypePosixFileDescriptor || flags != 0) {
+        result = cudaErrorInvalidValue;
+    } else {
+        *pool = NULL;
+        result = pool_runtime_locked();
+        if (result == cudaSuccess && context->pool_handle_next == COREX_MAX_POOL_HANDLES)
+            result = cudaErrorMemoryAllocation;
+        uint8_t token[16] = {0};
+        int fd = -1;
+        if (result == cudaSuccess) {
+            memcpy(&fd, shareableHandle, sizeof(fd));
+            result = read_pool_handle_fd(fd, token);
+        }
+        if (result == cudaSuccess) {
+            CorexGeneratedcudaMemPoolImportFromShareableHandleRequest request = {
+                .token_length=sizeof(token), .handle_type=handleType, .flags=flags};
+            memcpy(request.token, token, sizeof(token));
+            CorexGeneratedcudaMemPoolImportFromShareableHandleResponse response = {0};
+            if (corex_generated_call_cudaMemPoolImportFromShareableHandle(generated_rpc_call,&request,&response))
+                result = map_last_rpc_error(cudaErrorInvalidResourceHandle);
+            else
+                result = remember_pool(response.pool, pool);
+        }
+    }
+    corex_runtime_context_unlock(context);
+    return record_error(result);
+}
+
+cudaError_t cudaMemPoolExportPointer(struct cudaMemPoolPtrExportData *exportData, void *ptr)
+{
+    CorexRuntimeContext *context=corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = (!exportData || !ptr) ? cudaErrorInvalidValue : pool_runtime_locked();
+    VirtualAllocation *allocation = result == cudaSuccess ? find_exact_live_base(ptr) : NULL;
+    if (result == cudaSuccess && (!allocation || !allocation->pool_id ||
+        allocation->ipc_imported || allocation->pool_imported_pointer))
+        result = cudaErrorInvalidDevicePointer;
+    if (result == cudaSuccess) {
+        CorexGeneratedcudaMemPoolExportPointerRequest request = {.allocation=allocation->allocation_id};
+        CorexGeneratedcudaMemPoolExportPointerResponse response = {0};
+        if (corex_generated_call_cudaMemPoolExportPointer(generated_rpc_call,&request,&response))
+            result = map_last_rpc_error(cudaErrorInvalidDevicePointer);
+        else if (response.export_data_length != sizeof(*exportData))
+            result = cudaErrorUnknown;
+        else
+            memcpy(exportData, response.export_data, sizeof(*exportData));
+    }
+    corex_runtime_context_unlock(context);
+    return record_error(result);
+}
+
+cudaError_t cudaMemPoolImportPointer(void **ptr, cudaMemPool_t pool,
+    struct cudaMemPoolPtrExportData *exportData)
+{
+    CorexRuntimeContext *context=corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = (!ptr || !exportData) ? cudaErrorInvalidValue : pool_runtime_locked();
+    if (ptr) *ptr = NULL;
+    struct corexCudaPoolHandle *entry = result == cudaSuccess ? resolve_pool_handle(pool) : NULL;
+    if (result == cudaSuccess && !entry)
+        result = cudaErrorInvalidResourceHandle;
+    if (result == cudaSuccess) {
+        if (result == cudaSuccess) {
+            CorexGeneratedcudaMemPoolImportPointerRequest request = {
+                .pool=entry->pool_id, .export_data_length=sizeof(*exportData)};
+            memcpy(request.export_data, exportData, sizeof(*exportData));
+            CorexGeneratedcudaMemPoolImportPointerResponse response = {0};
+            if (corex_generated_call_cudaMemPoolImportPointer(generated_rpc_call,&request,&response)) {
+                result = map_last_rpc_error(cudaErrorInvalidDevicePointer);
+            } else if (!response.allocation || !response.bytes || response.bytes > SIZE_MAX) {
+                result = cudaErrorUnknown;
+            } else {
+                VirtualAllocation *slot = NULL;
+                size_t span = 0;
+                result = prepare_linear_identity((size_t)response.bytes,&slot,&span);
+                if (result == cudaSuccess)
+                    result = commit_linear_identity(slot,(size_t)response.bytes,response.allocation,span,ptr);
+                if (result == cudaSuccess)
+                    slot->pool_id = entry->pool_id;
+                if (result == cudaSuccess)
+                    slot->pool_imported_pointer = 1;
+                else {
+                    (void)remote_free(response.allocation);
+                }
+            }
+        }
+    }
+    corex_runtime_context_unlock(context);
+    return record_error(result);
 }
 
 static cudaError_t pool_destroy_locked(cudaMemPool_t pool)
@@ -6592,7 +6887,8 @@ static cudaError_t free_async_locked(void *ptr,cudaStream_t stream)
     if(!ptr)return cudaSuccess;
     cudaError_t result=pool_runtime_locked();if(result!=cudaSuccess)return result;
     VirtualAllocation *slot=find_exact_live_base(ptr);
-    if(!slot || slot->parent_module_id)G6E_RETURN(cudaErrorInvalidDevicePointer);
+    if(!slot || slot->parent_module_id || slot->ipc_imported ||
+       slot->pool_imported_pointer)G6E_RETURN(cudaErrorInvalidDevicePointer);
     if(slot->graph_id && !slot->graph_active)G6E_RETURN(cudaErrorNotSupported);
     G6EStreamView view;
     if(get_stream_view(stream,&view))G6E_RETURN(cudaErrorInvalidResourceHandle);

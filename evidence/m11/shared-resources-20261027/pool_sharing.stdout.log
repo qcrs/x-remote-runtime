@@ -1,0 +1,61 @@
+G6A_VA_ARENA base=0xffefac0f0000 bytes=68719476736 protection=PROT_NONE
+M2_S2_HELLO=NEGOTIATED server=1.1.0 backend=1 backend_version=10020 devices=1 profile=1 capabilities=10
+G6E_REMOTE_SESSION=CONNECTED generation=1 host=127.0.0.1 port=42371 protocol=CRX9 version=3 default_stream=LEGACY
+G6C_CUDA_STREAM_CREATE handle=0xffffac322448 stream_id=1 result=PASS
+G6A_CUDA_MALLOC ptr=0xffefac0f0000 allocation_id=1 bytes=4096 span=131072 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac0f0000 allocation_id=1 offset=0 bytes=4096
+G6E_CUDA_MEMSET_ASYNC allocation_id=1 offset=0 value=58 bytes=4096 stream_id=1 result=PASS
+G6A_CUDA_MALLOC ptr=0xffefac110000 allocation_id=2 bytes=4194304 span=4259840 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac110000 allocation_id=2 offset=0 bytes=4194304
+G6E_CUDA_MEMSET_ASYNC allocation_id=2 offset=0 value=107 bytes=4194304 stream_id=1 result=PASS
+G6E_CUDA_STREAM_SYNC handle=0xffffac322448 stream_id=1 host_visible=YES result=PASS
+G6A_VA_ARENA base=0xffefac0f0000 bytes=68719476736 protection=PROT_NONE
+M2_S2_HELLO=NEGOTIATED server=1.1.0 backend=1 backend_version=10020 devices=1 profile=1 capabilities=10
+G6E_REMOTE_SESSION=CONNECTED generation=1 host=127.0.0.1 port=42371 protocol=CRX9 version=3 default_stream=LEGACY
+G6A_CUDA_MALLOC ptr=0xffefac0f0000 allocation_id=1 bytes=2097152 span=2162688 result=PASS
+G6A_CUDA_MALLOC ptr=0xffefac300000 allocation_id=2 bytes=4194304 span=4259840 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac0f0000 allocation_id=1 offset=0 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=0 bytes=1 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac0f0fff allocation_id=1 offset=4095 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=4095 bytes=1 result=PASS
+POOL_INITIAL_DATA_0=PASS first=58 last=58 bytes=4096
+G6A_PTR_RESOLVE ptr=0xffefac300000 allocation_id=2 offset=0 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=2 offset=0 bytes=1 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac6fffff allocation_id=2 offset=4194303 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=2 offset=4194303 bytes=1 result=PASS
+POOL_INITIAL_DATA_1=PASS first=107 last=107 bytes=4194304
+G6A_VA_ARENA base=0xffefac0f0000 bytes=68719476736 protection=PROT_NONE
+M2_S2_HELLO=NEGOTIATED server=1.1.0 backend=1 backend_version=10020 devices=1 profile=1 capabilities=10
+G6E_REMOTE_SESSION=CONNECTED generation=1 host=127.0.0.1 port=42371 protocol=CRX9 version=3 default_stream=LEGACY
+G6A_CUDA_MALLOC ptr=0xffefac0f0000 allocation_id=1 bytes=2097152 span=2162688 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac0f0000 allocation_id=1 offset=0 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=0 bytes=1 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac0f0fff allocation_id=1 offset=4095 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=4095 bytes=1 result=PASS
+POOL_ABRUPT_IMPORT_DATA=PASS first=58 last=58 bytes=4096
+POOL_IMPORTER_DISCONNECT_WITH_LIVE_MAPPING=PASS
+POOL_IMPORTER_DISCONNECT_CLEANUP=PASS
+POOL_EXPORTER_EXIT_WITH_IMPORTS=PASS
+G6A_PTR_RESOLVE ptr=0xffefac0f0000 allocation_id=1 offset=0 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=0 bytes=1 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac0f0fff allocation_id=1 offset=4095 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=4095 bytes=1 result=PASS
+POOL_DATA_AFTER_EXPORTER_EXIT_0=PASS first=58 last=58 bytes=4096
+G6A_PTR_RESOLVE ptr=0xffefac300000 allocation_id=2 offset=0 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=2 offset=0 bytes=1 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac6fffff allocation_id=2 offset=4194303 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=2 offset=4194303 bytes=1 result=PASS
+POOL_DATA_AFTER_EXPORTER_EXIT_1=PASS first=107 last=107 bytes=4194304
+G6A_PTR_RESOLVE ptr=0xffefac0f0000 allocation_id=1 offset=0 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=0 bytes=1 result=PASS
+G6A_PTR_RESOLVE ptr=0xffefac0f0fff allocation_id=1 offset=4095 bytes=1
+G6A_CUDA_MEMCPY kind=D2H allocation_id=1 offset=4095 bytes=1 result=PASS
+POOL_DATA_AFTER_IMPORTED_POOL_DESTROY=PASS first=58 last=58 bytes=4096
+G6A_CUDA_FREE ptr=0xffefac0f0000 allocation_id=1 result=PASS tombstone=YES
+G6A_CUDA_FREE ptr=0xffefac300000 allocation_id=2 result=PASS tombstone=YES
+POOL_IMPORTER_LIFETIME=PASS
+G6A_VA_ARENA base=0xffefac0f0000 bytes=68719476736 protection=PROT_NONE
+M2_S2_HELLO=NEGOTIATED server=1.1.0 backend=1 backend_version=10020 devices=1 profile=1 capabilities=10
+G6E_REMOTE_SESSION=CONNECTED generation=1 host=127.0.0.1 port=42371 protocol=CRX9 version=3 default_stream=LEGACY
+POOL_STALE_HANDLE=PASS
+POOL_SHARING_INDEPENDENT_CLIENTS=PASS
