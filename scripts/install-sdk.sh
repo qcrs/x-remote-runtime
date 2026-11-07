@@ -20,6 +20,8 @@ PREFIX="$(cd "$PREFIX" && pwd)"
 cp -a "$ROOT/dist/lib/libcorex_remote_cudart.so.1.1.0" "$PREFIX/lib/"
 ln -sfn "libcorex_remote_cudart.so.1.1.0" "$PREFIX/lib/libcorex_remote_cudart.so.1"
 ln -sfn "libcorex_remote_cudart.so.1" "$PREFIX/lib/libcorex_remote_cudart.so"
+ln -sfn "libcorex_remote_cudart.so.1.1.0" "$PREFIX/lib/libcudart.so.12"
+ln -sfn "libcudart.so.12" "$PREFIX/lib/libcudart.so"
 
 cp -a "$ROOT/dist/bin/runtime_server" "$PREFIX/bin/corex-remote-runtime-server"
 cp -a "$ROOT/include/corex_remote_cudart_ext.h" "$PREFIX/include/"

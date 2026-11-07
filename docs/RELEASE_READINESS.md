@@ -25,10 +25,14 @@ One recommended path is `build-sdk.sh` -> `verify-sdk.py "$PREFIX"` ->
 older local/integration helpers remain historical development conveniences.
 
 The package supplies `libcorex_remote_cudart.so.1.1.0`, relative SONAME/linker
-symlinks, the extension header, server, relocatable pkg-config metadata,
+symlinks, dynamic `libcudart.so`/`libcudart.so.12` drop-in aliases, the
+extension header, server, relocatable pkg-config metadata,
 export/version map and ABI descriptions. Standard CUDA headers/device compiler
 are supplied by the CoreX SDK. The client links the remote DSO without native
-Driver/libcudart; only the server links the CoreX Driver. Server native-library
+Driver/libcudart; only the server links the CoreX Driver. The libcudart aliases
+support dynamically linked applications through `LD_LIBRARY_PATH` or
+`LD_PRELOAD`; statically linked cudart binaries remain outside this surface.
+Server native-library
 lookup retains the configured build-time `COREX/lib64` path. The compiler helper
 supports pkg-config or explicit-prefix fallback; paths with spaces are outside
 the helper's documented shell flag parsing contract.

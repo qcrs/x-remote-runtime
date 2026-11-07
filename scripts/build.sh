@@ -126,6 +126,11 @@ echo "GXX=$GXX"
 
 ln -s "$REAL_LIB" "$DIST/lib/$SONAME"
 ln -s "$SONAME" "$DIST/lib/libcorex_remote_cudart.so"
+# Dynamic CUDA applications commonly request libcudart.so.12.  These aliases
+# intentionally share the CoreX SONAME and are only a drop-in/LD_LIBRARY_PATH
+# surface; static cudart binaries remain outside interception scope.
+ln -s "$REAL_LIB" "$DIST/lib/libcudart.so.12"
+ln -s "$REAL_LIB" "$DIST/lib/libcudart.so"
 
 cp "$ROOT/include/corex_remote_cudart_ext.h" \
    "$DIST/include/corex_remote_cudart_ext.h"
