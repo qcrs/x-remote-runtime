@@ -1,3 +1,5 @@
+M25 partial-semantics revalidation on 2026-11-07 passes latest-build native prerequisites and independent CRX9 Driver-entry, context-flag, library/fatbin, remaining-core, and protocol checks. The 77 remaining PARTIAL rows retain explicit measured backend or bounded semantic limits; no unsupported full-semantics claim is added. Evidence is in `evidence/m25/partial-semantics-20261107/`.
+
 M24 SDK release qualification on 2026-11-07 builds and installs a fresh prefix, packages it, compiles an external CUDA-style consumer through pkg-config, and runs that consumer against an independent CRX9 server. Relocated SDK metadata, dependency checks, numerical output, and lifecycle shutdown all pass; evidence is in `evidence/m24/sdk-release-20261107/`.
 
 M23 all-workload qualification on 2026-11-07 runs `run-remote-correctness.py --workloads all` as one release gate. The isolated client namespace, route, invalid-bind handling, and all twelve ordinary CUDA-style workloads pass over independent CRX9/TCP server/client processes. Evidence is in `evidence/m23/workloads-all-20261107/`.
