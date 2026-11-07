@@ -1,0 +1,14 @@
+python3 scripts/run-compatibility-closure.py --phase required --out /tmp/corex-m28-required
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -I/usr/local/corex-4.4.0/include /home/lvtong/corex-remote-runtime/tests/probes/corex_closure_peer_ipc_probe.c -L/usr/local/corex-4.4.0/lib64 -Wl,-rpath,/usr/local/corex-4.4.0/lib64 -lcuda -ldl -o /home/lvtong/corex-remote-runtime/build/compatibility-closure/peer-ipc
+/home/lvtong/corex-remote-runtime/build/compatibility-closure/peer-ipc
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -I/usr/local/corex-4.4.0/include /home/lvtong/corex-remote-runtime/tests/probes/corex_compat_families_probe.c -L/usr/local/corex-4.4.0/lib64 -Wl,-rpath,/usr/local/corex-4.4.0/lib64 -lcuda -ldl -o /home/lvtong/corex-remote-runtime/build/compatibility-closure/array-managed-driver
+/home/lvtong/corex-remote-runtime/build/compatibility-closure/array-managed-driver
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -I/usr/local/corex-4.4.0/include /home/lvtong/corex-remote-runtime/tests/probes/corex_compat_runtime_probe.c -L/usr/local/corex-4.4.0/lib64 -Wl,-rpath,/usr/local/corex-4.4.0/lib64 -lcudart -ldl -o /home/lvtong/corex-remote-runtime/build/compatibility-closure/array-managed-runtime
+/home/lvtong/corex-remote-runtime/build/compatibility-closure/array-managed-runtime
+gcc -O2 -Wall -Wextra -Werror -std=gnu11 -I/usr/local/corex-4.4.0/include /home/lvtong/corex-remote-runtime/tests/probes/corex_closure_runtime_probe.c -L/usr/local/corex-4.4.0/lib64 -Wl,-rpath,/usr/local/corex-4.4.0/lib64 -lcudart -ldl -o /home/lvtong/corex-remote-runtime/build/compatibility-closure/closure-runtime
+/home/lvtong/corex-remote-runtime/build/compatibility-closure/closure-runtime
+/usr/local/corex-4.4.0/bin/clang++ -x ivcore --cuda-path=/usr/local/corex-4.4.0 -I/usr/local/corex-4.4.0/include -DPROBE_LEGACY_FETCH -isystem /usr/include/c++/11 -isystem /usr/include/aarch64-linux-gnu/c++/11 -isystem /usr/include/c++/11/backward -c /home/lvtong/corex-remote-runtime/tests/probes/corex_closure_legacy_probe.cu -o /home/lvtong/corex-remote-runtime/build/compatibility-closure/legacy.o
+/usr/local/corex-4.4.0/bin/clang++ -x ivcore --cuda-path=/usr/local/corex-4.4.0 -I/usr/local/corex-4.4.0/include -isystem /usr/include/c++/11 -isystem /usr/include/aarch64-linux-gnu/c++/11 -isystem /usr/include/c++/11/backward -c /home/lvtong/corex-remote-runtime/tests/probes/corex_closure_legacy_probe.cu -o /home/lvtong/corex-remote-runtime/build/compatibility-closure/legacy.o
+nm -u /home/lvtong/corex-remote-runtime/build/compatibility-closure/legacy.o
+g++ /home/lvtong/corex-remote-runtime/build/compatibility-closure/legacy.o -L/usr/local/corex-4.4.0/lib64 -Wl,-rpath,/usr/local/corex-4.4.0/lib64 -lcudart -o /home/lvtong/corex-remote-runtime/build/compatibility-closure/legacy
+/home/lvtong/corex-remote-runtime/build/compatibility-closure/legacy

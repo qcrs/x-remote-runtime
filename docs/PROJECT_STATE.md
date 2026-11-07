@@ -1,3 +1,5 @@
+M28 compatibility closure regression on 2026-11-07 passes grouped required, core, remote, and legacy phases. Remote family, function, expansion, control-alias, and protocol checks pass over independent CRX9 processes; native probes provide expected-value ground truth. Evidence is in `evidence/m28/compatibility-closure-20261107/`.
+
 M27 three-mode transparent loading qualification on 2026-11-07 runs the exact same `device_identity_app` executable against an independent server in explicit-link, drop-in `LD_LIBRARY_PATH`, and `LD_PRELOAD` modes. The executable hash, numerical result, and lifecycle shutdown pass in all three modes; evidence is in `evidence/m27/three-modes-same-executable-20261107/`.
 
 M26 closure-artifact hardening on 2026-11-07 formalizes `scripts/generate-compat-summary.py` and adds `compat/partial-closure.json`. Every retained PARTIAL row now has generated family, measured boundary, completion rule, execution policy, and unblocking condition; build validation rejects missing or stale entries. The post-build independent two-window regression passes; evidence is in `evidence/m26/partial-closure-20261107/`.
