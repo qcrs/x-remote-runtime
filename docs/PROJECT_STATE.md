@@ -1,3 +1,5 @@
+M21 real-workload qualification on 2026-11-07 compiles and runs ten ordinary CUDA-style workloads through the isolated client namespace and independent CRX9 server: capture pipeline, explicit graph, graph memory, host interaction, mixed iterations, numerical pipeline, pitched image, pool pipeline, shared reduction, and stream pipeline all pass. Topology, invalid-bind, numerical, and lifecycle checks pass; evidence is in `evidence/m21/workloads-20261107/`.
+
 M20 Graph/Capture revalidation on 2026-11-07 passes the latest-build grouped native expansion, child, memory, runtime, and remaining probes plus independent CRX9 public graph, expansion, graph-memory, host, control, protocol, lifecycle, and session-isolation integrations. Evidence is in `evidence/m20/graphs-20261107/`; bounded Graph/Capture limits remain explicitly recorded in the ledger.
 
 M19 failure/reconnect revalidation on 2026-11-07 passes idle and live-object server termination, protocol mismatch handling, failed-generation invalidation, no-blind-replay behavior, lazy reconnect, and a fresh numerical roundtrip. Evidence is in `evidence/m19/failure-reconnect-20261107/`.
