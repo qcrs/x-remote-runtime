@@ -1,3 +1,5 @@
+M31 validator follow-up on 2026-11-07 propagates the explicit OUT_OF_SCOPE terminal class through API contract and coverage gates. Schema reproducibility, API contracts, evidence links, compatibility summary, and independent two-window runtime checks all pass. Evidence is in `evidence/m31/out-of-scope-validator-20261107/`.
+
 M30 scope closure on 2026-11-07 classifies private compiler ABI row `__cudaRegisterVar` as OUT_OF_SCOPE rather than retaining a misleading PARTIAL status. Public non-managed symbol workloads remain covered; build contract checks and independent two-window regression pass. Evidence is in `evidence/m30/private-abi-scope-20261107/`.
 
 M29 closure-harness hardening on 2026-11-07 fixes standalone `--phase remote` execution: the harness now generates missing native function expectations and error-enum tables instead of depending on a prior phase output directory. A clean standalone remote phase passes function, expansion, control-alias, and protocol checks over independent CRX9 processes; evidence is in `evidence/m29/remote-closure-harness-20261107/`.
