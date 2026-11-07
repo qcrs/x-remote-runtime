@@ -10,8 +10,8 @@
   },
   "ledger_rows": 276,
   "status_counts": {
-    "IMPLEMENTED": 119,
-    "PARTIAL_IMPLEMENTED": 80,
+    "IMPLEMENTED": 120,
+    "PARTIAL_IMPLEMENTED": 79,
     "GROUND_TRUTH_BLOCKED": 64,
     "BACKEND_UNSUPPORTED": 13,
     "OUT_OF_SCOPE": 0
@@ -39,7 +39,7 @@
     "Memcpy": 4,
     "Memory Pool / Async Allocation": 10,
     "Occupancy": 0,
-    "Other Runtime": 12,
+    "Other Runtime": 11,
     "Peer / Multi-device": 0,
     "Stream": 8,
     "Stream/Event": 0,
@@ -350,14 +350,13 @@
     "Other Runtime": {
       "api_count": 28,
       "status_counts": {
-        "IMPLEMENTED": 7,
-        "PARTIAL_IMPLEMENTED": 12,
+        "IMPLEMENTED": 8,
+        "PARTIAL_IMPLEMENTED": 11,
         "GROUND_TRUTH_BLOCKED": 9,
         "BACKEND_UNSUPPORTED": 0,
         "OUT_OF_SCOPE": 0
       },
       "partial_apis": [
-        "cudaConfigureCall",
         "cudaGetDriverEntryPoint",
         "cudaGetKernel",
         "cudaGetSymbolAddress",

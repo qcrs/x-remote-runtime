@@ -288,13 +288,13 @@
       "family": "Other Runtime",
       "api_count": 28,
       "status_counts": {
-        "IMPLEMENTED": 7,
-        "PARTIAL_IMPLEMENTED": 12,
+        "IMPLEMENTED": 8,
+        "PARTIAL_IMPLEMENTED": 11,
         "GROUND_TRUTH_BLOCKED": 9,
         "BACKEND_UNSUPPORTED": 0,
         "OUT_OF_SCOPE": 0
       },
-      "partial_api_count": 12,
+      "partial_api_count": 11,
       "next_action": "maintain measured boundary and regression"
     },
     {
