@@ -1,3 +1,5 @@
+M12 validation on 2026-11-07 reruns the target two-window simulation with an independent `runtime_server` on CRX9/TCP port 50077 and the same client executable. Explicit linking and `LD_PRELOAD` both pass device, property, memory, and numerical checks; failure/reconnect, brokered IPC/pool sharing, abrupt exporter exit, and importer cleanup also pass. Text-only evidence is in `evidence/m12/two-window-20261107/`. The authoritative ledger currently contains 119 IMPLEMENTED, 80 PARTIAL_IMPLEMENTED, 64 GROUND_TRUTH_BLOCKED, and 13 BACKEND_UNSUPPORTED rows (276 total rows); no `GROUND_TRUTH_REQUIRED` rows remain. The 80 partial rows retain explicit measured boundaries; M11 converted three IPC rows to IMPLEMENTED and four pool/IPC rows to PARTIAL while adding broker ownership evidence.
+
 # Project state
 
 M11 compatibility work on 2026-10-27 implements remote CUDA IPC memory export,
@@ -12,9 +14,7 @@ independent allocations, but pointer import into the second context returns 801;
 the cross-process pool and pointer import succeeds with data checks. IPC event
 APIs remain ground-truth blocked because remote event-handle RPC and broker
 lifecycle are not implemented. Arbitrary external pool handles and cross-device
-pool access remain outside this slice. Current public totals are 110 implemented,
-79 partial, 64 ground-truth blocked, 13 backend unsupported, zero out of scope and
-zero required. Build and ABI/export checks, generated protocol/schema/registry
+pool access remain outside this slice. The M11 snapshot was 110 implemented and 79 partial; the current totals are recorded in the M12 entry above. Build and ABI/export checks, generated protocol/schema/registry
 checks, API contracts, evidence links, scope, and backend-seam checks pass. The
 M11 worker server also passes baseline, lifecycle, session-isolation, multithread,
 and failure/reconnect regressions. See `evidence/m11/ipc-memory-20261027/`,

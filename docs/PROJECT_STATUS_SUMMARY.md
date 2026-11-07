@@ -8,13 +8,13 @@
 
 | 分类 | 数量 | 含义 |
 | --- | ---: | --- |
-| 已实现 | 107 | 在当前远程架构和 CoreX 后端上完成并通过验证 |
-| 部分实现 | 75 | 核心路径可用，但保留明确的语义、资源或范围限制 |
-| 阻塞 | 63 | 缺少可验证的硬件、对象前置条件或跨进程生命周期契约 |
+| 已实现 | 119 | 在当前远程架构和 CoreX 后端上完成并通过验证 |
+| 部分实现 | 80 | 核心路径可用，但保留明确的语义、资源或范围限制 |
+| 阻塞 | 64 | 缺少可验证的硬件、对象前置条件或跨进程生命周期契约 |
 | 后端不支持 | 13 | CoreX 原生接口已探测，返回不支持或过时错误 |
-| 当前范围外 | 8 | 明确排除在本阶段交付边界之外 |
+| 当前范围外 | 0 | 明确排除在本阶段交付边界之外 |
 
-没有遗留的 `GROUND_TRUTH_REQUIRED` 项。M8 完成了公共 API 的兼容性闭合，M9 又逐项审查了 75 个部分实现项，并修复了五个实际实现缺口：Runtime-backed Driver entry 查询、库 fatbin 数据/文件输入、库内核枚举的原生输出校验，以及存在 Graph/GraphExec/Transfer owner 时的上下文标志保护。修复这些缺口没有把部分实现升级为完全实现，因为它们的剩余限制仍然存在。
+没有遗留的 `GROUND_TRUTH_REQUIRED` 项。M8 完成了公共 API 的兼容性闭合，M9 又逐项审查了基线部分实现项；M11 增加了 brokered IPC/pool sharing，M12 以双窗口方式复验透明加载路径，并修复了五个实际实现缺口：Runtime-backed Driver entry 查询、库 fatbin 数据/文件输入、库内核枚举的原生输出校验，以及存在 Graph/GraphExec/Transfer owner 时的上下文标志保护。修复这些缺口没有把部分实现升级为完全实现，因为它们的剩余限制仍然存在。
 
 从可交付性看，项目已达到“有边界的工程原型”状态：SDK 可构建、安装和搬迁，协议/ABI/schema/registry/backend 静态门通过，独立远程正确性验证通过，十二个真实编译工作负载通过。详细的逐 API 结论以[兼容性台账](../compat/cuda-api-ledger.csv)为准，当前状态以[项目状态](PROJECT_STATE.md)和[发布准备记录](RELEASE_READINESS.md)为准。
 
@@ -43,4 +43,4 @@
 2. **远程正确性与故障验证。** 覆盖拓扑协商、线性/二维/三维内存、异步拷贝、stream/event、pool、Graph/Capture、符号、重连、断线清理、过期对象和恶意/截断请求。结果要求数据、padding、顺序和资源清理均正确。
 3. **真实应用验证。** 12 个由 CoreX 编译器编译的普通 CUDA 风格应用全部通过：数值流水线、动态 shared memory reduction、二维/三维数据、跨 stream/event、内存池、显式 Graph、Capture、全局/常量符号、host interaction、Graph memory 和混合迭代。应用只使用公开 Runtime、编译器生成的注册代码和普通 kernel launch，不调用内部协议或伪造句柄。
 
-最新记录显示：十二个工作负载均通过，所有会话结束时服务端资源为空并完成上下文复位；静态门、ABI/export、协议、schema、registry 和 backend seam 门均通过。证据集中保存在 `evidence/m6/real-workloads-20261013/`、`evidence/m8/compatibility-closure-20261013/` 和 `evidence/m9/partial-semantics-20261013/`。这些结果证明的是当前边界内的功能与生命周期正确性，不等同于完整 CUDA 兼容、任意应用兼容、跨 ISA、物理双机或性能资格认证。
+最新记录显示：十二个工作负载均通过，所有会话结束时服务端资源为空并完成上下文复位；静态门、ABI/export、协议、schema、registry 和 backend seam 门均通过。证据集中保存在 `evidence/m6/real-workloads-20261013/`、`evidence/m8/compatibility-closure-20261013/`、`evidence/m9/partial-semantics-20261013/` 和 `evidence/m12/two-window-20261107/`。这些结果证明的是当前边界内的功能与生命周期正确性，不等同于完整 CUDA 兼容、任意应用兼容、跨 ISA、物理双机或性能资格认证。
