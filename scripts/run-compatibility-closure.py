@@ -76,8 +76,35 @@ if args.phase == 'remote':
         run(common + [root / 'tests/integration' / (source + '.c'), f'-L{root}/dist/lib',
                       f'-Wl,-rpath,{root}/dist/lib', '-lcorex_remote_cudart', '-o', app], source + '-compile')
         other_clients.append(app)
-    expected = re.search(r'FUNCTION_ATTRIBUTE id=8 result=0 value=(\d+)',
-                         (out / 'function-probe.stdout.log').read_text()).group(1)
+    native_probe_log = out / 'function-probe.stdout.log'
+    if not native_probe_log.exists():
+        # Keep --phase remote independently runnable.  The previous harness
+        # accidentally required a separately run core phase's output file.
+        image = work / 'functions.cubin'
+        native_binary = work / 'functions'
+        run([corex / 'bin/clang++', '-x', 'ivcore', f'--cuda-path={corex}', '--cuda-device-only',
+             f'-I{corex}/include'] + includes + [root / 'tests/integration/library_kernels.cu', '-o', image],
+            'function-image-compile')
+        run(common + [root / 'tests/probes/corex_closure_function_probe.c', f'-L{corex}/lib64',
+                      f'-Wl,-rpath,{corex}/lib64', '-lcuda', '-o', native_binary],
+            'function-probe-compile')
+        run([native_binary, image], 'function-probe')
+        native_probe_log = out / 'function-probe.stdout.log'
+    expected_match = re.search(r'FUNCTION_ATTRIBUTE id=8 result=0 value=(\d+)', native_probe_log.read_text())
+    if not expected_match:
+        raise RuntimeError('native function probe did not report attribute id=8')
+    expected = expected_match.group(1)
+    enum_file = out / 'error-enum-native.tsv'
+    if not enum_file.exists():
+        enum_values = re.findall(r'^\s*(cudaSuccess|cudaError\w+)\s*=\s*(\d+)',
+                                 (corex / 'include/driver_types.h').read_text(), re.M)
+        native_cudart = ctypes.CDLL(str(corex / 'lib64/libcudart.so'))
+        native_cudart.cudaGetErrorName.restype = native_cudart.cudaGetErrorString.restype = ctypes.c_char_p
+        with enum_file.open('w') as stream:
+            writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+            writer.writerow(['value', 'header_name', 'native_name', 'native_description'])
+            for name, value in enum_values:
+                writer.writerow([value, name, native_cudart.cudaGetErrorName(int(value)).decode(), native_cudart.cudaGetErrorString(int(value)).decode()])
     env = os.environ.copy()
     env['COREX_REMOTE_BIND'] = env['COREX_REMOTE_HOST'] = '127.0.0.1'
     with socket.socket() as reserve:

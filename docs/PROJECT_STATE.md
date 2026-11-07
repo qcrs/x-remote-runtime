@@ -1,3 +1,5 @@
+M29 closure-harness hardening on 2026-11-07 fixes standalone `--phase remote` execution: the harness now generates missing native function expectations and error-enum tables instead of depending on a prior phase output directory. A clean standalone remote phase passes function, expansion, control-alias, and protocol checks over independent CRX9 processes; evidence is in `evidence/m29/remote-closure-harness-20261107/`.
+
 M28 compatibility closure regression on 2026-11-07 passes grouped required, core, remote, and legacy phases. Remote family, function, expansion, control-alias, and protocol checks pass over independent CRX9 processes; native probes provide expected-value ground truth. Evidence is in `evidence/m28/compatibility-closure-20261107/`.
 
 M27 three-mode transparent loading qualification on 2026-11-07 runs the exact same `device_identity_app` executable against an independent server in explicit-link, drop-in `LD_LIBRARY_PATH`, and `LD_PRELOAD` modes. The executable hash, numerical result, and lifecycle shutdown pass in all three modes; evidence is in `evidence/m27/three-modes-same-executable-20261107/`.
