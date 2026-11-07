@@ -80,13 +80,13 @@
       "family": "Device",
       "api_count": 21,
       "status_counts": {
-        "IMPLEMENTED": 16,
-        "PARTIAL_IMPLEMENTED": 2,
+        "IMPLEMENTED": 17,
+        "PARTIAL_IMPLEMENTED": 1,
         "GROUND_TRUTH_BLOCKED": 2,
         "BACKEND_UNSUPPORTED": 1,
         "OUT_OF_SCOPE": 0
       },
-      "partial_api_count": 2,
+      "partial_api_count": 1,
       "next_action": "maintain measured boundary and regression"
     },
     {

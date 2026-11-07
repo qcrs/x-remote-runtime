@@ -10,8 +10,8 @@
   },
   "ledger_rows": 276,
   "status_counts": {
-    "IMPLEMENTED": 120,
-    "PARTIAL_IMPLEMENTED": 79,
+    "IMPLEMENTED": 121,
+    "PARTIAL_IMPLEMENTED": 78,
     "GROUND_TRUTH_BLOCKED": 64,
     "BACKEND_UNSUPPORTED": 13,
     "OUT_OF_SCOPE": 0
@@ -23,7 +23,7 @@
     "Array": 0,
     "Compiler ABI": 1,
     "CoreX Remote Extension": 0,
-    "Device": 2,
+    "Device": 1,
     "Device/Memory": 0,
     "Device/Sync": 0,
     "Error": 0,
@@ -108,15 +108,14 @@
     "Device": {
       "api_count": 21,
       "status_counts": {
-        "IMPLEMENTED": 16,
-        "PARTIAL_IMPLEMENTED": 2,
+        "IMPLEMENTED": 17,
+        "PARTIAL_IMPLEMENTED": 1,
         "GROUND_TRUTH_BLOCKED": 2,
         "BACKEND_UNSUPPORTED": 1,
         "OUT_OF_SCOPE": 0
       },
       "partial_apis": [
-        "cudaSetDeviceFlags",
-        "cudaSetValidDevices"
+        "cudaSetDeviceFlags"
       ]
     },
     "Device/Memory": {
