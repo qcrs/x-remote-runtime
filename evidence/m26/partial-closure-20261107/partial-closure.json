@@ -1,0 +1,630 @@
+{
+  "format_version": 1,
+  "scope": {
+    "client": "aarch64",
+    "server": "aarch64",
+    "backend": "CoreX 4.4.0",
+    "device": "MR-V100",
+    "devices": 1,
+    "transport": "CRX9/TCP independent processes"
+  },
+  "partial_count": 77,
+  "entries": [
+    {
+      "api_name": "__cudaRegisterVar",
+      "family": "Compiler ABI",
+      "boundary": "evidence/m4/symbol-expansion-20261012/; non-managed global and constant registration with parent module ownership; private ABI, does not count toward public implementation target.",
+      "completion_rule": "Compiler-generated host registration plus localhost symbol family test.",
+      "execution_policy": "IMPLEMENTED_FROM_COREX_GROUND_TRUTH",
+      "unblocking_condition": "CoreX compiler registration and cuModuleGetGlobal"
+    },
+    {
+      "api_name": "cudaSetDeviceFlags",
+      "family": "Device",
+      "boundary": "Include Graph, GraphExec and pending TransferID owners in the existing context-recreation guard (RC-010). Remaining: Installed CoreX has no cuCtxSetFlags for explicit contexts. Different flags still require a resource-free session; changing flags with live owners cannot preserve their native lifetime. Evidence: evidence/m9/partial-semantics-20261013/baseline-context-client.stdout.log; evidence/m9/partial-semantics-20261013/partial_context_flags-remote.stdout.log; evidence/m9/partial-semantics-20261013/context-transfer-protocol.stdout.log M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native context recreation only after all existing native owner tables are empty"
+    },
+    {
+      "api_name": "cudaGetFuncBySymbol",
+      "family": "Execution",
+      "boundary": "Registered/compiler/library identities are usable through remote Runtime and the new queried Driver launch bridge. They are local session tokens, not native Driver handles; general Driver interop and context-independent/multi-context kernel ownership are absent. Evidence: evidence/m9/partial-semantics-20261013/library_expansion-remote.stdout.log M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Existing session kernel identity and CoreX function"
+    },
+    {
+      "api_name": "cudaLaunchKernelExC",
+      "family": "Execution",
+      "boundary": "No attributes or Ignore use the existing registered-kernel launch. Native extended launch returns success for invalid attribute 999 and invalid cluster dimensions; completion-event elapsed query returns 400 until direct record. Direct cooperative launch returns 801. Attribute effects cannot be claimed from success-only forwarding. Other attributes remain NotSupported. Evidence: evidence/m9/partial-semantics-20261013/native.stdout.log M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX 4.4 API/runtime probe required"
+    },
+    {
+      "api_name": "cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags",
+      "family": "Execution",
+      "boundary": "evidence/m4/continued-expansion-20261012/; Default flags supported; disable-caching-override returns NotSupported; invalid flag bits return InvalidValue. M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "corex_backend_occupancy_flags"
+    },
+    {
+      "api_name": "cudaFuncGetAttributes",
+      "family": "Function",
+      "boundary": "Native CoreX attributes 0..8, including cacheModeCA and maxDynamicSharedSizeBytes, are queried through the generated KernelID RPC. preferredShmemCarveout remains -1: native query 9 returns 801, so carveout state cannot be observed. Older peers use original seven-field query with documented defaults. Evidence: evidence/m8/compatibility-closure-20261013/function-probe.stdout.log M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuFuncGetAttribute for seven scalar fields"
+    },
+    {
+      "api_name": "cudaDeviceGetGraphMemAttribute",
+      "family": "Graph",
+      "boundary": "Device zero; four uint64 native attributes. CoreX accounts 2 MiB granules and retains used counts until graph destruction. High-water resets accept only zero. Native trim releases destroyed graph reservations. Uploaded unpaired backing can retain a used count after free and graph/exec destruction until trim; the native probe and EOF wire test verify zero after trim. evidence/m5/graph-expansion-20261013/ M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph memory accounting; separate from default memory pool counters"
+    },
+    {
+      "api_name": "cudaGraphAddChildGraphNode",
+      "family": "Graph",
+      "boundary": "Single child level: empty/kernel/device-copy/memset leaves; packed topology and owner DTO <=4096 bytes. Borrowed graph is read-only and cannot be directly instantiated. Parent cloning/capture-to-parent unsupported. Source mutation/destruction preserves independent exec snapshots. Child exec update rebuilds native saved DAG, preserving other exec params and enable states; requires unlaunched exec or completed live previous stream. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native child copy and native executable snapshot materialization; cold composite exec setter defect measured"
+    },
+    {
+      "api_name": "cudaGraphAddDependencies",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Atomic validation of same-graph ownership, duplicate edges and cycles; bounded 64-edge mutation batch. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphAddHostNode",
+      "family": "Graph",
+      "boundary": "One host sink reachable from every graph node; client fn/userData snapshots never cross CRX9. Existing stream completion/frontier worker invokes client callback outside mutex and gates subsequent Runtime entries. Host successors, independent branches and multiple host nodes rejected at instantiate; async launch and clone/exec snapshots preserved. evidence/m5/graph-expansion-20261013/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph empty placeholder plus client host-tail completion worker"
+    },
+    {
+      "api_name": "cudaGraphAddKernelNode",
+      "family": "Graph",
+      "boundary": "Compiler/library kernels accept kernelParams or metadata-offset packed extra buffers (up to 4096 bytes); both together are invalid. Explicit graph queries preserve the latest representation in owned storage including padding; graph/exec setters, clone and child snapshots remain independent. Decode client-side into the existing pointer/value DTO: native graph extra crashes, while the equivalent kernelParams path passes. Controlled registration without exact layout rejects extra; registered ABI and session/resource limits remain. Evidence: evidence/m10/compat-next-20261026/packed-remote.stdout.log; evidence/m10/compat-next-20261026/packed-compiler-remote.stdout.log; evidence/m10/compat-next-20261026/packed-canonical-native.stdout.log; evidence/m10/compat-next-20261026/packed-native.stdout.log",
+      "completion_rule": "Full semantics require the explicit remaining limits to be removed and independently verified; M10 per-API review: evidence/m10/compat-next-20261026/api-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphAddMemAllocNode",
+      "family": "Graph",
+      "boundary": "Device-zero pinned non-exportable properties; no access descriptors. Graph-reserved fake VA shares AllocationID registry; requested params preserved. Owning-graph free nodes; unpaired allocations support ordinary/async free and replay. Memory topology/one-instantiation/no-delete/no-clone checked. Retired native exec holds active unpaired allocations until external free/completion. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph allocation/free with separate graph pool; native lifetime defect measured"
+    },
+    {
+      "api_name": "cudaGraphAddMemFreeNode",
+      "family": "Graph",
+      "boundary": "Device-zero pinned non-exportable properties; no access descriptors. Graph-reserved fake VA shares AllocationID registry; requested params preserved. Owning-graph free nodes; unpaired allocations support ordinary/async free and replay. Memory topology/one-instantiation/no-delete/no-clone checked. Retired native exec holds active unpaired allocations until external free/completion. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph allocation/free with separate graph pool; native lifetime defect measured"
+    },
+    {
+      "api_name": "cudaGraphAddMemcpyNode",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Pointer-backed D2D/Default 1D/2D/3D, checked positions/pitches; host/array endpoints unsupported. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphChildGraphNodeGetGraph",
+      "family": "Graph",
+      "boundary": "Single child level: empty/kernel/device-copy/memset leaves; packed topology and owner DTO <=4096 bytes. Borrowed graph is read-only and cannot be directly instantiated. Parent cloning/capture-to-parent unsupported. Source mutation/destruction preserves independent exec snapshots. Child exec update rebuilds native saved DAG, preserving other exec params and enable states; requires unlaunched exec or completed live previous stream. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native child copy and native executable snapshot materialization; cold composite exec setter defect measured"
+    },
+    {
+      "api_name": "cudaGraphClone",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Native session-owned bounded graph objects, immutable executable owner snapshots and generation tombstones. Post-baseline child graph parents cannot be cloned in the current bounded child slice; leaf-only graph clone remains supported. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph clone/update/event primitives; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphDebugDotPrint",
+      "family": "Graph",
+      "boundary": "Default flags only; bounded canonical graph nodes/types/edges emitted to client filesystem. Client paths never cross CRX9; verbose/native pointer parameter modes unsupported. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph nodes/edges inspection"
+    },
+    {
+      "api_name": "cudaGraphExecChildGraphNodeSetParams",
+      "family": "Graph",
+      "boundary": "Single child level: empty/kernel/device-copy/memset leaves; packed topology and owner DTO <=4096 bytes. Borrowed graph is read-only and cannot be directly instantiated. Parent cloning/capture-to-parent unsupported. Source mutation/destruction preserves independent exec snapshots. Child exec update rebuilds native saved DAG, preserving other exec params and enable states; requires unlaunched exec or completed live previous stream. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native child copy and native executable snapshot materialization; cold composite exec setter defect measured"
+    },
+    {
+      "api_name": "cudaGraphExecHostNodeSetParams",
+      "family": "Graph",
+      "boundary": "One host sink reachable from every graph node; client fn/userData snapshots never cross CRX9. Existing stream completion/frontier worker invokes client callback outside mutex and gates subsequent Runtime entries. Host successors, independent branches and multiple host nodes rejected at instantiate; async launch and clone/exec snapshots preserved. evidence/m5/graph-expansion-20261013/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph empty placeholder plus client host-tail completion worker"
+    },
+    {
+      "api_name": "cudaGraphExecKernelNodeSetParams",
+      "family": "Graph",
+      "boundary": "Compiler/library kernels accept kernelParams or metadata-offset packed extra buffers (up to 4096 bytes); both together are invalid. Explicit graph queries preserve the latest representation in owned storage including padding; graph/exec setters, clone and child snapshots remain independent. Decode client-side into the existing pointer/value DTO: native graph extra crashes, while the equivalent kernelParams path passes. Controlled registration without exact layout rejects extra; registered ABI and session/resource limits remain. Executable setters retain function identity. Evidence: evidence/m10/compat-next-20261026/packed-remote.stdout.log; evidence/m10/compat-next-20261026/packed-compiler-remote.stdout.log; evidence/m10/compat-next-20261026/packed-canonical-native.stdout.log; evidence/m10/compat-next-20261026/packed-native.stdout.log",
+      "completion_rule": "Full semantics require the explicit remaining limits to be removed and independently verified; M10 per-API review: evidence/m10/compat-next-20261026/api-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphExecMemcpyNodeSetParams",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Pointer-backed D2D/Default 1D/2D/3D, checked positions/pitches; host/array endpoints unsupported. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphExecUpdate",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Original live graph and existing node correspondence only; native topology rejection 1000/result 2 normalized to Runtime 910; clone/recapture update unsupported. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph clone/update/event primitives; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphHostNodeGetParams",
+      "family": "Graph",
+      "boundary": "One host sink reachable from every graph node; client fn/userData snapshots never cross CRX9. Existing stream completion/frontier worker invokes client callback outside mutex and gates subsequent Runtime entries. Host successors, independent branches and multiple host nodes rejected at instantiate; async launch and clone/exec snapshots preserved. evidence/m5/graph-expansion-20261013/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph empty placeholder plus client host-tail completion worker"
+    },
+    {
+      "api_name": "cudaGraphHostNodeSetParams",
+      "family": "Graph",
+      "boundary": "One host sink reachable from every graph node; client fn/userData snapshots never cross CRX9. Existing stream completion/frontier worker invokes client callback outside mutex and gates subsequent Runtime entries. Host successors, independent branches and multiple host nodes rejected at instantiate; async launch and clone/exec snapshots preserved. evidence/m5/graph-expansion-20261013/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph empty placeholder plus client host-tail completion worker"
+    },
+    {
+      "api_name": "cudaGraphInstantiate",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Native instantiation with independently retained params/owner IDs; error-node/log diagnostics are not returned. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphInstantiateWithFlags",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Zero flags only; nonzero flag modes are rejected without claiming support. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphKernelNodeGetParams",
+      "family": "Graph",
+      "boundary": "Compiler/library kernels accept kernelParams or metadata-offset packed extra buffers (up to 4096 bytes); both together are invalid. Explicit graph queries preserve the latest representation in owned storage including padding; graph/exec setters, clone and child snapshots remain independent. Decode client-side into the existing pointer/value DTO: native graph extra crashes, while the equivalent kernelParams path passes. Controlled registration without exact layout rejects extra; registered ABI and session/resource limits remain. Evidence: evidence/m10/compat-next-20261026/packed-remote.stdout.log; evidence/m10/compat-next-20261026/packed-compiler-remote.stdout.log; evidence/m10/compat-next-20261026/packed-canonical-native.stdout.log; evidence/m10/compat-next-20261026/packed-native.stdout.log",
+      "completion_rule": "Full semantics require the explicit remaining limits to be removed and independently verified; M10 per-API review: evidence/m10/compat-next-20261026/api-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphKernelNodeSetParams",
+      "family": "Graph",
+      "boundary": "Compiler/library kernels accept kernelParams or metadata-offset packed extra buffers (up to 4096 bytes); both together are invalid. Explicit graph queries preserve the latest representation in owned storage including padding; graph/exec setters, clone and child snapshots remain independent. Decode client-side into the existing pointer/value DTO: native graph extra crashes, while the equivalent kernelParams path passes. Controlled registration without exact layout rejects extra; registered ABI and session/resource limits remain. Evidence: evidence/m10/compat-next-20261026/packed-remote.stdout.log; evidence/m10/compat-next-20261026/packed-compiler-remote.stdout.log; evidence/m10/compat-next-20261026/packed-canonical-native.stdout.log; evidence/m10/compat-next-20261026/packed-native.stdout.log",
+      "completion_rule": "Full semantics require the explicit remaining limits to be removed and independently verified; M10 per-API review: evidence/m10/compat-next-20261026/api-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphMemAllocNodeGetParams",
+      "family": "Graph",
+      "boundary": "Device-zero pinned non-exportable properties; no access descriptors. Graph-reserved fake VA shares AllocationID registry; requested params preserved. Owning-graph free nodes; unpaired allocations support ordinary/async free and replay. Memory topology/one-instantiation/no-delete/no-clone checked. Retired native exec holds active unpaired allocations until external free/completion. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph allocation/free with separate graph pool; native lifetime defect measured"
+    },
+    {
+      "api_name": "cudaGraphMemFreeNodeGetParams",
+      "family": "Graph",
+      "boundary": "Device-zero pinned non-exportable properties; no access descriptors. Graph-reserved fake VA shares AllocationID registry; requested params preserved. Owning-graph free nodes; unpaired allocations support ordinary/async free and replay. Memory topology/one-instantiation/no-delete/no-clone checked. Retired native exec holds active unpaired allocations until external free/completion. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph allocation/free with separate graph pool; native lifetime defect measured"
+    },
+    {
+      "api_name": "cudaGraphMemcpyNodeGetParams",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Pointer-backed D2D/Default 1D/2D/3D, checked positions/pitches; host/array endpoints unsupported. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphMemcpyNodeSetParams",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Pointer-backed D2D/Default 1D/2D/3D, checked positions/pitches; host/array endpoints unsupported. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphRemoveDependencies",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Atomic ownership/existing-edge validation; bounded 64-edge mutation batch. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX native graphs; grouped probes"
+    },
+    {
+      "api_name": "cudaGraphUpload",
+      "family": "Graph",
+      "boundary": "Native Driver upload entry resolved and invoked; validates executable owner snapshots; no GPU or callback execution during upload. evidence/m5/graph-expansion-20261013/ Memory upload requires inactive allocations and completed upload/previous-launch streams. CoreX upload activates backing prematurely; native free restores reservation before launch without changing fake identity. No active or in-flight graph memory upload is claimed. Same-graph paired free nodes are rejected before upload because native external backing release is forbidden. M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native cuGraphUpload through cuGetProcAddress 11010"
+    },
+    {
+      "api_name": "cudaStreamBeginCapture",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Single explicit stream, ThreadLocal owner thread; captures registered kernel, device copy and byte-fill work; host transfers/callbacks, multi-stream/global/relaxed capture rejected; invalidation and native abort cleanup. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native single-stream ThreadLocal capture; grouped probes"
+    },
+    {
+      "api_name": "cudaStreamBeginCaptureToGraph",
+      "family": "Graph",
+      "boundary": "Single explicit stream; initiating thread; ThreadLocal; zero edge data; bounded 64-node dependency frontier; evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native CoreX capture-to-graph and dependency frontier measured"
+    },
+    {
+      "api_name": "cudaStreamEndCapture",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Single explicit stream, ThreadLocal owner thread; captures registered kernel, device copy and byte-fill work; host transfers/callbacks, multi-stream/global/relaxed capture rejected; invalidation and native abort cleanup. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native single-stream ThreadLocal capture; grouped probes"
+    },
+    {
+      "api_name": "cudaStreamIsCapturing",
+      "family": "Graph",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Single explicit stream, ThreadLocal owner thread; captures registered kernel, device copy and byte-fill work; host transfers/callbacks, multi-stream/global/relaxed capture rejected; invalidation and native abort cleanup. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native single-stream ThreadLocal capture; grouped probes"
+    },
+    {
+      "api_name": "cudaFreeHost",
+      "family": "Host Memory",
+      "boundary": "Release tracked client staging; synchronize and retire live hidden transfers before freeing/unlocking. Host registrations independent of remote session; no native DMA registration. Evidence: evidence/m4/compat-expansion-20261012/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Client mlock/munlock + existing CoreX pinned staging/copies; no client GPU DMA mapping"
+    },
+    {
+      "api_name": "cudaHostAlloc",
+      "family": "Host Memory",
+      "boundary": "Client OS page locking and ownership tracking for default/portable staging. No client GPU DMA registration; mapped/write-combined/IO/read-only flags unsupported. Existing pinned server staging carries copies. Evidence: evidence/m4/compat-expansion-20261012/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Client mlock/munlock + existing CoreX pinned staging/copies; no client GPU DMA mapping"
+    },
+    {
+      "api_name": "cudaHostGetFlags",
+      "family": "Host Memory",
+      "boundary": "Query tracked default/portable client staging flags, including interior pointers; no GPU DMA host flags fabricated. Evidence: evidence/m4/compat-expansion-20261012/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Client mlock/munlock + existing CoreX pinned staging/copies; no client GPU DMA mapping"
+    },
+    {
+      "api_name": "cudaHostRegister",
+      "family": "Host Memory",
+      "boundary": "Client OS page locking and ownership tracking for default/portable staging. No client GPU DMA registration; mapped/write-combined/IO/read-only flags unsupported. Existing pinned server staging carries copies. Evidence: evidence/m4/compat-expansion-20261012/ Closure: unaligned and disjoint shared-page ranges now work; byte overlap rejects duplicate registration. Page ownership uses the existing host registry; last release unlocks, and hidden D2H retires before unregister. Mapped/IO/read-only flags remain unsupported because client staging has no native GPU registration. Evidence: evidence/m8/compatibility-closure-20261013/closure-runtime.stdout.log; closure-remote.stdout.log M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Client mlock/munlock + existing CoreX pinned staging/copies; no client GPU DMA mapping"
+    },
+    {
+      "api_name": "cudaHostUnregister",
+      "family": "Host Memory",
+      "boundary": "Release tracked client staging; synchronize and retire live hidden transfers before freeing/unlocking. Host registrations independent of remote session; no native DMA registration. Evidence: evidence/m4/compat-expansion-20261012/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Client mlock/munlock + existing CoreX pinned staging/copies; no client GPU DMA mapping"
+    },
+    {
+      "api_name": "cudaLaunchHostFunc",
+      "family": "Host Memory",
+      "boundary": "Asynchronous client worker waits requested remote stream and drains host-transfer frontier before invoking client function, outside mutex. Subsequent Runtime entries wait until callback finishes; process-wide serialization including unrelated streams is retained. CUDA calls from callbacks are forbidden by CUDA contract. Evidence: evidence/m4/remaining-core-20261012/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX 4.4 API/runtime probe required"
+    },
+    {
+      "api_name": "cudaMallocHost",
+      "family": "Host Memory",
+      "boundary": "Client OS page locking and ownership tracking for default/portable staging. No client GPU DMA registration; mapped/write-combined/IO/read-only flags unsupported. Existing pinned server staging carries copies. Evidence: evidence/m4/compat-expansion-20261012/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Client mlock/munlock + existing CoreX pinned staging/copies; no client GPU DMA mapping"
+    },
+    {
+      "api_name": "cudaMemcpyFromSymbol",
+      "family": "Memcpy",
+      "boundary": "evidence/m4/symbol-expansion-20261012/; CoreX compiled metadata-bearing modules and registered non-managed global/constant variables. Existing non-owning allocation/fake-VA records, byte offsets, H2D/D2H/D2D and Default; async uses existing transfers/frontiers. Module unload drains host transfers and invalidates addresses. Symbol names bounded to 127 bytes; no managed registration or name-string lookup. M9 reason: RELEASE_SCOPE_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuModuleGetGlobal and existing Driver copy/stream primitives"
+    },
+    {
+      "api_name": "cudaMemcpyFromSymbolAsync",
+      "family": "Memcpy",
+      "boundary": "evidence/m4/symbol-expansion-20261012/; CoreX compiled metadata-bearing modules and registered non-managed global/constant variables. Existing non-owning allocation/fake-VA records, byte offsets, H2D/D2H/D2D and Default; async uses existing transfers/frontiers. Module unload drains host transfers and invalidates addresses. Symbol names bounded to 127 bytes; no managed registration or name-string lookup. M9 reason: RELEASE_SCOPE_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuModuleGetGlobal and existing Driver copy/stream primitives"
+    },
+    {
+      "api_name": "cudaMemcpyToSymbol",
+      "family": "Memcpy",
+      "boundary": "evidence/m4/symbol-expansion-20261012/; CoreX compiled metadata-bearing modules and registered non-managed global/constant variables. Existing non-owning allocation/fake-VA records, byte offsets, H2D/D2H/D2D and Default; async uses existing transfers/frontiers. Module unload drains host transfers and invalidates addresses. Symbol names bounded to 127 bytes; no managed registration or name-string lookup. M9 reason: RELEASE_SCOPE_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuModuleGetGlobal and existing Driver copy/stream primitives"
+    },
+    {
+      "api_name": "cudaMemcpyToSymbolAsync",
+      "family": "Memcpy",
+      "boundary": "evidence/m4/symbol-expansion-20261012/; CoreX compiled metadata-bearing modules and registered non-managed global/constant variables. Existing non-owning allocation/fake-VA records, byte offsets, H2D/D2H/D2D and Default; async uses existing transfers/frontiers. Module unload drains host transfers and invalidates addresses. Symbol names bounded to 127 bytes; no managed registration or name-string lookup. M9 reason: RELEASE_SCOPE_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuModuleGetGlobal and existing Driver copy/stream primitives"
+    },
+    {
+      "api_name": "cudaMemPoolCreate",
+      "family": "Memory Pool / Async Allocation",
+      "boundary": "Remote device-zero pools support pinned allocation and endpoint-mediated POSIX-FD sharing. Installed properties ABI is validated fieldwise; security metadata and reserved bytes must remain zero. Other native handle types, arbitrary external descriptors and cross-device access remain unsupported. Independent localhost CRX9 pool-sharing validation: evidence/m11/shared-resources-20261027/; native property prerequisite evidence: evidence/m10/compat-next-20261026/prerequisites-native.stdout.log",
+      "completion_rule": "Full CUDA pool property, handle-type, external-exporter, allocation-class, and cross-device semantics are not supported.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Measured native CoreX 4.4 pool capability and Driver primitives"
+    },
+    {
+      "api_name": "cudaMemPoolExportPointer",
+      "family": "Memory Pool / Async Allocation",
+      "boundary": "Exports tracked AllocationID bases from native pool allocations. Interior pointers, imported pointers, graph reservations and module globals reject. The owner worker is retained while imported pool handles remain live; CoreX keeps imported mappings readable after pool destruction until exact-base free. Evidence: evidence/m11/shared-resources-20261027/",
+      "completion_rule": "Same-endpoint Runtime-generated POSIX-FD handles only; full native handle interoperability and broader allocation classes remain outside this slice.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuMemPoolExportPointer for tracked pool allocation bases"
+    },
+    {
+      "api_name": "cudaMemPoolExportToShareableHandle",
+      "family": "Memory Pool / Async Allocation",
+      "boundary": "Exports POSIX-FD pool handles through a client memfd carrying a random server broker token; native pool descriptors move only over the server's worker broker. The owner worker retains its context while any imported pool handle remains live; imported mappings can outlive pool destruction under measured CoreX behavior. Evidence: evidence/m11/shared-resources-20261027/",
+      "completion_rule": "Same-endpoint Runtime-generated handles only; arbitrary native descriptors and Windows handle types remain unsupported.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuMemPoolExportToShareableHandle plus server broker and SCM_RIGHTS"
+    },
+    {
+      "api_name": "cudaMemPoolGetAttribute",
+      "family": "Memory Pool / Async Allocation",
+      "boundary": "All eight native attributes with exact int/u64 output widths. Reuse flags read zero even after native enable; usage/high-water counters report backend allocation granules (2 MiB for a small allocation), not exact CUDA user-byte accounting. Evidence: evidence/m5/memory-pools-20261012/ M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Measured native CoreX 4.4 pool capability and Driver primitives"
+    },
+    {
+      "api_name": "cudaMemPoolImportFromShareableHandle",
+      "family": "Memory Pool / Async Allocation",
+      "boundary": "Imports POSIX-FD handles minted by this runtime endpoint. Broker references are released when the imported pool is destroyed, or during importer disconnect cleanup after imported mappings retire; the exporter waits while imported pool handles remain live. An imported mapping remains usable after its pool handle is destroyed. Evidence: evidence/m11/shared-resources-20261027/",
+      "completion_rule": "Same-endpoint Runtime-generated handles only; arbitrary native descriptors and Windows handle types remain unsupported.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "SCM_RIGHTS and cuMemPoolImportFromShareableHandle"
+    },
+    {
+      "api_name": "cudaMemPoolImportPointer",
+      "family": "Memory Pool / Async Allocation",
+      "boundary": "Imports full ranges for native pool allocations into a previously imported pool. Exact fake-VA base free retires the mapping; CoreX preserves an active mapping after pool destruction, and the mapping remains readable and freeable. Evidence: evidence/m11/shared-resources-20261027/",
+      "completion_rule": "Tracked native pool allocation bases only; local allocation from imported pools, arbitrary handles, and cross-device access remain limited to measured CoreX behavior.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuMemPoolImportPointer with imported PoolID and fake-VA allocation identity"
+    },
+    {
+      "api_name": "cudaMemPoolSetAccess",
+      "family": "Memory Pool / Async Allocation",
+      "boundary": "Single owning-device ReadWrite descriptor succeeds. Native None/Read setters falsely succeed without readback change; Runtime rejects them as NotSupported. Empty list returns measured InvalidValue; peer access excluded. Evidence: evidence/m5/memory-pools-20261012/ M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Measured native CoreX 4.4 pool capability and Driver primitives"
+    },
+    {
+      "api_name": "cudaMemPoolSetAttribute",
+      "family": "Memory Pool / Async Allocation",
+      "boundary": "Release threshold roundtrips and high-water reset to zero work; disabling reuse succeeds. Enabling reuse returns NotSupported because native success leaves readback unchanged. Current counters are read-only; default threshold restored at session close because it survives context recreation. Evidence: evidence/m5/memory-pools-20261012/ M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Measured native CoreX 4.4 pool capability and Driver primitives"
+    },
+    {
+      "api_name": "cudaMemPoolTrimTo",
+      "family": "Memory Pool / Async Allocation",
+      "boundary": "Functional zero-target reclaim uses measured CoreX zero release-threshold/context-sync path and restores the configured threshold. Native TrimTo alone reports success without reclaiming completed cached blocks; nonzero targets retain native best-effort behavior without a reclaim claim. Live allocations remain valid. Evidence: evidence/m5/memory-pools-20261012/ M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Measured native CoreX 4.4 pool capability and Driver primitives"
+    },
+    {
+      "api_name": "cudaGetDriverEntryPoint",
+      "family": "Other Runtime",
+      "boundary": "Added 20 real Runtime-backed memory/stream/event/launch entrypoints (26 total); non-stream PTDS query flags work (RC-009). Remaining: One implicit session context and local fake identities; no general Driver context/module/handle interoperability or per-thread default-stream state. Evidence: evidence/m9/partial-semantics-20261013/driver-entries-native.stdout.log; evidence/m9/partial-semantics-20261013/partial_driver_entries-remote.stdout.log; evidence/m9/partial-semantics-20261013/library_expansion-remote.stdout.log M9 reason: REMOTE_ARCH_LIMIT. M10: queried cuLaunchKernel accepts packed extra for compiler/library metadata layouts, including padding, zero arguments, capture replay and stale-library rejection; both parameter forms are invalid. Existing session and PTDS limits remain. Evidence: evidence/m10/compat-next-20261026/packed-compiler-remote.stdout.log; evidence/m10/compat-next-20261026/library-remote.stdout.log",
+      "completion_rule": "Full semantics require the explicit remaining limits to be removed and independently verified; M10 per-API review: evidence/m10/compat-next-20261026/api-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Existing CoreX backend primitives via Runtime APIs"
+    },
+    {
+      "api_name": "cudaGetKernel",
+      "family": "Other Runtime",
+      "boundary": "Registered/compiler/library identities are usable through remote Runtime and the new queried Driver launch bridge. They are local session tokens, not native Driver handles; general Driver interop and context-independent/multi-context kernel ownership are absent. Evidence: evidence/m9/partial-semantics-20261013/library_expansion-remote.stdout.log M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Existing session kernel identity and CoreX function"
+    },
+    {
+      "api_name": "cudaGetSymbolAddress",
+      "family": "Other Runtime",
+      "boundary": "evidence/m4/symbol-expansion-20261012/; CoreX compiled metadata-bearing modules and registered non-managed global/constant variables. Existing non-owning allocation/fake-VA records, byte offsets, H2D/D2H/D2D and Default; async uses existing transfers/frontiers. Module unload drains host transfers and invalidates addresses. Symbol names bounded to 127 bytes; no managed registration or name-string lookup. M9 reason: RELEASE_SCOPE_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuModuleGetGlobal and existing Driver copy/stream primitives"
+    },
+    {
+      "api_name": "cudaGetSymbolSize",
+      "family": "Other Runtime",
+      "boundary": "evidence/m4/symbol-expansion-20261012/; CoreX compiled metadata-bearing modules and registered non-managed global/constant variables. Existing non-owning allocation/fake-VA records, byte offsets, H2D/D2H/D2D and Default; async uses existing transfers/frontiers. Module unload drains host transfers and invalidates addresses. Symbol names bounded to 127 bytes; no managed registration or name-string lookup. M9 reason: RELEASE_SCOPE_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "cuModuleGetGlobal and existing Driver copy/stream primitives"
+    },
+    {
+      "api_name": "cudaLibraryEnumerateKernels",
+      "family": "Other Runtime",
+      "boundary": "Match native null-output rejection, including zero capacity (RC-011); preserve nonnull zero capacity, bounded prefix enumeration and token lifetime. Remaining: Enumeration is complete for accepted metadata-bearing compiled modules; native library unload hangs and context-independent native CUkernel ownership cannot replace the module seam. Evidence: evidence/m9/partial-semantics-20261013/library-runtime-native.stdout.log; evidence/m9/partial-semantics-20261013/library_expansion-remote.stdout.log; evidence/m9/partial-semantics-20261013/library_expansion-fatbin-remote.stdout.log M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Compiled metadata census matches native enumeration"
+    },
+    {
+      "api_name": "cudaLibraryGetKernel",
+      "family": "Other Runtime",
+      "boundary": "evidence/m4/library-expansion-20261012/; compiled CoreX ELF with metadata, single server context/device, single-image fatbin normalized by the loader; BinaryIsPreserved copy hint accepted; PTX/JIT/universal options unsupported. Native CUlibrary multi-kernel unload does not return; reuse CUmodule lifetime, ABI normalizer and metadata kernel census; count/enumeration match native probe on representative two-kernel image. M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Existing cuModule load/function/unload; CoreX metadata-backed library slice"
+    },
+    {
+      "api_name": "cudaLibraryGetKernelCount",
+      "family": "Other Runtime",
+      "boundary": "evidence/m4/library-expansion-20261012/; compiled CoreX ELF with metadata, single server context/device, single-image fatbin normalized by the loader; BinaryIsPreserved copy hint accepted; PTX/JIT/universal options unsupported. Native CUlibrary multi-kernel unload does not return; reuse CUmodule lifetime, ABI normalizer and metadata kernel census; count/enumeration match native probe on representative two-kernel image. M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Existing cuModule load/function/unload; CoreX metadata-backed library slice"
+    },
+    {
+      "api_name": "cudaLibraryLoadData",
+      "family": "Other Runtime",
+      "boundary": "Normalize observed single-image CoreX fatbin using the existing extractor; accept BinaryIsPreserved as the documented optional copy hint. Remaining: CoreX PTX load returns 200; native multi-kernel library unload hangs. Module-owned kernels remain session-local; JIT and universal function/data options cannot supply complete native library semantics. Evidence: evidence/m9/partial-semantics-20261013/library-fatbin-native.stdout.log; evidence/m9/partial-semantics-20261013/library-ptx-native.stdout.log; evidence/m9/partial-semantics-20261013/library_expansion-fatbin-remote.stdout.log M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Measured cuModuleLoadData seam; native CUlibrary unload remains broken"
+    },
+    {
+      "api_name": "cudaLibraryLoadFromFile",
+      "family": "Other Runtime",
+      "boundary": "Normalize observed single-image CoreX fatbin; reject truncated declared spans and invalid file-only BinaryIsPreserved hint. Remaining: CoreX PTX load returns 200; native multi-kernel library unload hangs. Metadata-bearing compiled code only; JIT/universal options and context-independent lifetime remain unavailable. Evidence: evidence/m9/partial-semantics-20261013/library-fatbin-native.stdout.log; evidence/m9/partial-semantics-20261013/library-ptx-native.stdout.log; evidence/m9/partial-semantics-20261013/library_expansion-fatbin-remote.stdout.log M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Measured cuModuleLoadData seam; native CUlibrary unload remains broken"
+    },
+    {
+      "api_name": "cudaLibraryUnload",
+      "family": "Other Runtime",
+      "boundary": "evidence/m4/library-expansion-20261012/; compiled CoreX ELF with metadata, single server context/device, single-image fatbin normalized by the loader; BinaryIsPreserved copy hint accepted; PTX/JIT/universal options unsupported. Native CUlibrary multi-kernel unload does not return; reuse CUmodule lifetime, ABI normalizer and metadata kernel census; count/enumeration match native probe on representative two-kernel image. M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Existing cuModule load/function/unload; CoreX metadata-backed library slice"
+    },
+    {
+      "api_name": "cudaPointerGetAttributes",
+      "family": "Other Runtime",
+      "boundary": "Reconstruct CoreX 4.4 public ABI from live fake-VA and local host registries. Device pointer is client fake VA; host staging has no device alias; unknown local pointers unregistered. Managed/mapped pointers unavailable. Evidence: evidence/m4/compat-expansion-20261012/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Local Runtime ABI; native CoreX behavior measured in family probe"
+    },
+    {
+      "api_name": "cudaStreamAddCallback",
+      "family": "Stream",
+      "boundary": "Client worker shares host-function ordering, invokes exactly once with completion/error status; flags must be zero. Retains process-wide serialization. Evidence: evidence/m4/remaining-core-20261012/ M9 reason: REMOTE_ARCH_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX 4.4 API/runtime probe required"
+    },
+    {
+      "api_name": "cudaStreamCopyAttributes",
+      "family": "Stream",
+      "boundary": "Generated object-ID RPC forwards to real CoreX stream copy. Empty-window get/set/copy readback passes; nonempty windows are rejected by CoreX, so non-default propagation is unproven. Evidence: evidence/m4/compat-expansion-20261012/ M9 grouped probe reconfirms nonempty-window failure; native priority, memory sync-domain/map and Nvlink hint queries/setters return 801. Additional IDs are not exposed by the remote DTO. Evidence: evidence/m9/partial-semantics-20261013/native.stdout.log M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "corex_backend_stream_copy_attributes"
+    },
+    {
+      "api_name": "cudaStreamGetAttribute",
+      "family": "Stream",
+      "boundary": "Access-policy empty window get/set succeeds in Driver and native Runtime; nonempty 32-byte normal and 4096-byte persisting windows return InvalidValue. Synchronization policy returns 801. Generated DTO preserves IDs/offsets and native errors; no software policy fallback. Evidence: evidence/m4/compat-expansion-20261012/ M9 grouped probe reconfirms nonempty-window failure; native priority, memory sync-domain/map and Nvlink hint queries/setters return 801. Additional IDs are not exposed by the remote DTO. Evidence: evidence/m9/partial-semantics-20261013/native.stdout.log M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "corex_backend_stream_get_attribute"
+    },
+    {
+      "api_name": "cudaStreamGetCaptureInfo",
+      "family": "Stream",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Single explicit stream, ThreadLocal owner thread; captures registered kernel, device copy and byte-fill work; host transfers/callbacks, multi-stream/global/relaxed capture rejected; invalidation and native abort cleanup. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native single-stream ThreadLocal capture; grouped probes"
+    },
+    {
+      "api_name": "cudaStreamGetCaptureInfo_v2",
+      "family": "Stream",
+      "boundary": "evidence/m5/graphs-capture-20261013/; Single explicit stream, ThreadLocal owner thread; captures registered kernel, device copy and byte-fill work; host transfers/callbacks, multi-stream/global/relaxed capture rejected; invalidation and native abort cleanup. M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native single-stream ThreadLocal capture; grouped probes"
+    },
+    {
+      "api_name": "cudaStreamSetAttribute",
+      "family": "Stream",
+      "boundary": "Access-policy empty window get/set succeeds in Driver and native Runtime; nonempty 32-byte normal and 4096-byte persisting windows return InvalidValue. Synchronization policy returns 801. Generated DTO preserves IDs/offsets and native errors; no software policy fallback. Evidence: evidence/m4/compat-expansion-20261012/ M9 grouped probe reconfirms nonempty-window failure; native priority, memory sync-domain/map and Nvlink hint queries/setters return 801. Additional IDs are not exposed by the remote DTO. Evidence: evidence/m9/partial-semantics-20261013/native.stdout.log M9 reason: BACKEND_LIMIT.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "corex_backend_stream_set_attribute"
+    },
+    {
+      "api_name": "cudaStreamUpdateCaptureDependencies",
+      "family": "Stream",
+      "boundary": "Single explicit stream; initiating thread; ThreadLocal; zero edge data; bounded 64-node dependency frontier; evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native CoreX capture-to-graph and dependency frontier measured"
+    },
+    {
+      "api_name": "cudaThreadExchangeStreamCaptureMode",
+      "family": "Stream",
+      "boundary": "Client TLS defaults Global and swaps all valid modes independently across threads. Active ThreadLocal capture permits owner cudaMalloc in Relaxed interaction and another thread cudaMalloc; one-shot native relaxed allocation tag preserves server thread semantics. Other unsafe calls remain conservative; Global/Relaxed capture initiation and multistream capture unsupported. evidence/m5/graph-expansion-20261013/ M9 reason: INTENTIONAL_BOUNDED_MODEL.",
+      "completion_rule": "Practical implementation gaps closed; explicit remaining technical boundary reviewed in evidence/m9/partial-semantics-20261013/partial-review.csv.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Measured Native TLS exchange and allocation during capture; remote caller guard"
+    }
+  ]
+}

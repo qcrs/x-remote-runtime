@@ -37,6 +37,7 @@ python3 "$ROOT/scripts/generate-api-schema.py" \
     --test-output "$ROOT/tests/generated/corex_api_schema_test.c"
 PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/verify-api-contracts.py" "$ROOT"
 PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/verify-evidence-links.py" "$ROOT"
+PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/generate-compat-summary.py" "$ROOT"
 PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/verify-compat-summary.py" "$ROOT"
 
 GCC_MAJOR="$("$GXX" -dumpfullversion -dumpversion | cut -d. -f1)"

@@ -31,3 +31,7 @@ opcodes are separated by semicolons and checked by the API contract verifier.
 ledger. They contain scoped status totals, per-family counts, and remaining
 PARTIAL API names; `scripts/verify-compat-summary.py` rejects stale or
 incomplete generated views.
+
+`partial-closure.json` records every retained PARTIAL row with its measured
+boundary, completion rule, execution policy, and unblocking condition. The
+build regenerates and validates all three closure views.

@@ -10,6 +10,7 @@ root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().pare
 rows = list(csv.DictReader((root / "compat/cuda-api-ledger.csv").open(newline="")))
 summary = json.loads((root / "compat/summary.json").read_text())
 plan = json.loads((root / "compat/family-plan.json").read_text())
+partial = json.loads((root / "compat/partial-closure.json").read_text())
 allowed = ["IMPLEMENTED", "PARTIAL_IMPLEMENTED", "GROUND_TRUTH_BLOCKED", "BACKEND_UNSUPPORTED", "OUT_OF_SCOPE"]
 counts = Counter(row["current_status"] for row in rows)
 expected = {key: counts.get(key, 0) for key in allowed}
@@ -21,6 +22,12 @@ families = {row["family"] for row in rows}
 plan_families = {item.get("family") for item in plan.get("families", [])}
 if families != plan_families:
     raise SystemExit("family plan does not cover ledger families")
+partial_rows = [row for row in rows if row["current_status"] == "PARTIAL_IMPLEMENTED"]
+if partial.get("partial_count") != len(partial_rows) or {entry.get("api_name") for entry in partial.get("entries", [])} != {row["api_name"] for row in partial_rows}:
+    raise SystemExit("partial closure does not cover ledger PARTIAL rows")
+for entry in partial["entries"]:
+    if not all(entry.get(key, "").strip() for key in ("boundary", "completion_rule", "execution_policy", "unblocking_condition")):
+        raise SystemExit(f"partial closure entry is incomplete: {entry.get('api_name')}")
 for item in plan["families"]:
     family_rows = [row for row in rows if row["family"] == item["family"]]
     family_counts = Counter(row["current_status"] for row in family_rows)
