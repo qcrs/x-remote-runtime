@@ -1,3 +1,5 @@
+M18 shared-resource revalidation on 2026-11-07 reruns the latest-build independent-process IPC memory and POSIX-FD pool sharing suite. Normal and abrupt-exporter cases, native two-context probes, data/lifetime checks, and worker/session cleanup all pass. Text-only evidence is in `evidence/m18/shared-resources-20261107/`.
+
 M17 scoped closure on 2026-11-07 upgrades `cudaMemPoolGetAccess` to IMPLEMENTED for the one-device boundary. Owning-device ReadWrite access is covered by native and independent remote pool evidence; peer-device locations remain outside scope. Build and two-window CRX9 regression pass; evidence is in `evidence/m17/pool-access-20261107/`.
 
 M16 scoped closure on 2026-11-07 upgrades `cudaSetValidDevices` to IMPLEMENTED for the declared one-device boundary. Empty/default and `[0]` lists select logical device zero, while invalid ordinals and oversized lists retain measured native/remote errors; multi-device behavior remains excluded. Build and independent two-window regression pass; evidence is in `evidence/m16/valid-devices-20261107/`.

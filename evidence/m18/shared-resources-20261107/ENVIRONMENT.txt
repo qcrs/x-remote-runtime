@@ -1,0 +1,6 @@
+UTC=2026-11-07T13:08:18Z
+HOST=server310p
+PLATFORM=Linux-5.15.0-185-generic-aarch64-with-glibc2.35
+COREX=/usr/local/corex-4.4.0
+SOURCE_HEAD=e6003901e2b176a8ef664fce2c7422a030772953
+TOPOLOGY=independent clients -> localhost TCP -> CRX9/V3 -> brokered server workers -> CoreX Driver
