@@ -10,8 +10,8 @@
   },
   "ledger_rows": 276,
   "status_counts": {
-    "IMPLEMENTED": 121,
-    "PARTIAL_IMPLEMENTED": 78,
+    "IMPLEMENTED": 122,
+    "PARTIAL_IMPLEMENTED": 77,
     "GROUND_TRUTH_BLOCKED": 64,
     "BACKEND_UNSUPPORTED": 13,
     "OUT_OF_SCOPE": 0
@@ -37,7 +37,7 @@
     "IPC": 0,
     "Linear Memory": 0,
     "Memcpy": 4,
-    "Memory Pool / Async Allocation": 10,
+    "Memory Pool / Async Allocation": 9,
     "Occupancy": 0,
     "Other Runtime": 11,
     "Peer / Multi-device": 0,
@@ -316,8 +316,8 @@
     "Memory Pool / Async Allocation": {
       "api_count": 17,
       "status_counts": {
-        "IMPLEMENTED": 7,
-        "PARTIAL_IMPLEMENTED": 10,
+        "IMPLEMENTED": 8,
+        "PARTIAL_IMPLEMENTED": 9,
         "GROUND_TRUTH_BLOCKED": 0,
         "BACKEND_UNSUPPORTED": 0,
         "OUT_OF_SCOPE": 0
@@ -326,7 +326,6 @@
         "cudaMemPoolCreate",
         "cudaMemPoolExportPointer",
         "cudaMemPoolExportToShareableHandle",
-        "cudaMemPoolGetAccess",
         "cudaMemPoolGetAttribute",
         "cudaMemPoolImportFromShareableHandle",
         "cudaMemPoolImportPointer",

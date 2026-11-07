@@ -262,13 +262,13 @@
       "family": "Memory Pool / Async Allocation",
       "api_count": 17,
       "status_counts": {
-        "IMPLEMENTED": 7,
-        "PARTIAL_IMPLEMENTED": 10,
+        "IMPLEMENTED": 8,
+        "PARTIAL_IMPLEMENTED": 9,
         "GROUND_TRUTH_BLOCKED": 0,
         "BACKEND_UNSUPPORTED": 0,
         "OUT_OF_SCOPE": 0
       },
-      "partial_api_count": 10,
+      "partial_api_count": 9,
       "next_action": "maintain measured boundary and regression"
     },
     {
