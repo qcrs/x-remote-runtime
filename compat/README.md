@@ -26,3 +26,8 @@ evidence; incomplete Runtime semantics use `PARTIAL_IMPLEMENTED` instead.
 The existing `backend_requirement` column records measured backend truth for
 reviewed APIs. `protocol_change` lists actual used assignments; multiple
 opcodes are separated by semicolons and checked by the API contract verifier.
+
+`summary.json` and `family-plan.json` are generated closure views of the
+ledger. They contain scoped status totals, per-family counts, and remaining
+PARTIAL API names; `scripts/verify-compat-summary.py` rejects stale or
+incomplete generated views.
