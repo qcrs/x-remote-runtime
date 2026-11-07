@@ -1,0 +1,1 @@
+-L/tmp/corex-m24-sdk/lib -lcorex_remote_cudart

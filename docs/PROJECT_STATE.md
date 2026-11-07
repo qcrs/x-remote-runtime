@@ -1,3 +1,5 @@
+M24 SDK release qualification on 2026-11-07 builds and installs a fresh prefix, packages it, compiles an external CUDA-style consumer through pkg-config, and runs that consumer against an independent CRX9 server. Relocated SDK metadata, dependency checks, numerical output, and lifecycle shutdown all pass; evidence is in `evidence/m24/sdk-release-20261107/`.
+
 M23 all-workload qualification on 2026-11-07 runs `run-remote-correctness.py --workloads all` as one release gate. The isolated client namespace, route, invalid-bind handling, and all twelve ordinary CUDA-style workloads pass over independent CRX9/TCP server/client processes. Evidence is in `evidence/m23/workloads-all-20261107/`.
 
 M22 workload completion on 2026-11-07 runs the two remaining workload sources, `symbol_pipeline` and `volume_transform`, through the same isolated client/server path. Both compile and pass remote numerical/lifecycle checks, so all twelve sources under `tests/workloads/` now have current qualification evidence in M21 and M22.
