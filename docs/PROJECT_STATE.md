@@ -1,3 +1,5 @@
+M20 Graph/Capture revalidation on 2026-11-07 passes the latest-build grouped native expansion, child, memory, runtime, and remaining probes plus independent CRX9 public graph, expansion, graph-memory, host, control, protocol, lifecycle, and session-isolation integrations. Evidence is in `evidence/m20/graphs-20261107/`; bounded Graph/Capture limits remain explicitly recorded in the ledger.
+
 M19 failure/reconnect revalidation on 2026-11-07 passes idle and live-object server termination, protocol mismatch handling, failed-generation invalidation, no-blind-replay behavior, lazy reconnect, and a fresh numerical roundtrip. Evidence is in `evidence/m19/failure-reconnect-20261107/`.
 
 M18 shared-resource revalidation on 2026-11-07 reruns the latest-build independent-process IPC memory and POSIX-FD pool sharing suite. Normal and abrupt-exporter cases, native two-context probes, data/lifetime checks, and worker/session cleanup all pass. Text-only evidence is in `evidence/m18/shared-resources-20261107/`.

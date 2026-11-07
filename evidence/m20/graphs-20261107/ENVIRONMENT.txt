@@ -1,0 +1,9 @@
+UTC=2026-11-07T13:10:40Z
+HOST=server310p
+PLATFORM=Linux-5.15.0-185-generic-aarch64-with-glibc2.35
+COREX=/usr/local/corex-4.4.0
+BASE_HEAD=08e6453d1d7db5dc7d37c860bb5516f143ae956d
+VALIDATION_HEAD=08e6453d1d7db5dc7d37c860bb5516f143ae956d
+TOPOLOGY=independent client -> 127.0.0.1 socket -> CRX9/V3 -> server -> CoreX Driver
+PORT=37033
+SERVER_PID=317378
