@@ -55,13 +55,13 @@
       "api_count": 7,
       "status_counts": {
         "IMPLEMENTED": 6,
-        "PARTIAL_IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 0,
         "BACKEND_UNSUPPORTED": 0,
-        "OUT_OF_SCOPE": 0
+        "OUT_OF_SCOPE": 1
       },
-      "partial_api_count": 1,
-      "next_action": "maintain measured boundary and regression"
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
     },
     {
       "family": "CoreX Remote Extension",

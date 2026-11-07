@@ -8,16 +8,8 @@
     "devices": 1,
     "transport": "CRX9/TCP independent processes"
   },
-  "partial_count": 77,
+  "partial_count": 76,
   "entries": [
-    {
-      "api_name": "__cudaRegisterVar",
-      "family": "Compiler ABI",
-      "boundary": "evidence/m4/symbol-expansion-20261012/; non-managed global and constant registration with parent module ownership; private ABI, does not count toward public implementation target.",
-      "completion_rule": "Compiler-generated host registration plus localhost symbol family test.",
-      "execution_policy": "IMPLEMENTED_FROM_COREX_GROUND_TRUTH",
-      "unblocking_condition": "CoreX compiler registration and cuModuleGetGlobal"
-    },
     {
       "api_name": "cudaSetDeviceFlags",
       "family": "Device",
