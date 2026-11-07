@@ -43,4 +43,4 @@
 2. **远程正确性与故障验证。** 覆盖拓扑协商、线性/二维/三维内存、异步拷贝、stream/event、pool、Graph/Capture、符号、重连、断线清理、过期对象和恶意/截断请求。结果要求数据、padding、顺序和资源清理均正确。
 3. **真实应用验证。** 12 个由 CoreX 编译器编译的普通 CUDA 风格应用全部通过：数值流水线、动态 shared memory reduction、二维/三维数据、跨 stream/event、内存池、显式 Graph、Capture、全局/常量符号、host interaction、Graph memory 和混合迭代。应用只使用公开 Runtime、编译器生成的注册代码和普通 kernel launch，不调用内部协议或伪造句柄。
 
-最新记录显示：十二个工作负载均通过，所有会话结束时服务端资源为空并完成上下文复位；静态门、ABI/export、协议、schema、registry 和 backend seam 门均通过。证据集中保存在 `evidence/m6/real-workloads-20261013/`、`evidence/m8/compatibility-closure-20261013/`、`evidence/m9/partial-semantics-20261013/` 和 `evidence/m12/two-window-20261107/`。这些结果证明的是当前边界内的功能与生命周期正确性，不等同于完整 CUDA 兼容、任意应用兼容、跨 ISA、物理双机或性能资格认证。
+最新记录显示：十二个工作负载均通过，所有会话结束时服务端资源为空并完成上下文复位；静态门、ABI/export、协议、schema、registry 和 backend seam 门均通过。证据集中保存在 `evidence/m6/real-workloads-20261013/`、`evidence/m8/compatibility-closure-20261013/`、`evidence/m9/partial-semantics-20261013/` 和 `evidence/m12/two-window-20261107/`、`evidence/m21/workloads-20261107/` 和 `evidence/m22/workloads-symbol-volume-20261107/`。这些结果证明的是当前边界内的功能与生命周期正确性，不等同于完整 CUDA 兼容、任意应用兼容、跨 ISA、物理双机或性能资格认证。
