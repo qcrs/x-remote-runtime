@@ -1,3 +1,5 @@
+M23 all-workload qualification on 2026-11-07 runs `run-remote-correctness.py --workloads all` as one release gate. The isolated client namespace, route, invalid-bind handling, and all twelve ordinary CUDA-style workloads pass over independent CRX9/TCP server/client processes. Evidence is in `evidence/m23/workloads-all-20261107/`.
+
 M22 workload completion on 2026-11-07 runs the two remaining workload sources, `symbol_pipeline` and `volume_transform`, through the same isolated client/server path. Both compile and pass remote numerical/lifecycle checks, so all twelve sources under `tests/workloads/` now have current qualification evidence in M21 and M22.
 
 M21 real-workload qualification on 2026-11-07 compiles and runs ten ordinary CUDA-style workloads through the isolated client namespace and independent CRX9 server: capture pipeline, explicit graph, graph memory, host interaction, mixed iterations, numerical pipeline, pitched image, pool pipeline, shared reduction, and stream pipeline all pass. Topology, invalid-bind, numerical, and lifecycle checks pass; evidence is in `evidence/m21/workloads-20261107/`.
