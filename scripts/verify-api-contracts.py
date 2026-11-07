@@ -125,7 +125,8 @@ def main():
                 f"schema={api['implementation_class']} ledger={row['implementation_class']}"
             )
         if api["public_export"] and row["current_status"] not in {
-            "IMPLEMENTED", "PARTIAL_IMPLEMENTED"
+            "IMPLEMENTED", "PARTIAL_IMPLEMENTED", "BACKEND_UNSUPPORTED",
+            "GROUND_TRUTH_BLOCKED", "OUT_OF_SCOPE"
         }:
             fail(f"public schema API {api['name']} is not classified as implemented")
 

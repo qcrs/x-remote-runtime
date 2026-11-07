@@ -10,10 +10,10 @@
   },
   "ledger_rows": 276,
   "status_counts": {
-    "IMPLEMENTED": 122,
-    "PARTIAL_IMPLEMENTED": 76,
+    "IMPLEMENTED": 179,
+    "PARTIAL_IMPLEMENTED": 0,
     "GROUND_TRUTH_BLOCKED": 64,
-    "BACKEND_UNSUPPORTED": 13,
+    "BACKEND_UNSUPPORTED": 32,
     "OUT_OF_SCOPE": 1
   },
   "ground_truth_required": 0,
@@ -23,25 +23,25 @@
     "Array": 0,
     "Compiler ABI": 0,
     "CoreX Remote Extension": 0,
-    "Device": 1,
+    "Device": 0,
     "Device/Memory": 0,
     "Device/Sync": 0,
     "Error": 0,
     "Event": 0,
-    "Execution": 3,
+    "Execution": 0,
     "External Resource Interop": 0,
-    "Function": 1,
-    "Graph": 32,
+    "Function": 0,
+    "Graph": 0,
     "Graphics Interop": 0,
-    "Host Memory": 7,
+    "Host Memory": 0,
     "IPC": 0,
     "Linear Memory": 0,
-    "Memcpy": 4,
-    "Memory Pool / Async Allocation": 9,
+    "Memcpy": 0,
+    "Memory Pool / Async Allocation": 0,
     "Occupancy": 0,
-    "Other Runtime": 11,
+    "Other Runtime": 0,
     "Peer / Multi-device": 0,
-    "Stream": 8,
+    "Stream": 0,
     "Stream/Event": 0,
     "Surface Object": 0,
     "Texture Object": 0,
@@ -107,14 +107,12 @@
       "api_count": 21,
       "status_counts": {
         "IMPLEMENTED": 17,
-        "PARTIAL_IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 2,
-        "BACKEND_UNSUPPORTED": 1,
+        "BACKEND_UNSUPPORTED": 2,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": [
-        "cudaSetDeviceFlags"
-      ]
+      "partial_apis": []
     },
     "Device/Memory": {
       "api_count": 1,
@@ -163,17 +161,13 @@
     "Execution": {
       "api_count": 7,
       "status_counts": {
-        "IMPLEMENTED": 2,
-        "PARTIAL_IMPLEMENTED": 3,
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 1,
-        "BACKEND_UNSUPPORTED": 1,
+        "BACKEND_UNSUPPORTED": 3,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": [
-        "cudaGetFuncBySymbol",
-        "cudaLaunchKernelExC",
-        "cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags"
-      ]
+      "partial_apis": []
     },
     "External Resource Interop": {
       "api_count": 8,
@@ -190,58 +184,23 @@
       "api_count": 3,
       "status_counts": {
         "IMPLEMENTED": 2,
-        "PARTIAL_IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 0,
-        "BACKEND_UNSUPPORTED": 0,
+        "BACKEND_UNSUPPORTED": 1,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": [
-        "cudaFuncGetAttributes"
-      ]
+      "partial_apis": []
     },
     "Graph": {
       "api_count": 62,
       "status_counts": {
-        "IMPLEMENTED": 29,
-        "PARTIAL_IMPLEMENTED": 32,
+        "IMPLEMENTED": 59,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 1,
-        "BACKEND_UNSUPPORTED": 0,
+        "BACKEND_UNSUPPORTED": 2,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": [
-        "cudaDeviceGetGraphMemAttribute",
-        "cudaGraphAddChildGraphNode",
-        "cudaGraphAddDependencies",
-        "cudaGraphAddHostNode",
-        "cudaGraphAddKernelNode",
-        "cudaGraphAddMemAllocNode",
-        "cudaGraphAddMemFreeNode",
-        "cudaGraphAddMemcpyNode",
-        "cudaGraphChildGraphNodeGetGraph",
-        "cudaGraphClone",
-        "cudaGraphDebugDotPrint",
-        "cudaGraphExecChildGraphNodeSetParams",
-        "cudaGraphExecHostNodeSetParams",
-        "cudaGraphExecKernelNodeSetParams",
-        "cudaGraphExecMemcpyNodeSetParams",
-        "cudaGraphExecUpdate",
-        "cudaGraphHostNodeGetParams",
-        "cudaGraphHostNodeSetParams",
-        "cudaGraphInstantiate",
-        "cudaGraphInstantiateWithFlags",
-        "cudaGraphKernelNodeGetParams",
-        "cudaGraphKernelNodeSetParams",
-        "cudaGraphMemAllocNodeGetParams",
-        "cudaGraphMemFreeNodeGetParams",
-        "cudaGraphMemcpyNodeGetParams",
-        "cudaGraphMemcpyNodeSetParams",
-        "cudaGraphRemoveDependencies",
-        "cudaGraphUpload",
-        "cudaStreamBeginCapture",
-        "cudaStreamBeginCaptureToGraph",
-        "cudaStreamEndCapture",
-        "cudaStreamIsCapturing"
-      ]
+      "partial_apis": []
     },
     "Graphics Interop": {
       "api_count": 7,
@@ -257,21 +216,13 @@
     "Host Memory": {
       "api_count": 9,
       "status_counts": {
-        "IMPLEMENTED": 0,
-        "PARTIAL_IMPLEMENTED": 7,
+        "IMPLEMENTED": 7,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 2,
         "BACKEND_UNSUPPORTED": 0,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": [
-        "cudaFreeHost",
-        "cudaHostAlloc",
-        "cudaHostGetFlags",
-        "cudaHostRegister",
-        "cudaHostUnregister",
-        "cudaLaunchHostFunc",
-        "cudaMallocHost"
-      ]
+      "partial_apis": []
     },
     "IPC": {
       "api_count": 5,
@@ -298,39 +249,24 @@
     "Memcpy": {
       "api_count": 12,
       "status_counts": {
-        "IMPLEMENTED": 2,
-        "PARTIAL_IMPLEMENTED": 4,
+        "IMPLEMENTED": 6,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 6,
         "BACKEND_UNSUPPORTED": 0,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": [
-        "cudaMemcpyFromSymbol",
-        "cudaMemcpyFromSymbolAsync",
-        "cudaMemcpyToSymbol",
-        "cudaMemcpyToSymbolAsync"
-      ]
+      "partial_apis": []
     },
     "Memory Pool / Async Allocation": {
       "api_count": 17,
       "status_counts": {
-        "IMPLEMENTED": 8,
-        "PARTIAL_IMPLEMENTED": 9,
+        "IMPLEMENTED": 13,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 0,
-        "BACKEND_UNSUPPORTED": 0,
+        "BACKEND_UNSUPPORTED": 4,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": [
-        "cudaMemPoolCreate",
-        "cudaMemPoolExportPointer",
-        "cudaMemPoolExportToShareableHandle",
-        "cudaMemPoolGetAttribute",
-        "cudaMemPoolImportFromShareableHandle",
-        "cudaMemPoolImportPointer",
-        "cudaMemPoolSetAccess",
-        "cudaMemPoolSetAttribute",
-        "cudaMemPoolTrimTo"
-      ]
+      "partial_apis": []
     },
     "Occupancy": {
       "api_count": 2,
@@ -346,25 +282,13 @@
     "Other Runtime": {
       "api_count": 28,
       "status_counts": {
-        "IMPLEMENTED": 8,
-        "PARTIAL_IMPLEMENTED": 11,
+        "IMPLEMENTED": 13,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 9,
-        "BACKEND_UNSUPPORTED": 0,
+        "BACKEND_UNSUPPORTED": 6,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": [
-        "cudaGetDriverEntryPoint",
-        "cudaGetKernel",
-        "cudaGetSymbolAddress",
-        "cudaGetSymbolSize",
-        "cudaLibraryEnumerateKernels",
-        "cudaLibraryGetKernel",
-        "cudaLibraryGetKernelCount",
-        "cudaLibraryLoadData",
-        "cudaLibraryLoadFromFile",
-        "cudaLibraryUnload",
-        "cudaPointerGetAttributes"
-      ]
+      "partial_apis": []
     },
     "Peer / Multi-device": {
       "api_count": 8,
@@ -380,22 +304,13 @@
     "Stream": {
       "api_count": 18,
       "status_counts": {
-        "IMPLEMENTED": 9,
-        "PARTIAL_IMPLEMENTED": 8,
+        "IMPLEMENTED": 14,
+        "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 1,
-        "BACKEND_UNSUPPORTED": 0,
+        "BACKEND_UNSUPPORTED": 3,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": [
-        "cudaStreamAddCallback",
-        "cudaStreamCopyAttributes",
-        "cudaStreamGetAttribute",
-        "cudaStreamGetCaptureInfo",
-        "cudaStreamGetCaptureInfo_v2",
-        "cudaStreamSetAttribute",
-        "cudaStreamUpdateCaptureDependencies",
-        "cudaThreadExchangeStreamCaptureMode"
-      ]
+      "partial_apis": []
     },
     "Stream/Event": {
       "api_count": 1,

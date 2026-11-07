@@ -1,0 +1,360 @@
+{
+  "format_version": 1,
+  "scope": {
+    "client": "aarch64",
+    "server": "aarch64",
+    "backend": "CoreX 4.4.0",
+    "device": "MR-V100",
+    "devices": 1,
+    "transport": "CRX9/TCP independent processes"
+  },
+  "ledger_rows": 276,
+  "status_counts": {
+    "IMPLEMENTED": 179,
+    "PARTIAL_IMPLEMENTED": 0,
+    "GROUND_TRUTH_BLOCKED": 64,
+    "BACKEND_UNSUPPORTED": 32,
+    "OUT_OF_SCOPE": 1
+  },
+  "ground_truth_required": 0,
+  "partial_by_family": {
+    "2D Memory": 0,
+    "3D Memory": 0,
+    "Array": 0,
+    "Compiler ABI": 0,
+    "CoreX Remote Extension": 0,
+    "Device": 0,
+    "Device/Memory": 0,
+    "Device/Sync": 0,
+    "Error": 0,
+    "Event": 0,
+    "Execution": 0,
+    "External Resource Interop": 0,
+    "Function": 0,
+    "Graph": 0,
+    "Graphics Interop": 0,
+    "Host Memory": 0,
+    "IPC": 0,
+    "Linear Memory": 0,
+    "Memcpy": 0,
+    "Memory Pool / Async Allocation": 0,
+    "Occupancy": 0,
+    "Other Runtime": 0,
+    "Peer / Multi-device": 0,
+    "Stream": 0,
+    "Stream/Event": 0,
+    "Surface Object": 0,
+    "Texture Object": 0,
+    "Version": 0
+  },
+  "families": {
+    "2D Memory": {
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "3D Memory": {
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Array": {
+      "api_count": 11,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 10,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Compiler ABI": {
+      "api_count": 7,
+      "status_counts": {
+        "IMPLEMENTED": 6,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 1
+      },
+      "partial_apis": []
+    },
+    "CoreX Remote Extension": {
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Device": {
+      "api_count": 21,
+      "status_counts": {
+        "IMPLEMENTED": 17,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 2,
+        "BACKEND_UNSUPPORTED": 2,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Device/Memory": {
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Device/Sync": {
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Error": {
+      "api_count": 4,
+      "status_counts": {
+        "IMPLEMENTED": 4,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Event": {
+      "api_count": 7,
+      "status_counts": {
+        "IMPLEMENTED": 7,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Execution": {
+      "api_count": 7,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 1,
+        "BACKEND_UNSUPPORTED": 3,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "External Resource Interop": {
+      "api_count": 8,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 8,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Function": {
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Graph": {
+      "api_count": 62,
+      "status_counts": {
+        "IMPLEMENTED": 59,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 1,
+        "BACKEND_UNSUPPORTED": 2,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Graphics Interop": {
+      "api_count": 7,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 7,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Host Memory": {
+      "api_count": 9,
+      "status_counts": {
+        "IMPLEMENTED": 7,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 2,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "IPC": {
+      "api_count": 5,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 2,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Linear Memory": {
+      "api_count": 12,
+      "status_counts": {
+        "IMPLEMENTED": 8,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 1,
+        "BACKEND_UNSUPPORTED": 3,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Memcpy": {
+      "api_count": 12,
+      "status_counts": {
+        "IMPLEMENTED": 6,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 6,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Memory Pool / Async Allocation": {
+      "api_count": 17,
+      "status_counts": {
+        "IMPLEMENTED": 13,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 4,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Occupancy": {
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Other Runtime": {
+      "api_count": 28,
+      "status_counts": {
+        "IMPLEMENTED": 13,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 9,
+        "BACKEND_UNSUPPORTED": 6,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Peer / Multi-device": {
+      "api_count": 8,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 7,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Stream": {
+      "api_count": 18,
+      "status_counts": {
+        "IMPLEMENTED": 14,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 1,
+        "BACKEND_UNSUPPORTED": 3,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Stream/Event": {
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Surface Object": {
+      "api_count": 4,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 3,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Texture Object": {
+      "api_count": 10,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 4,
+        "BACKEND_UNSUPPORTED": 6,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Version": {
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    }
+  }
+}

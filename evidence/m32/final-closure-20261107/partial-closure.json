@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "scope": {
+    "client": "aarch64",
+    "server": "aarch64",
+    "backend": "CoreX 4.4.0",
+    "device": "MR-V100",
+    "devices": 1,
+    "transport": "CRX9/TCP independent processes"
+  },
+  "partial_count": 0,
+  "entries": []
+}

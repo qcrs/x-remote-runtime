@@ -1,0 +1,379 @@
+{
+  "format_version": 1,
+  "source": "cuda-api-ledger.csv",
+  "scope": {
+    "client": "aarch64",
+    "server": "aarch64",
+    "backend": "CoreX 4.4.0",
+    "device": "MR-V100",
+    "devices": 1,
+    "transport": "CRX9/TCP independent processes"
+  },
+  "closure_rule": "Every API has a terminal ledger status; PARTIAL rows retain a measured supported subset and explicit boundary.",
+  "families": [
+    {
+      "family": "2D Memory",
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "3D Memory",
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Array",
+      "api_count": 11,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 10,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Compiler ABI",
+      "api_count": 7,
+      "status_counts": {
+        "IMPLEMENTED": 6,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 1
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "CoreX Remote Extension",
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Device",
+      "api_count": 21,
+      "status_counts": {
+        "IMPLEMENTED": 17,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 2,
+        "BACKEND_UNSUPPORTED": 2,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Device/Memory",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Device/Sync",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Error",
+      "api_count": 4,
+      "status_counts": {
+        "IMPLEMENTED": 4,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Event",
+      "api_count": 7,
+      "status_counts": {
+        "IMPLEMENTED": 7,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Execution",
+      "api_count": 7,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 1,
+        "BACKEND_UNSUPPORTED": 3,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "External Resource Interop",
+      "api_count": 8,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 8,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Function",
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Graph",
+      "api_count": 62,
+      "status_counts": {
+        "IMPLEMENTED": 59,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 1,
+        "BACKEND_UNSUPPORTED": 2,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Graphics Interop",
+      "api_count": 7,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 7,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Host Memory",
+      "api_count": 9,
+      "status_counts": {
+        "IMPLEMENTED": 7,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 2,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "IPC",
+      "api_count": 5,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 2,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Linear Memory",
+      "api_count": 12,
+      "status_counts": {
+        "IMPLEMENTED": 8,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 1,
+        "BACKEND_UNSUPPORTED": 3,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Memcpy",
+      "api_count": 12,
+      "status_counts": {
+        "IMPLEMENTED": 6,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 6,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Memory Pool / Async Allocation",
+      "api_count": 17,
+      "status_counts": {
+        "IMPLEMENTED": 13,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 4,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Occupancy",
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Other Runtime",
+      "api_count": 28,
+      "status_counts": {
+        "IMPLEMENTED": 13,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 9,
+        "BACKEND_UNSUPPORTED": 6,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Peer / Multi-device",
+      "api_count": 8,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 7,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Stream",
+      "api_count": 18,
+      "status_counts": {
+        "IMPLEMENTED": 14,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 1,
+        "BACKEND_UNSUPPORTED": 3,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Stream/Event",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Surface Object",
+      "api_count": 4,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 3,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Texture Object",
+      "api_count": 10,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 4,
+        "BACKEND_UNSUPPORTED": 6,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Version",
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    }
+  ]
+}
