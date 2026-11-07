@@ -1,0 +1,2104 @@
+{
+  "annotation_version": 1,
+  "description": "Human-reviewed wire and ownership semantics for generated DTO fields.",
+  "apis": {
+    "cudaDeviceSynchronize": {
+      "request": {},
+      "response": {}
+    },
+    "cudaStreamQuery": {
+      "request": {
+        "stream": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "state": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaEventQuery": {
+      "request": {
+        "event": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "state": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDriverGetVersion": {
+      "request": {},
+      "response": {
+        "version": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaRuntimeGetVersion": {
+      "request": {},
+      "response": {
+        "version": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceGetAttribute": {
+      "request": {
+        "attribute": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "value": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaGetDeviceFlags": {
+      "request": {},
+      "response": {
+        "flags": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceGetStreamPriorityRange": {
+      "request": {},
+      "response": {
+        "least_priority": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "greatest_priority": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceGetLimit": {
+      "request": {
+        "limit": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "value": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceGetCacheConfig": {
+      "request": {},
+      "response": {
+        "config": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceGetSharedMemConfig": {
+      "request": {},
+      "response": {
+        "config": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaFuncSetAttribute": {
+      "request": {
+        "kernel": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "attribute": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "value": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaFuncSetCacheConfig": {
+      "request": {
+        "kernel": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "config": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaOccupancyMaxActiveBlocksPerMultiprocessor": {
+      "request": {
+        "kernel": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "block_size": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "dynamic_shared": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "blocks": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceGetPCIBusId": {
+      "request": {
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "pci_bus_id": {
+          "direction": "out",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceGetByPCIBusId": {
+      "request": {
+        "pci_bus_id": {
+          "direction": "in",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "device": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceSetLimit": {
+      "request": {
+        "limit": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "value": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaDeviceSetCacheConfig": {
+      "request": {
+        "config": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaDeviceSetSharedMemConfig": {
+      "request": {
+        "config": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaStreamCopyAttributes": {
+      "request": {
+        "dst": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "src": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaStreamGetAttribute": {
+      "request": {
+        "stream": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "attribute": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "allocation": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "offset": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "bytes": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "hit_ratio_bits": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "hit_property": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "miss_property": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "sync_policy": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaStreamSetAttribute": {
+      "request": {
+        "stream": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "attribute": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "allocation": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "offset": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "bytes": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "hit_ratio_bits": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "hit_property": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "miss_property": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "sync_policy": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaMemset3D": {
+      "request": {
+        "allocation": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "offset": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "pitch": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "slice": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "width": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "height": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "depth": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "value": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaMemset3DAsync": {
+      "request": {
+        "allocation": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "offset": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "pitch": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "slice": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "width": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "height": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "depth": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "value": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "stream": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "retirement"
+        }
+      },
+      "response": {}
+    },
+    "cudaFuncSetSharedMemConfig": {
+      "request": {
+        "kernel": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "config": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags": {
+      "request": {
+        "kernel": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "block_size": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "dynamic_shared": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "flags": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "blocks": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaOccupancyMaxPotentialBlockSize": {
+      "request": {
+        "kernel": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "dynamic_shared": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "block_limit": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "grid": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "block": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaLibraryGetKernelCount": {
+      "request": {
+        "module": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "count": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaLibraryEnumerateKernels": {
+      "request": {
+        "module": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "index": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "name": {
+          "direction": "out",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaGetSymbolAddress": {
+      "request": {
+        "module": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "name": {
+          "direction": "in",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "allocation": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "bytes": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaSetDeviceFlags": {
+      "request": {
+        "flags": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaDeviceGetDefaultMemPool": {
+      "request": {
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "pool": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceGetMemPool": {
+      "request": {
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "pool": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceSetMemPool": {
+      "request": {
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaMemPoolCreate": {
+      "request": {
+        "allocation_type": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "handle_types": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "location_type": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "pool": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaMemPoolDestroy": {
+      "request": {
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaMemPoolTrimTo": {
+      "request": {
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "bytes": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaMemPoolGetAttribute": {
+      "request": {
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "attribute": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "value": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaMemPoolSetAttribute": {
+      "request": {
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "attribute": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "value": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaMemPoolGetAccess": {
+      "request": {
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "location_type": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "flags": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaMemPoolSetAccess": {
+      "request": {
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "count": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "location_type": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "flags": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaMallocAsync": {
+      "request": {
+        "bytes": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "stream": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "retirement"
+        }
+      },
+      "response": {
+        "allocation": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "retirement"
+        }
+      }
+    },
+    "cudaMallocFromPoolAsync": {
+      "request": {
+        "bytes": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "stream": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "retirement"
+        }
+      },
+      "response": {
+        "allocation": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "retirement"
+        }
+      }
+    },
+    "cudaFreeAsync": {
+      "request": {
+        "allocation": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "retirement"
+        },
+        "stream": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "retirement"
+        }
+      },
+      "response": {}
+    },
+    "cudaGraphCreate": {
+      "request": {
+        "action": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "graph": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "node": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "exec": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "stream": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "kind": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "value": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "data": {
+          "direction": "in",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "object": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "value": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "data": {
+          "direction": "out",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceGetGraphMemAttribute": {
+      "request": {
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "attribute": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "value": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaDeviceSetGraphMemAttribute": {
+      "request": {
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "attribute": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "value": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaDeviceGraphMemTrim": {
+      "request": {
+        "device": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaFuncGetAttributes": {
+      "request": {
+        "kernel": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "shared_bytes": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "const_bytes": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "local_bytes": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "registers": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "ptx_version": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "binary_version": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "max_threads": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "cache_mode_ca": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "max_dynamic_shared": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaIpcGetMemHandle": {
+      "request": {
+        "allocation": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "handle": {
+          "direction": "out",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaIpcOpenMemHandle": {
+      "request": {
+        "handle": {
+          "direction": "in",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "flags": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "allocation": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "bytes": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaIpcCloseMemHandle": {
+      "request": {
+        "allocation": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {}
+    },
+    "cudaMemPoolExportToShareableHandle": {
+      "request": {
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "handle_type": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "flags": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "token": {
+          "direction": "out",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaMemPoolImportFromShareableHandle": {
+      "request": {
+        "token": {
+          "direction": "in",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "handle_type": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "flags": {
+          "direction": "in",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "pool": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaMemPoolExportPointer": {
+      "request": {
+        "allocation": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "export_data": {
+          "direction": "out",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    },
+    "cudaMemPoolImportPointer": {
+      "request": {
+        "pool": {
+          "direction": "in",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "server",
+          "async_completion": "immediate"
+        },
+        "export_data": {
+          "direction": "in",
+          "nullable": false,
+          "role": "buffer",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "server",
+          "async_completion": "immediate"
+        }
+      },
+      "response": {
+        "allocation": {
+          "direction": "out",
+          "nullable": false,
+          "role": "object",
+          "size_from": null,
+          "length_from": null,
+          "owner": "session",
+          "routing": "client",
+          "async_completion": "immediate"
+        },
+        "bytes": {
+          "direction": "out",
+          "nullable": false,
+          "role": "value",
+          "size_from": null,
+          "length_from": null,
+          "owner": "caller",
+          "routing": "client",
+          "async_completion": "immediate"
+        }
+      }
+    }
+  }
+}

@@ -32,6 +32,7 @@ mkdir -p \
 
 python3 "$ROOT/scripts/generate-api-schema.py" \
     --schema "$ROOT/schema/corex_api_schema.json" \
+    --annotations "$ROOT/schema/corex_api_annotations.json" \
     --output "$ROOT/include/generated/corex_api_schema.h" \
     --test-output "$ROOT/tests/generated/corex_api_schema_test.c"
 PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/verify-api-contracts.py" "$ROOT"

@@ -22,6 +22,11 @@ CAPABILITIES = {
     "CRX_CAP_FUNCTION_INFO",
 }
 IMPLEMENTATION_CLASSES = {"client_only", "scalar_query", "object_query", "semantic_rpc"}
+ANNOTATION_DIRECTIONS = {"in", "out", "inout"}
+ANNOTATION_ROLES = {"value", "buffer", "array", "object", "handle", "device_pointer"}
+ANNOTATION_OWNERS = {"caller", "session", "server", "client", "borrowed"}
+ANNOTATION_ROUTING = {"client", "server", "local", "none"}
+ANNOTATION_COMPLETION = {"immediate", "retirement", "stream", "event"}
 TYPES = {
     "u32": ("uint32_t", 4, "u32"),
     "i32": ("int32_t", 4, "i32"),
@@ -76,7 +81,38 @@ def validate_field(api_name, field, section):
         fail(f"{api_name}: max_bytes is only valid for bounded fields")
 
 
-def load(path):
+def validate_annotation(api_name, section, field_name, annotation):
+    if not isinstance(annotation, dict):
+        fail(f"{api_name}: {section}.{field_name} annotation must be an object")
+    required = {"direction", "nullable", "role", "size_from", "length_from", "owner", "routing", "async_completion"}
+    if set(annotation) != required:
+        fail(f"{api_name}: {section}.{field_name} annotation keys must be {sorted(required)}")
+    if annotation["direction"] not in ANNOTATION_DIRECTIONS:
+        fail(f"{api_name}: invalid annotation direction")
+    if not isinstance(annotation["nullable"], bool):
+        fail(f"{api_name}: annotation nullable must be boolean")
+    if annotation["role"] not in ANNOTATION_ROLES:
+        fail(f"{api_name}: invalid annotation role")
+    for key in ("size_from", "length_from"):
+        if annotation[key] is not None and (not isinstance(annotation[key], str) or not annotation[key]):
+            fail(f"{api_name}: annotation {key} must be null or a field name")
+    if annotation["owner"] not in ANNOTATION_OWNERS or annotation["routing"] not in ANNOTATION_ROUTING:
+        fail(f"{api_name}: invalid annotation ownership/routing")
+    if annotation["async_completion"] not in ANNOTATION_COMPLETION:
+        fail(f"{api_name}: invalid annotation completion")
+
+
+def load_annotations(path):
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(f"cannot read annotations: {exc}")
+    if data.get("annotation_version") != 1 or not isinstance(data.get("apis"), dict):
+        fail("annotation_version=1 and apis{} are required")
+    return data["apis"]
+
+
+def load(path, annotations_path=None):
     try:
         data = json.loads(path.read_text())
     except (OSError, json.JSONDecodeError) as exc:
@@ -85,6 +121,7 @@ def load(path):
         fail("schema_version=2 and apis[] are required")
     if not isinstance(data.get("abi"), str) or not data["abi"]:
         fail("top-level abi is required")
+    annotations = load_annotations(annotations_path) if annotations_path else None
     names = set()
     opcodes = set()
     opcode_names = set()
@@ -134,6 +171,19 @@ def load(path):
                 if field["name"] in fields:
                     fail(f"{name}: duplicate {section} field {field['name']}")
                 fields.add(field["name"])
+                if annotations is not None:
+                    annotation = annotations.get(name, {}).get(section, {}).get(field["name"])
+                    if annotation is None:
+                        fail(f"{name}: missing annotation for {section}.{field['name']}")
+                    validate_annotation(name, section, field["name"], annotation)
+        if annotations is not None and name not in annotations:
+            fail(f"{name}: missing API annotations")
+    data["annotations"] = annotations or {
+        api["name"]: {
+            "request": {field["name"]: {"direction": "in", "nullable": False, "role": "value", "size_from": None, "length_from": None, "owner": "caller", "routing": "server", "async_completion": "immediate"} for field in api["request"]},
+            "response": {field["name"]: {"direction": "out", "nullable": False, "role": "value", "size_from": None, "length_from": None, "owner": "caller", "routing": "client", "async_completion": "immediate"} for field in api["response"]},
+        } for api in data["apis"]
+    }
     return data
 
 
@@ -163,15 +213,19 @@ def bounded_max_macro(api, section, field):
     )
 
 
-def render_field_array(lines, prefix, fields):
+def render_field_array(lines, prefix, fields, annotations):
     lines.append(f"static const CorexGeneratedFieldMetadata {prefix}[] = {{")
     for field in fields:
         minimum, maximum = field_wire_bounds(field)
         max_bytes = field.get("max_bytes", 0)
         object_kind = field.get("object_kind", "none")
+        semantic = annotations.get(field["name"], {})
         lines.append(
             f"    {{\"{field['name']}\", {wire_type(field)}, {minimum}u, {maximum}u, "
-            f"{max_bytes}u, \"{object_kind}\"}},"
+            f"{max_bytes}u, \"{object_kind}\", \"{semantic['direction']}\", "
+            f"{1 if semantic['nullable'] else 0}u, \"{semantic['role']}\", "
+            f"\"{semantic['owner']}\", \"{semantic['routing']}\", \"{semantic['async_completion']}\", "
+            f"\"{semantic['size_from'] or ''}\", \"{semantic['length_from'] or ''}\"}},"
         )
     lines.append("};")
 
@@ -318,14 +372,14 @@ def render(data):
         lines.append(f"    COREX_WIRE_{field_type.upper()} = {index + 1},")
     lines += [
         "} CorexGeneratedWireType;",
-        "typedef struct { const char *name; uint32_t type; uint32_t min_wire_bytes; uint32_t max_wire_bytes; uint32_t max_payload_bytes; const char *object_kind; } CorexGeneratedFieldMetadata;",
+        "typedef struct { const char *name; uint32_t type; uint32_t min_wire_bytes; uint32_t max_wire_bytes; uint32_t max_payload_bytes; const char *object_kind; const char *direction; uint32_t nullable; const char *role; const char *owner; const char *routing; const char *async_completion; const char *size_from; const char *length_from; } CorexGeneratedFieldMetadata;",
         "typedef struct { const char *name; const char *opcode_name; uint32_t opcode; uint32_t capability_id; const char *implementation_class; uint32_t request_min_bytes; uint32_t request_max_bytes; uint32_t response_min_bytes; uint32_t response_max_bytes; const char *backend_binding; const char *server_handler; const CorexGeneratedFieldMetadata *request; size_t request_count; const CorexGeneratedFieldMetadata *response; size_t response_count; } CorexGeneratedApiMetadata;",
         "typedef int (*CorexGeneratedRpcCall)(uint32_t, const unsigned char *, uint32_t, unsigned char **, uint32_t *);",
     ]
     for api in apis:
         stem = c_identifier(api["name"])
-        render_field_array(lines, f"corex_generated_{stem}_request_fields", api["request"])
-        render_field_array(lines, f"corex_generated_{stem}_response_fields", api["response"])
+        render_field_array(lines, f"corex_generated_{stem}_request_fields", api["request"], data["annotations"][api["name"]]["request"])
+        render_field_array(lines, f"corex_generated_{stem}_response_fields", api["response"], data["annotations"][api["name"]]["response"])
         for section in ("request", "response"):
             for field in api[section]:
                 if field["type"] in BOUNDED_TYPES:
@@ -465,10 +519,15 @@ def render_test(data):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--schema", type=Path, required=True)
+    parser.add_argument("--annotations", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--test-output", type=Path, required=True)
     args = parser.parse_args()
-    data = load(args.schema)
+    annotations = args.annotations
+    if annotations is None:
+        candidate = args.schema.with_name("corex_api_annotations.json")
+        annotations = candidate if candidate.exists() else None
+    data = load(args.schema, annotations)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.test_output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(render(data))

@@ -5,6 +5,15 @@ bounded-DTO RPC plumbing. It is deliberately separate from `compat/cuda-api-ledg
 the ledger records human semantic judgement, while the schema records wire
 shape and the backend binding that has already been reviewed.
 
+`schema/corex_api_annotations.json` is the companion human-in-the-loop semantic
+annotation layer. Every generated request/response field declares `in`, `out`,
+or `inout` direction, nullability, `value`/`buffer`/`object` role, optional
+size/length relationships, ownership, routing, and asynchronous completion
+policy. The generator validates that annotations cover every schema field and
+emits the reviewed metadata beside the generated DTO codecs. This metadata is
+descriptive: pointer ownership, stream ordering, and resource state machines
+remain handwritten where CUDA semantics require them.
+
 ## Schema
 
 The schema is version 2 and each entry contains:
@@ -39,7 +48,8 @@ or object lifetime rules. Those remain handwritten in the client/server
 semantic layers. Schema maximum constants are generated so semantic wrappers do
 not repeat bounded-field limits.
 
-Run `scripts/test-api-schema.sh` to prove deterministic regeneration, duplicate
+Run `scripts/test-api-schema.sh` to prove deterministic regeneration, complete
+annotation coverage, duplicate
 API/opcode and unknown-field rejection, bounded-codec behavior, and the
 fail-closed invalid-schema path.
 The same gate invokes `scripts/verify-api-contracts.py`, which checks that every

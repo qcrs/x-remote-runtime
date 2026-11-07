@@ -25,7 +25,7 @@ typedef enum {
     COREX_WIRE_BOUNDED_BYTES = 16,
     COREX_WIRE_BOUNDED_STRING = 17,
 } CorexGeneratedWireType;
-typedef struct { const char *name; uint32_t type; uint32_t min_wire_bytes; uint32_t max_wire_bytes; uint32_t max_payload_bytes; const char *object_kind; } CorexGeneratedFieldMetadata;
+typedef struct { const char *name; uint32_t type; uint32_t min_wire_bytes; uint32_t max_wire_bytes; uint32_t max_payload_bytes; const char *object_kind; const char *direction; uint32_t nullable; const char *role; const char *owner; const char *routing; const char *async_completion; const char *size_from; const char *length_from; } CorexGeneratedFieldMetadata;
 typedef struct { const char *name; const char *opcode_name; uint32_t opcode; uint32_t capability_id; const char *implementation_class; uint32_t request_min_bytes; uint32_t request_max_bytes; uint32_t response_min_bytes; uint32_t response_max_bytes; const char *backend_binding; const char *server_handler; const CorexGeneratedFieldMetadata *request; size_t request_count; const CorexGeneratedFieldMetadata *response; size_t response_count; } CorexGeneratedApiMetadata;
 typedef int (*CorexGeneratedRpcCall)(uint32_t, const unsigned char *, uint32_t, unsigned char **, uint32_t *);
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSynchronize_request_fields[] = {
@@ -33,414 +33,414 @@ static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSynchronize_r
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSynchronize_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaStreamQuery_request_fields[] = {
-    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
+    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaStreamQuery_response_fields[] = {
-    {"state", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"state", COREX_WIRE_U32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaEventQuery_request_fields[] = {
-    {"event", COREX_WIRE_EVENT_ID, 8u, 8u, 0u, "event"},
+    {"event", COREX_WIRE_EVENT_ID, 8u, 8u, 0u, "event", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaEventQuery_response_fields[] = {
-    {"state", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"state", COREX_WIRE_U32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDriverGetVersion_request_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDriverGetVersion_response_fields[] = {
-    {"version", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"version", COREX_WIRE_U32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaRuntimeGetVersion_request_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaRuntimeGetVersion_response_fields[] = {
-    {"version", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"version", COREX_WIRE_U32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetAttribute_request_fields[] = {
-    {"attribute", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"attribute", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetAttribute_response_fields[] = {
-    {"value", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"value", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaGetDeviceFlags_request_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaGetDeviceFlags_response_fields[] = {
-    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetStreamPriorityRange_request_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetStreamPriorityRange_response_fields[] = {
-    {"least_priority", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"greatest_priority", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"least_priority", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"greatest_priority", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetLimit_request_fields[] = {
-    {"limit", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"limit", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetLimit_response_fields[] = {
-    {"value", COREX_WIRE_SIZE_U64, 8u, 8u, 0u, "none"},
+    {"value", COREX_WIRE_SIZE_U64, 8u, 8u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetCacheConfig_request_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetCacheConfig_response_fields[] = {
-    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetSharedMemConfig_request_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetSharedMemConfig_response_fields[] = {
-    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFuncSetAttribute_request_fields[] = {
-    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel"},
-    {"attribute", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"value", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"attribute", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"value", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFuncSetAttribute_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFuncSetCacheConfig_request_fields[] = {
-    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel"},
-    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFuncSetCacheConfig_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaOccupancyMaxActiveBlocksPerMultiprocessor_request_fields[] = {
-    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel"},
-    {"block_size", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"dynamic_shared", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
+    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"block_size", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"dynamic_shared", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaOccupancyMaxActiveBlocksPerMultiprocessor_response_fields[] = {
-    {"blocks", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"blocks", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetPCIBusId_request_fields[] = {
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetPCIBusId_response_fields[] = {
-    {"pci_bus_id", COREX_WIRE_BOUNDED_STRING, 4u, 36u, 32u, "none"},
+    {"pci_bus_id", COREX_WIRE_BOUNDED_STRING, 4u, 36u, 32u, "none", "out", 0u, "buffer", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDADEVICEGETPCIBUSID_RESPONSE_PCI_BUS_ID_MAX_BYTES 32u
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetByPCIBusId_request_fields[] = {
-    {"pci_bus_id", COREX_WIRE_BOUNDED_STRING, 4u, 36u, 32u, "none"},
+    {"pci_bus_id", COREX_WIRE_BOUNDED_STRING, 4u, 36u, 32u, "none", "in", 0u, "buffer", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetByPCIBusId_response_fields[] = {
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDADEVICEGETBYPCIBUSID_REQUEST_PCI_BUS_ID_MAX_BYTES 32u
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetLimit_request_fields[] = {
-    {"limit", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
+    {"limit", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetLimit_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetCacheConfig_request_fields[] = {
-    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetCacheConfig_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetSharedMemConfig_request_fields[] = {
-    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetSharedMemConfig_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaStreamCopyAttributes_request_fields[] = {
-    {"dst", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
-    {"src", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
+    {"dst", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"src", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaStreamCopyAttributes_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaStreamGetAttribute_request_fields[] = {
-    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
-    {"attribute", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"attribute", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaStreamGetAttribute_response_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
-    {"offset", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"hit_ratio_bits", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"hit_property", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"miss_property", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"sync_policy", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "out", 0u, "object", "session", "client", "immediate", "", ""},
+    {"offset", COREX_WIRE_U64, 8u, 8u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"hit_ratio_bits", COREX_WIRE_U32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"hit_property", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"miss_property", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"sync_policy", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaStreamSetAttribute_request_fields[] = {
-    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
-    {"attribute", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
-    {"offset", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"hit_ratio_bits", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"hit_property", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"miss_property", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"sync_policy", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"attribute", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"offset", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"hit_ratio_bits", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"hit_property", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"miss_property", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"sync_policy", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaStreamSetAttribute_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemset3D_request_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
-    {"offset", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"pitch", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"slice", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"width", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"height", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"depth", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"value", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"offset", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"pitch", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"slice", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"width", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"height", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"depth", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"value", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemset3D_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemset3DAsync_request_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
-    {"offset", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"pitch", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"slice", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"width", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"height", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"depth", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"value", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "in", 0u, "object", "session", "server", "retirement", "", ""},
+    {"offset", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "retirement", "", ""},
+    {"pitch", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "retirement", "", ""},
+    {"slice", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "retirement", "", ""},
+    {"width", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "retirement", "", ""},
+    {"height", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "retirement", "", ""},
+    {"depth", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "retirement", "", ""},
+    {"value", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "retirement", "", ""},
+    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "retirement", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemset3DAsync_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFuncSetSharedMemConfig_request_fields[] = {
-    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel"},
-    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"config", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFuncSetSharedMemConfig_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags_request_fields[] = {
-    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel"},
-    {"block_size", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"dynamic_shared", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"block_size", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"dynamic_shared", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags_response_fields[] = {
-    {"blocks", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"blocks", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaOccupancyMaxPotentialBlockSize_request_fields[] = {
-    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel"},
-    {"dynamic_shared", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"block_limit", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"dynamic_shared", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"block_limit", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaOccupancyMaxPotentialBlockSize_response_fields[] = {
-    {"grid", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"block", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"grid", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"block", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaLibraryGetKernelCount_request_fields[] = {
-    {"module", COREX_WIRE_MODULE_ID, 8u, 8u, 0u, "module"},
+    {"module", COREX_WIRE_MODULE_ID, 8u, 8u, 0u, "module", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaLibraryGetKernelCount_response_fields[] = {
-    {"count", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"count", COREX_WIRE_U32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaLibraryEnumerateKernels_request_fields[] = {
-    {"module", COREX_WIRE_MODULE_ID, 8u, 8u, 0u, "module"},
-    {"index", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"module", COREX_WIRE_MODULE_ID, 8u, 8u, 0u, "module", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"index", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaLibraryEnumerateKernels_response_fields[] = {
-    {"name", COREX_WIRE_BOUNDED_STRING, 4u, 131u, 127u, "none"},
+    {"name", COREX_WIRE_BOUNDED_STRING, 4u, 131u, 127u, "none", "out", 0u, "buffer", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDALIBRARYENUMERATEKERNELS_RESPONSE_NAME_MAX_BYTES 127u
 static const CorexGeneratedFieldMetadata corex_generated_cudaGetSymbolAddress_request_fields[] = {
-    {"module", COREX_WIRE_MODULE_ID, 8u, 8u, 0u, "module"},
-    {"name", COREX_WIRE_BOUNDED_STRING, 4u, 131u, 127u, "none"},
+    {"module", COREX_WIRE_MODULE_ID, 8u, 8u, 0u, "module", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"name", COREX_WIRE_BOUNDED_STRING, 4u, 131u, 127u, "none", "in", 0u, "buffer", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaGetSymbolAddress_response_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
-    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "out", 0u, "object", "session", "client", "immediate", "", ""},
+    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDAGETSYMBOLADDRESS_REQUEST_NAME_MAX_BYTES 127u
 static const CorexGeneratedFieldMetadata corex_generated_cudaSetDeviceFlags_request_fields[] = {
-    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaSetDeviceFlags_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetDefaultMemPool_request_fields[] = {
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetDefaultMemPool_response_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "out", 0u, "object", "session", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetMemPool_request_fields[] = {
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetMemPool_response_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "out", 0u, "object", "session", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetMemPool_request_fields[] = {
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetMemPool_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolCreate_request_fields[] = {
-    {"allocation_type", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"handle_types", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"location_type", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"allocation_type", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"handle_types", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"location_type", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolCreate_response_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "out", 0u, "object", "session", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolDestroy_request_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolDestroy_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolTrimTo_request_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
-    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolTrimTo_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolGetAttribute_request_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
-    {"attribute", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"attribute", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolGetAttribute_response_fields[] = {
-    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
+    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolSetAttribute_request_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
-    {"attribute", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"attribute", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolSetAttribute_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolGetAccess_request_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
-    {"location_type", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"location_type", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolGetAccess_response_fields[] = {
-    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolSetAccess_request_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
-    {"count", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"location_type", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"count", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"location_type", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolSetAccess_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMallocAsync_request_fields[] = {
-    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
+    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "retirement", "", ""},
+    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "retirement", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMallocAsync_response_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "out", 0u, "object", "session", "client", "retirement", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMallocFromPoolAsync_request_fields[] = {
-    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
-    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
+    {"bytes", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "retirement", "", ""},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "retirement", "", ""},
+    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "retirement", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMallocFromPoolAsync_response_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "out", 0u, "object", "session", "client", "retirement", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFreeAsync_request_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
-    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "in", 0u, "object", "session", "server", "retirement", "", ""},
+    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "retirement", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFreeAsync_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaGraphCreate_request_fields[] = {
-    {"action", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"graph", COREX_WIRE_GRAPH_ID, 8u, 8u, 0u, "graph"},
-    {"node", COREX_WIRE_NODE_ID, 8u, 8u, 0u, "node"},
-    {"exec", COREX_WIRE_GRAPH_EXEC_ID, 8u, 8u, 0u, "graph_exec"},
-    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream"},
-    {"kind", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"data", COREX_WIRE_BOUNDED_BYTES, 4u, 8196u, 8192u, "none"},
+    {"action", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"graph", COREX_WIRE_GRAPH_ID, 8u, 8u, 0u, "graph", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"node", COREX_WIRE_NODE_ID, 8u, 8u, 0u, "node", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"exec", COREX_WIRE_GRAPH_EXEC_ID, 8u, 8u, 0u, "graph_exec", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"stream", COREX_WIRE_STREAM_ID, 8u, 8u, 0u, "stream", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"kind", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"data", COREX_WIRE_BOUNDED_BYTES, 4u, 8196u, 8192u, "none", "in", 0u, "buffer", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaGraphCreate_response_fields[] = {
-    {"object", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
-    {"value", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"data", COREX_WIRE_BOUNDED_BYTES, 4u, 65539u, 65535u, "none"},
+    {"object", COREX_WIRE_U64, 8u, 8u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"value", COREX_WIRE_U32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"data", COREX_WIRE_BOUNDED_BYTES, 4u, 65539u, 65535u, "none", "out", 0u, "buffer", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDAGRAPHCREATE_REQUEST_DATA_MAX_BYTES 8192u
 #define COREX_GENERATED_CUDAGRAPHCREATE_RESPONSE_DATA_MAX_BYTES 65535u
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetGraphMemAttribute_request_fields[] = {
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"attribute", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"attribute", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGetGraphMemAttribute_response_fields[] = {
-    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
+    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetGraphMemAttribute_request_fields[] = {
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"attribute", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
-    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none"},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"attribute", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"value", COREX_WIRE_U64, 8u, 8u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceSetGraphMemAttribute_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGraphMemTrim_request_fields[] = {
-    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"device", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaDeviceGraphMemTrim_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFuncGetAttributes_request_fields[] = {
-    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel"},
+    {"kernel", COREX_WIRE_KERNEL_ID, 8u, 8u, 0u, "kernel", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaFuncGetAttributes_response_fields[] = {
-    {"shared_bytes", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"const_bytes", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"local_bytes", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"registers", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"ptx_version", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"binary_version", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"max_threads", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"cache_mode_ca", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"max_dynamic_shared", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
+    {"shared_bytes", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"const_bytes", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"local_bytes", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"registers", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"ptx_version", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"binary_version", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"max_threads", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"cache_mode_ca", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
+    {"max_dynamic_shared", COREX_WIRE_I32, 4u, 4u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaIpcGetMemHandle_request_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaIpcGetMemHandle_response_fields[] = {
-    {"handle", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none"},
+    {"handle", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none", "out", 0u, "buffer", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDAIPCGETMEMHANDLE_RESPONSE_HANDLE_MAX_BYTES 64u
 static const CorexGeneratedFieldMetadata corex_generated_cudaIpcOpenMemHandle_request_fields[] = {
-    {"handle", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none"},
-    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"handle", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none", "in", 0u, "buffer", "caller", "server", "immediate", "", ""},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaIpcOpenMemHandle_response_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
-    {"bytes", COREX_WIRE_SIZE_U64, 8u, 8u, 0u, "none"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "out", 0u, "object", "session", "client", "immediate", "", ""},
+    {"bytes", COREX_WIRE_SIZE_U64, 8u, 8u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDAIPCOPENMEMHANDLE_REQUEST_HANDLE_MAX_BYTES 64u
 static const CorexGeneratedFieldMetadata corex_generated_cudaIpcCloseMemHandle_request_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaIpcCloseMemHandle_response_fields[] = {
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolExportToShareableHandle_request_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
-    {"handle_type", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"handle_type", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolExportToShareableHandle_response_fields[] = {
-    {"token", COREX_WIRE_BOUNDED_BYTES, 4u, 20u, 16u, "none"},
+    {"token", COREX_WIRE_BOUNDED_BYTES, 4u, 20u, 16u, "none", "out", 0u, "buffer", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDAMEMPOOLEXPORTTOSHAREABLEHANDLE_RESPONSE_TOKEN_MAX_BYTES 16u
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolImportFromShareableHandle_request_fields[] = {
-    {"token", COREX_WIRE_BOUNDED_BYTES, 4u, 20u, 16u, "none"},
-    {"handle_type", COREX_WIRE_I32, 4u, 4u, 0u, "none"},
-    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none"},
+    {"token", COREX_WIRE_BOUNDED_BYTES, 4u, 20u, 16u, "none", "in", 0u, "buffer", "caller", "server", "immediate", "", ""},
+    {"handle_type", COREX_WIRE_I32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
+    {"flags", COREX_WIRE_U32, 4u, 4u, 0u, "none", "in", 0u, "value", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolImportFromShareableHandle_response_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "out", 0u, "object", "session", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDAMEMPOOLIMPORTFROMSHAREABLEHANDLE_REQUEST_TOKEN_MAX_BYTES 16u
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolExportPointer_request_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "in", 0u, "object", "session", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolExportPointer_response_fields[] = {
-    {"export_data", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none"},
+    {"export_data", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none", "out", 0u, "buffer", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDAMEMPOOLEXPORTPOINTER_RESPONSE_EXPORT_DATA_MAX_BYTES 64u
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolImportPointer_request_fields[] = {
-    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool"},
-    {"export_data", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none"},
+    {"pool", COREX_WIRE_POOL_ID, 8u, 8u, 0u, "pool", "in", 0u, "object", "session", "server", "immediate", "", ""},
+    {"export_data", COREX_WIRE_BOUNDED_BYTES, 4u, 68u, 64u, "none", "in", 0u, "buffer", "caller", "server", "immediate", "", ""},
 };
 static const CorexGeneratedFieldMetadata corex_generated_cudaMemPoolImportPointer_response_fields[] = {
-    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation"},
-    {"bytes", COREX_WIRE_SIZE_U64, 8u, 8u, 0u, "none"},
+    {"allocation", COREX_WIRE_ALLOCATION_ID, 8u, 8u, 0u, "allocation", "out", 0u, "object", "session", "client", "immediate", "", ""},
+    {"bytes", COREX_WIRE_SIZE_U64, 8u, 8u, 0u, "none", "out", 0u, "value", "caller", "client", "immediate", "", ""},
 };
 #define COREX_GENERATED_CUDAMEMPOOLIMPORTPOINTER_REQUEST_EXPORT_DATA_MAX_BYTES 64u
 static const CorexGeneratedApiMetadata corex_generated_apis[] = {
