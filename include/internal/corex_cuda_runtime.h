@@ -366,6 +366,20 @@ cudaError_t corexRemoteModuleLoad(
     const char *cubin_path,
     corexRemoteModule_t *module_out);
 
+/* Driver shim bridge.  The image is normalized and copied into CRX9; the
+ * server never resolves a client pathname.  The returned module and kernel
+ * handles are the same RuntimeContext identities used by compiler/library
+ * registration. */
+cudaError_t corexRemoteModuleLoadData(
+    const void *image,
+    corexRemoteModule_t *module_out);
+
+cudaError_t corexRemoteModuleGetGlobal(
+    corexRemoteModule_t module,
+    const char *name,
+    void **device_pointer,
+    size_t *bytes);
+
 cudaError_t corexRemoteModuleUnload(corexRemoteModule_t module);
 
 cudaError_t corexRemoteRegisterKernel(
@@ -543,6 +557,10 @@ cudaError_t corexRemoteLaunchKernelExtraInternal(const void *func, dim3 grid,
                                                  dim3 block, size_t shared,
                                                  cudaStream_t stream,
                                                  void **args, void **extra);
+cudaError_t corexRemoteLaunchKernelExtra(const void *func, dim3 grid,
+                                         dim3 block, size_t shared,
+                                         cudaStream_t stream,
+                                         void **args, void **extra);
 
 #ifdef __cplusplus
 }

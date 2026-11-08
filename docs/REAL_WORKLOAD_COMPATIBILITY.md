@@ -52,6 +52,38 @@ GPU DMA, device-zero pools, bounded native graph memory ownership. Workloads
 exercise these supported semantics without claiming general CUDA source
 compatibility. No controlled-module substitute is used for compiler registration.
 
+## Driver and foreign workloads
+
+The Driver qualification is separate from the twelve Runtime workloads. It
+builds a native CoreX Driver twin and a Remote `libcuda.so.1` executable from
+the same Driver source, then runs both against the same client-owned cubin. The
+remote run uses an independent TCP `runtime_server`; the client image is
+uploaded through `OP_UPLOAD_MODULE` and the server log contains no client path.
+The resulting executable uses the standard `CUDA` libcuda symbol version and
+loads unchanged with native CoreX `libcuda.so.1` or the remote shim.
+
+`tests/foreign-workloads/compatibility.csv` records ten selected programs from
+Cricket and ordinary CUDA-style sources. Five pass native and remote now:
+Driver smoke, Runtime/Driver interop, the LLM module pipeline, the external
+consumer, and the stream pipeline. The other five remain visible with their first failure classification (legacy compiler
+ABI, missing high-frequency API, host printf/callback, loader interposition,
+module/DSO path, or an unbuilt external source); none is relabeled PASS by
+changing its business code.
+
+The LLM Driver workload uploads one module containing RMSNorm, LayerNorm, RoPE,
+Softmax, SiLU, SwiGLU, residual, reduction, GEMV, tiled GEMM, KV append,
+attention and decode kernels. It exercises H2D, multiple kernels, an event
+dependency across two streams, D2H, pointer offsets, multiple device pointers,
+and a 1024-iteration decode-like loop. It also performs 1000 allocation/free
+cycles and ends with an empty ServerSession cleanup. Evidence is in
+`evidence/m33/driver-shim-20261108/`.
+
+The scale probe passes 16 streams, 64 events and 1000 allocation/free cycles in
+both native and remote modes; native reaches 100000 Driver launches and the
+remote synchronous RPC path is qualified at 1000 launches. A 100000-launch
+remote run remains a transport-throughput qualification item, rather than a
+correctness claim hidden by a local shortcut.
+
 Findings continue in [RC issue ledger](REMOTE_CORRECTNESS_ISSUES.md): RC-005 macro
 shadowing and RC-006 expected last-error handling are workload infrastructure
 bugs, not evidence of Runtime implementation failures. RC-007 fixes a final audit

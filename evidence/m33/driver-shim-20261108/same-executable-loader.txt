@@ -1,0 +1,3 @@
+same_executable_native=PASS
+same_executable_remote=PASS
+loader_symbol_version=CUDA

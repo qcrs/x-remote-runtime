@@ -1,0 +1,5 @@
+Native scale: 16 streams, 64 events, 1000 allocation/free cycles, 100000 kernel launches PASS.
+Remote scale: 16 streams, 64 events, 1000 allocation/free cycles, 1000 kernel launches PASS.
+Remote 100000-launch transport run is intentionally not claimed: the synchronous
+per-launch RPC path is a throughput boundary; correctness and leak scale are
+covered at 1000 remote launches and the native 100000 reference.

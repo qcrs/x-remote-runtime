@@ -5,7 +5,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 PREFIX="${PREFIX:-$ROOT/sdk-install}"
 
-if [[ ! -f "$ROOT/dist/lib/libcorex_remote_cudart.so.1.1.0" || ! -x "$ROOT/dist/bin/runtime_server" ]]; then
+if [[ ! -f "$ROOT/dist/lib/libcorex_remote_cudart.so.1.1.0" || ! -f "$ROOT/dist/lib/libcorex_remote_cuda.so.1.0.0" || ! -x "$ROOT/dist/bin/runtime_server" ]]; then
     echo "G8D_INSTALL=FAIL reason=BUILD_FIRST"
     exit 1
 fi
@@ -18,6 +18,9 @@ mkdir -p \
 PREFIX="$(cd "$PREFIX" && pwd)"
 
 cp -a "$ROOT/dist/lib/libcorex_remote_cudart.so.1.1.0" "$PREFIX/lib/"
+cp -a "$ROOT/dist/lib/libcorex_remote_cuda.so.1.0.0" "$PREFIX/lib/"
+ln -sfn "libcorex_remote_cuda.so.1.0.0" "$PREFIX/lib/libcuda.so.1"
+ln -sfn "libcuda.so.1" "$PREFIX/lib/libcuda.so"
 ln -sfn "libcorex_remote_cudart.so.1.1.0" "$PREFIX/lib/libcorex_remote_cudart.so.1"
 ln -sfn "libcorex_remote_cudart.so.1" "$PREFIX/lib/libcorex_remote_cudart.so"
 ln -sfn "libcorex_remote_cudart.so.1.1.0" "$PREFIX/lib/libcudart.so.12"
@@ -29,6 +32,8 @@ cp -a "$ROOT/packaging/ABI-SURFACE-v1.1.txt" \
    "$PREFIX/share/corex-remote-cudart/"
 cp -a "$ROOT/packaging/corex_remote_cudart.map" \
    "$ROOT/packaging/EXPECTED-EXPORTED-FUNCTIONS.txt" \
+   "$PREFIX/share/corex-remote-cudart/"
+cp -a "$ROOT/packaging/corex_remote_cuda.map" \
    "$PREFIX/share/corex-remote-cudart/"
 
 cat >"$PREFIX/lib/pkgconfig/corex-remote-cudart.pc" <<EOF
@@ -48,6 +53,9 @@ cat >"$PREFIX/share/corex-remote-cudart/manifest.txt" <<EOF
 runtime_name=corex-remote-cudart
 runtime_version=1.1.0
 library_soname=libcorex_remote_cudart.so.1
+driver_shim_name=libcuda.so.1
+driver_shim_real=libcorex_remote_cuda.so.1.0.0
+driver_shim_version=CUDA
 protocol_magic=CRX9
 protocol_version=3
 protocol_opcode_device_info=26

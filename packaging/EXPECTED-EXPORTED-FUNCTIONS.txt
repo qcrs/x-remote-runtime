@@ -47,8 +47,12 @@ __cudaUnregisterFatBinary
 __cudaPushCallConfiguration
 __cudaPopCallConfiguration
 corexRemoteModuleLoad
+corexRemoteModuleLoadData
+corexRemoteModuleGetGlobal
 corexRemoteModuleUnload
 corexRemoteRegisterKernel
+corexRemoteGetDeviceInfo
+corexRemoteLaunchKernelExtra
 cudaGetDeviceProperties
 cudaMemGetInfo
 cudaDeviceGetAttribute

@@ -134,6 +134,20 @@ ln -s "$SONAME" "$DIST/lib/libcorex_remote_cudart.so"
 ln -s "$REAL_LIB" "$DIST/lib/libcudart.so.12"
 ln -s "$REAL_LIB" "$DIST/lib/libcudart.so"
 
+# Client-side Driver ABI.  This shim links only to the remote Runtime bridge;
+# the server remains the only binary linked to the native CoreX libcuda.
+DRIVER_REAL_LIB="libcorex_remote_cuda.so.1.0.0"
+DRIVER_SONAME="libcuda.so.1"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -fPIC \
+    -I"$COREX/include" -I"$INTERNAL" \
+    -c "$SRC/corex_driver_shim.c" -o "$OBJ/corex_driver_shim.o"
+"$CC" -shared -Wl,-z,defs -Wl,-soname,"$DRIVER_SONAME" \
+    -Wl,--version-script="$PACKAGING/corex_remote_cuda.map" \
+    "$OBJ/corex_driver_shim.o" -L"$DIST/lib" -lcorex_remote_cudart \
+    -Wl,-rpath,'$ORIGIN' -o "$DIST/lib/$DRIVER_REAL_LIB"
+ln -s "$DRIVER_REAL_LIB" "$DIST/lib/$DRIVER_SONAME"
+ln -s "$DRIVER_SONAME" "$DIST/lib/libcuda.so"
+
 cp "$ROOT/include/corex_remote_cudart_ext.h" \
    "$DIST/include/corex_remote_cudart_ext.h"
 cp "$PACKAGING/ABI-SURFACE-v1.1.txt" \
@@ -256,6 +270,39 @@ fi
     "$OBJ/corex_metadata.o" \
     -ldl -lm -pthread \
     -o "$DIST/bin/session_lifecycle_app"
+
+# Standalone Driver application.  It uses the same source-level CUDA Driver
+# API against either a native CoreX libcuda or the packaged remote shim.
+"$CXX" -x ivcore --cuda-path="$COREX" --cuda-device-only \
+    -I"$COREX/include" "${EXTRA[@]}" \
+    -c "$ROOT/tests/driver/driver_kernel.cu" \
+    -o "$BUILD/driver_kernel.cubin"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_smoke.c" -L"$DIST/lib" -lcuda \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_smoke_app"
+# Native ground-truth twin for the foreign matrix.  It is built from the same
+# source but links the server-side CoreX Driver ABI, so the matrix can separate
+# loader/version failures from kernel or resource failures.
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    -DCOREX_ENTRY_NATIVE_PROBE \
+    "$ROOT/tests/driver/driver_smoke.c" -L"$COREX/lib64" -lcuda \
+    -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_smoke_native_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_runtime_interop.c" -L"$DIST/lib" -lcuda -lcorex_remote_cudart \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_runtime_interop_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_scale.c" -L"$DIST/lib" -lcuda \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_scale_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_scale.c" -L"$COREX/lib64" -lcuda \
+    -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_scale_native_app"
+
+"$CXX" -x ivcore --cuda-path="$COREX" --cuda-device-only \
+    -I"$COREX/include" "${EXTRA[@]}" \
+    -c "$ROOT/tests/llm/llm_kernels.cu" -o "$BUILD/llm_kernels.cubin"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/llm/llm_driver.c" -L"$DIST/lib" -lcuda \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/llm_driver_app"
 
 readelf -dW "$DIST/bin/device_identity_app" >"$BUILD/app-readelf-dynamic.txt"
 

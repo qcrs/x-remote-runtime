@@ -1,0 +1,11 @@
+name,source_or_binary,native_result,remote_result,first_failure_class,notes
+cricket_driver_smoke,tests/driver/driver_smoke.c, PASS, PASS,,same source; native twin links CoreX libcuda
+cricket_runtime_driver_interop,tests/driver/driver_runtime_interop.c, PASS, PASS,,cudaMalloc/cuLaunchKernel/cudaMemcpy and cuMemAlloc/Runtime copy
+cricket_llm_driver_pipeline,tests/llm/llm_driver.c, PASS, PASS,,12 module kernels; 1024 decode launches; 1000 alloc/free cycles
+cricket_matmul,/home/lvtong/cricket/tests/test_apps/matmul.cu,NOT_BUILT,NOT_BUILT,COMPILER_ABI,source retained unchanged; legacy compiler registration and very large loop need a dedicated native build
+cricket_overhead,/home/lvtong/cricket/tests/test_apps/overhead.cu,NOT_BUILT,NOT_BUILT,MISSING_DRIVER_API,source uses runtime-only path plus 100000 launch timing loop
+cricket_cuda_lib,/home/lvtong/cricket/tests/test_apps/cuda-lib.cu,NOT_BUILT,NOT_BUILT,HOST_MEMORY,device printf and shared-library runtime callback path outside current qualification
+cricket_libcuda_wrapper,/home/lvtong/cricket/tests/test_apps/libcuda.c,NOT_BUILT,NOT_BUILT,LOADER_INTERPOSITION,absolute /lib64/libcuda.so dlopen is an explicit loader boundary
+cricket_kernel_dso,/home/lvtong/cricket/tests/test_apps/test_kernel_call.c,NOT_BUILT,NOT_BUILT,MODULE/DSO,absolute local DSO path and symbol-name assumptions
+corex_external_consumer,tests/integration/external_consumer.cu, PASS, PASS,,ordinary CUDA-style Runtime executable through TCP
+corex_stream_pipeline,tests/workloads/stream_pipeline.cu, PASS, PASS,,foreign-style multi-stream/event composition retained as regression

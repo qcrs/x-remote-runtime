@@ -52,8 +52,12 @@ COREX_REMOTE_CUDART_1.0 {
 COREX_REMOTE_EXT_1.0 {
     global:
         corexRemoteModuleLoad;
+        corexRemoteModuleLoadData;
+        corexRemoteModuleGetGlobal;
         corexRemoteModuleUnload;
         corexRemoteRegisterKernel;
+        corexRemoteGetDeviceInfo;
+        corexRemoteLaunchKernelExtra;
 } COREX_REMOTE_CUDART_1.0;
 
 COREX_REMOTE_CUDART_1.1 {

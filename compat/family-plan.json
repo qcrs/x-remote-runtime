@@ -116,6 +116,123 @@
       "next_action": "regression only or retain terminal backend/prerequisite classification"
     },
     {
+      "family": "Driver API",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Context",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Event",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Kernel",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Launch",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Memcpy",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Memory",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Module",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Stream",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
       "family": "Error",
       "api_count": 4,
       "status_counts": {

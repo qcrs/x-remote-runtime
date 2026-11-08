@@ -16,6 +16,24 @@ application + compiler-generated CUDA ABI
   -> CoreX Driver / MR-V100
 ```
 
+The packaged Driver replacement adds a sibling loader path:
+
+```text
+Driver application -> libcuda.so.1 (client shim)
+                  -> libcorex_remote_cudart.so.1 -> same RuntimeContext/CRX9
+                  -> ServerSession -> corex_backend -> CoreX Driver
+```
+
+`libcuda.so.1` has no native `libcuda` or GPU-device dependency. Context
+handles are client TLS tokens for the one remote session; stream/event handles
+are views of the existing Runtime objects, device pointers are the same fake
+VA ranges, and module/function handles point at the existing ModuleID/KernelID
+records. `cuModuleLoadData*` uploads normalized image bytes, so the server does
+not read client files. `cuModuleUnload` retires module-owned globals and
+invalidates functions through the existing ownership barrier. `cuCtxDestroy`
+uses the Runtime reset boundary and invalidates stale identities in that
+session.
+
 ## Execution boundary
 
 [src/corex_remote_cuda.c](../src/corex_remote_cuda.c) exports Runtime calls and
@@ -35,8 +53,10 @@ CUlibrary multi-kernel unload hangs, so libraries retain the measured CUmodule
 seam and session lifetime. Runtime Driver-entry queries expose 26 local adapters
 for memory, streams, events and ordinary registered-kernel launch. Their opaque
 identities use the same registries and CRX9 requests. Non-stream query flags are
-independent of the default-stream convention; stream-sensitive PTDS, general
-Driver contexts/modules and native-handle interoperability remain unavailable.
+independent of the default-stream convention; stream-sensitive PTDS variants
+and native-handle interoperability remain outside this slice. The foreign
+matrix and measured LLM composition live in
+[tests/foreign-workloads](../tests/foreign-workloads/README.md).
 
 [RuntimeContext](../include/internal/corex_runtime_context.h) owns one socket,
 request sequence, negotiated capabilities, client registries and lifecycle.
@@ -97,6 +117,8 @@ memory-pool handle paths; other session resources remain private.
 | Shared resource handle | bounded IPC bytes or endpoint-minted POSIX-FD token | listener broker owns native descriptor/handle identity and per-worker references; exporter worker waits for imports before context teardown |
 | GraphID / NodeID / GraphExecID | generation-tagged monotonic graph tokens and parameter/resource snapshots | session owns native DAG/node/exec records; executable snapshots survive source graph destruction but do not retain ordinary resource owners |
 | TransferID | hidden transfer record with host destination, generation and frontier | session owns staging and completion event independently of allocation retirement |
+| Driver context | TLS token with session generation and flags | aliases the Runtime session; destroy/reset invalidates all session identities |
+| Driver module/function | opaque client view of ModuleID/KernelID and metadata ABI | same module/kernel table and ownership barrier as Runtime/library paths |
 
 Fake VA comes from a reserved client arena and is never device-dereferenced on
 the client. Address ranges and token storage are not reused across reset/session

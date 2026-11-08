@@ -82,6 +82,38 @@ With pkg-config, obtain flags via
 The client endpoint uses numeric IPv4 `COREX_REMOTE_HOST` and
 `COREX_REMOTE_PORT`; both default to `127.0.0.1:50051`.
 
+### Driver API replacement
+
+The SDK also installs `libcuda.so.1` and `libcuda.so` as a client-side Driver
+Shim. A normal Driver API executable can select it through the loader path
+without linking the native CoreX Driver:
+
+```bash
+LD_LIBRARY_PATH="$PREFIX/lib" \
+COREX_REMOTE_HOST=127.0.0.1 COREX_REMOTE_PORT=50051 \
+./driver-app
+```
+
+The first supported family covers initialization/device queries, context
+current/TLS operations, linear memory and sync/async H2D/D2H/D2D copies,
+streams/events, image-backed `cuModuleLoadData*`, function/global lookup and
+`cuLaunchKernel`. Driver handles are views over the existing RuntimeContext
+AllocationID, fake-VA, StreamID, EventID, ModuleID and KernelID records. Client
+image bytes are uploaded over CRX9; the server never opens a client pathname.
+`LD_PRELOAD="$PREFIX/lib/libcuda.so.1"` is supported for dynamic applications;
+static links, absolute `dlopen` and deep binding remain loader boundaries.
+The shim exports the standard `CUDA` libcuda symbol version, and the same Driver
+executable has been run once with native CoreX `libcuda.so.1` and once with the
+remote shim.
+
+Run the focused native-to-remote Driver qualification, including Runtime/Driver
+interop and the LLM-style module workload, with:
+
+```bash
+OUT="$PWD/evidence/m33/driver-shim-20261108" \
+./scripts/run-driver-qualification.sh
+```
+
 ## Qualification
 
 After `build-sdk.sh`, run these from the repository. The remote runner owns
@@ -105,7 +137,8 @@ The workload command qualifies twelve compiled applications; it makes no
 performance claim. Pass criteria and evidence are in
 [release readiness](docs/RELEASE_READINESS.md),
 [remote correctness](docs/REMOTE_CORRECTNESS_MATRIX.md) and
-[real workloads](docs/REAL_WORKLOAD_COMPATIBILITY.md).
+[real workloads](docs/REAL_WORKLOAD_COMPATIBILITY.md). The Driver/foreign
+matrix is [tests/foreign-workloads](tests/foreign-workloads/README.md).
 Historical capability runners and `dev/local-remote/` helpers remain available;
 the commands above are the release entrypoints.
 

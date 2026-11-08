@@ -1689,6 +1689,15 @@ static cudaError_t module_load_bytes_after_runtime(
     h->session_generation = g_active_session_generation;
     h->module_id = module_id;
     h->live = 1;
+    h->library_image = (unsigned char *)malloc(image_size);
+    if (!h->library_image) {
+        (void)remote_unload_module(module_id);
+        h->live = 0;
+        h->module_id = 0;
+        return cudaErrorMemoryAllocation;
+    }
+    memcpy(h->library_image, image, image_size);
+    h->library_image_size = image_size;
 
     *module_out = (corexRemoteModule_t)h;
     return cudaSuccess;
@@ -5008,6 +5017,13 @@ int corexRemoteGetDeviceInfoInternal(
     return result;
 }
 
+int corexRemoteGetDeviceInfo(
+    uint32_t logical_device,
+    CorexRemoteDeviceInfo *info_out)
+{
+    return corexRemoteGetDeviceInfoInternal(logical_device, info_out);
+}
+
 cudaError_t cudaGetDeviceCount(int *count)
 {
     CorexRuntimeContext *context = corex_runtime_context_get();
@@ -5512,6 +5528,30 @@ cudaError_t corexRemoteModuleLoad(
     return result;
 }
 
+cudaError_t corexRemoteModuleLoadData(
+    const void *image,
+    corexRemoteModule_t *module_out)
+{
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    if (!image || !module_out) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidValue;
+    }
+
+    const unsigned char *normalized = NULL;
+    size_t image_size = 0;
+    if (corex_library_image(image, 64u * 1024u * 1024u,
+                            &normalized, &image_size) != 0) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidValue;
+    }
+    cudaError_t result = module_load_bytes_after_runtime(
+        "driver-module.cubin", normalized, image_size, module_out);
+    corex_runtime_context_unlock(context);
+    return result;
+}
+
 cudaError_t corexRemoteModuleUnload(corexRemoteModule_t module)
 {
     CorexRuntimeContext *context = corex_runtime_context_get();
@@ -5538,6 +5578,83 @@ cudaError_t corexRemoteRegisterKernel(
         func_out);
     corex_runtime_context_unlock(context);
     return result;
+}
+
+cudaError_t corexRemoteModuleGetGlobal(
+    corexRemoteModule_t module,
+    const char *name,
+    void **device_pointer,
+    size_t *bytes)
+{
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    if (!device_pointer || !bytes || !name || !*name) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidValue;
+    }
+    *device_pointer = NULL;
+    *bytes = 0;
+    cudaError_t init = ensure_runtime();
+    struct corexRemoteModuleHandle *mh = resolve_module_handle(module);
+    if (init != cudaSuccess || !mh) {
+        corex_runtime_context_unlock(context);
+        return init != cudaSuccess ? init : cudaErrorInvalidResourceHandle;
+    }
+    size_t name_length = strlen(name);
+    if (name_length > COREX_GENERATED_CUDAGETSYMBOLADDRESS_REQUEST_NAME_MAX_BYTES) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidValue;
+    }
+    CorexGeneratedcudaGetSymbolAddressRequest request = {
+        .module = mh->module_id,
+        .name_length = (uint32_t)name_length,
+    };
+    memcpy(request.name, name, name_length + 1);
+    CorexGeneratedcudaGetSymbolAddressResponse response;
+    if (corex_generated_call_cudaGetSymbolAddress(generated_rpc_call,
+                                                  &request, &response) != 0) {
+        corex_runtime_context_unlock(context);
+        return map_last_rpc_error(cudaErrorInvalidSymbol);
+    }
+    if (!response.allocation || !response.bytes || g_va_next > G6A_VA_ARENA_BYTES) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidSymbol;
+    }
+    for (size_t i = 0; i < G6A_MAX_ALLOCS; ++i) {
+        VirtualAllocation *existing = &g_allocs[i];
+        if (existing->live && existing->session_generation == g_active_session_generation &&
+            existing->parent_module_id == mh->module_id &&
+            existing->allocation_id == response.allocation) {
+            *device_pointer = (void *)existing->virtual_base;
+            *bytes = existing->size;
+            corex_runtime_context_unlock(context);
+            return cudaSuccess;
+        }
+    }
+    VirtualAllocation *slot = find_free_slot();
+    size_t aligned = 0;
+    if (!slot || align_up_size((size_t)response.bytes, (size_t)G6A_VA_ALIGNMENT, &aligned) != 0 ||
+        aligned > SIZE_MAX - (size_t)G6A_VA_GUARD_BYTES ||
+        aligned + (size_t)G6A_VA_GUARD_BYTES > G6A_VA_ARENA_BYTES - g_va_next) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorMemoryAllocation;
+    }
+    memset(slot, 0, sizeof(*slot));
+    slot->live = 1;
+    slot->session_generation = g_active_session_generation;
+    slot->virtual_base = (uintptr_t)(g_va_arena + g_va_next);
+    slot->size = (size_t)response.bytes;
+    slot->allocation_id = response.allocation;
+    slot->parent_module_id = mh->module_id;
+    slot->layout_kind = COREX_LAYOUT_LINEAR;
+    slot->logical_width_bytes = slot->size;
+    slot->logical_height = slot->logical_depth = 1;
+    slot->pitch = slot->slice_pitch = slot->size;
+    g_va_next += aligned + (size_t)G6A_VA_GUARD_BYTES;
+    *device_pointer = (void *)slot->virtual_base;
+    *bytes = slot->size;
+    corex_runtime_context_unlock(context);
+    return cudaSuccess;
 }
 
 void **__cudaRegisterFatBinary(void *fatCubin)

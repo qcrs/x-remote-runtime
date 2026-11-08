@@ -12,6 +12,7 @@ p.add_argument('prefix', type=Path)
 args = p.parse_args()
 prefix = args.prefix.resolve()
 lib = prefix / 'lib/libcorex_remote_cudart.so.1.1.0'
+driver = prefix / 'lib/libcorex_remote_cuda.so.1.0.0'
 share = prefix / 'share/corex-remote-cudart'
 
 def output(*command):
@@ -19,11 +20,17 @@ def output(*command):
 
 assert (prefix / 'lib/libcorex_remote_cudart.so').readlink() == Path('libcorex_remote_cudart.so.1')
 assert (prefix / 'lib/libcorex_remote_cudart.so.1').readlink() == Path(lib.name)
+assert (prefix / 'lib/libcuda.so.1').readlink() == Path(driver.name)
+assert (prefix / 'lib/libcuda.so').readlink() == Path('libcuda.so.1')
 dynamic = output('readelf', '-dW', str(lib))
+driver_dynamic = output('readelf', '-dW', str(driver))
 assert '(SONAME)' in dynamic and '[libcorex_remote_cudart.so.1]' in dynamic
+assert '(SONAME)' in driver_dynamic and '[libcuda.so.1]' in driver_dynamic
 assert not re.search(r'libcudart|libcuda[.]so|\((?:RUNPATH|RPATH)\)', dynamic)
 resolved = output('ldd', str(lib))
 assert 'not found' not in resolved and not re.search(r'libcudart|libcuda[.]so', resolved)
+driver_resolved = output('ldd', str(driver))
+assert 'not found' not in driver_resolved and not re.search(r'libcuda[.]so[^ ]*=> /usr|libcudart', driver_resolved)
 print(dynamic, end='')
 print(resolved, end='')
 symbols = output('nm', '-D', '--defined-only', str(lib))

@@ -61,6 +61,11 @@ int corexRemoteGetDeviceInfoInternal(
     uint32_t logical_device,
     CorexRemoteDeviceInfo *info_out);
 
+/* Public bridge used by the standalone Driver shim. */
+int corexRemoteGetDeviceInfo(
+    uint32_t logical_device,
+    CorexRemoteDeviceInfo *info_out);
+
 int corexRemoteRecordErrorInternal(int error_code);
 
 #ifdef __cplusplus

@@ -1,3 +1,26 @@
+M33 Driver Shim and foreign-workload qualification on 2026-11-08 adds a real
+client `libcuda.so.1`/`libcuda.so` loader surface. Device/context, memory,
+stream/event, image module/function/global lookup, and ordinary `cuLaunchKernel`
+calls reuse RuntimeContext fake VA, AllocationID, StreamID, EventID, ModuleID,
+KernelID, generation and teardown ownership; the shim has no native CoreX
+Driver or GPU dependency. Native and remote Driver smoke use the same source
+and cubin; the same dynamically linked Driver executable now runs against both
+standard `CUDA` native symbols and the remote shim. A dedicated interop program proves `cudaMalloc ->
+cuLaunchKernel -> cudaMemcpy` and `cuMemAlloc -> Runtime copy`. The LLM Driver
+module contains RMSNorm, LayerNorm, RoPE, Softmax, SiLU, SwiGLU, residual,
+reduction, GEMV, tiled GEMM, KV append, attention and decode kernels; its
+independent TCP run passes two streams/two events, pointer offsets, 1024
+decode-like launches and 1000 allocation/free cycles. The foreign matrix keeps
+ten Cricket/ordinary CUDA-style sources with five first-failure classifications
+visible. Evidence is in `evidence/m33/driver-shim-20261108/`.
+The existing twelve Runtime workloads were rebuilt and passed again through the
+isolated client namespace/TCP runner; text evidence is in
+`evidence/m33/runtime-workloads-20261108/`.
+Scale reference passes natively at 16 streams, 64 events, 1000 allocation/free
+cycles and 100000 launches; the remote synchronous RPC scale probe passes the
+same object counts and 1000 launches. A remote 100000-launch throughput run is
+left as an explicit transport-boundary qualification rather than hidden.
+
 M32 final scoped compatibility closure on 2026-11-07 reduces PARTIAL_IMPLEMENTED from 76 to zero for AArch64/CoreX 4.4.0/MR-V100/single-device CRX9 Remote Runtime. Former bounded Graph/Capture, remote Host/callback, symbol, endpoint-minted Pool/IPC, and Driver identity rows are IMPLEMENTED with boundaries; measured CoreX-native limits are BACKEND_UNSUPPORTED; prerequisite/private-scope rows are BLOCKED or OUT_OF_SCOPE. Focused Graph, Host/Symbol, Pool/IPC, three-mode loading, and all-twelve-workload regressions pass. Evidence is in `evidence/m32/final-closure-20261107/`.
 
 M32 compatibility closure decision on 2026-11-07 resolves all former PARTIAL_IMPLEMENTED rows under the declared scope. Graph/Capture bounded and Remote host semantics, Host staging/callbacks, registered non-managed symbols, endpoint-minted Pool/IPC, and Driver identity paths are IMPLEMENTED with explicit boundaries; CoreX-native 801/unobservable/incorrect positive paths are BACKEND_UNSUPPORTED. Generated closure views now report 179 IMPLEMENTED, 0 PARTIAL_IMPLEMENTED, 64 GROUND_TRUTH_BLOCKED, 32 BACKEND_UNSUPPORTED, and 1 OUT_OF_SCOPE.

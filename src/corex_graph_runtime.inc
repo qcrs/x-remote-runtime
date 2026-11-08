@@ -226,6 +226,15 @@ cudaError_t corexRemoteLaunchKernelExtraInternal(const void *func, dim3 grid,
     corex_runtime_context_unlock(context);
     return result;
 }
+
+cudaError_t corexRemoteLaunchKernelExtra(const void *func, dim3 grid,
+                                         dim3 block, size_t shared,
+                                         cudaStream_t stream,
+                                         void **args, void **extra)
+{
+    return corexRemoteLaunchKernelExtraInternal(func, grid, block, shared,
+                                                 stream, args, extra);
+}
 static cudaError_t graph_params_locked(uint32_t kind, const void *params, ClientGraphParams *out) {
     memset(out, 0, sizeof(*out));
     out->cache.kind = kind;
