@@ -1,3 +1,15 @@
+M34 common Driver expansion on 2026-11-08 adds Primary Context retain/release,
+context limit/cache/shared-memory/priority queries, host alloc/register/free and
+flags, pointer attributes/ranges, pitched allocation, pointer-backed 2D sync and
+async copies, module load/load-fatbin/path, function attributes, and
+`cuGetProcAddress`. A normal common Driver sample passes Native CoreX and Remote
+for primary context, pinned/register memory, pointer identity, pitch/range and
+proc lookup; Remote 2D copy passes, while the native MR-V100 probe exposes a
+measured pitched-2D backend limitation. The same RuntimeContext AllocationID/
+fake VA, StreamID/EventID and ModuleID/KernelID ownership remains in use. Five additional terminal Driver
+ledger rows record these families; array/graphics/peer/external APIs remain
+outside scope.
+
 M33 Driver Shim and foreign-workload qualification on 2026-11-08 adds a real
 client `libcuda.so.1`/`libcuda.so` loader surface. Device/context, memory,
 stream/event, image module/function/global lookup, and ordinary `cuLaunchKernel`

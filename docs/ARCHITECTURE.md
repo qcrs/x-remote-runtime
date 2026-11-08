@@ -57,6 +57,10 @@ independent of the default-stream convention; stream-sensitive PTDS variants
 and native-handle interoperability remain outside this slice. The foreign
 matrix and measured LLM composition live in
 [tests/foreign-workloads](../tests/foreign-workloads/README.md).
+The common Driver extension also maps primary-context retain/release, host
+pin/register, pointer/range attributes, pitched and pointer-backed 2D copies,
+function attributes, context limits/cache queries, module fatbin/path loading,
+and `cuGetProcAddress` to the existing Runtime host/metadata seams.
 
 [RuntimeContext](../include/internal/corex_runtime_context.h) owns one socket,
 request sequence, negotiated capabilities, client registries and lifecycle.

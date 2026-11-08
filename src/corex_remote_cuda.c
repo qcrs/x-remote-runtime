@@ -6169,6 +6169,37 @@ cudaError_t cudaPointerGetAttributes(cudaPointerAttributes *attributes, const vo
     return result;
 }
 
+cudaError_t corexRemotePointerGetRange(const void *ptr, void **base, size_t *bytes)
+{
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    if (!ptr || !base || !bytes) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidValue;
+    }
+    ResolvedRemotePtr resolved;
+    if (resolve_remote_ptr(ptr, 1, &resolved) != RESOLVE_OK) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidDevicePointer;
+    }
+    VirtualAllocation *allocation = NULL;
+    for (size_t i = 0; i < G6A_MAX_ALLOCS; ++i) {
+        if (g_allocs[i].live && g_allocs[i].session_generation == g_active_session_generation &&
+            g_allocs[i].allocation_id == resolved.allocation_id) {
+            allocation = &g_allocs[i];
+            break;
+        }
+    }
+    if (!allocation) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidDevicePointer;
+    }
+    *base = (void *)allocation->virtual_base;
+    *bytes = allocation->size;
+    corex_runtime_context_unlock(context);
+    return cudaSuccess;
+}
+
 static cudaError_t cudaStreamGetAttribute_locked(cudaStream_t stream, cudaStreamAttrID attr,
                                                 cudaStreamAttrValue *value)
 {

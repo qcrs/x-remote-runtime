@@ -94,12 +94,14 @@ COREX_REMOTE_HOST=127.0.0.1 COREX_REMOTE_PORT=50051 \
 ./driver-app
 ```
 
-The first supported family covers initialization/device queries, context
-current/TLS operations, linear memory and sync/async H2D/D2H/D2D copies,
-streams/events, image-backed `cuModuleLoadData*`, function/global lookup and
-`cuLaunchKernel`. Driver handles are views over the existing RuntimeContext
-AllocationID, fake-VA, StreamID, EventID, ModuleID and KernelID records. Client
-image bytes are uploaded over CRX9; the server never opens a client pathname.
+The supported common family covers initialization/device queries, primary and
+explicit context current/TLS operations, linear/pitched memory, pointer and
+host-pinned queries, sync/async H2D/D2H/D2D and pointer-backed 2D copies,
+streams/events, image/fatbin/path module loading, function/global lookup and
+attributes, `cuGetProcAddress`, and `cuLaunchKernel`. Driver handles are views
+over the existing RuntimeContext AllocationID, fake-VA, StreamID, EventID,
+ModuleID and KernelID records. Client image bytes are uploaded over CRX9; the
+server never opens a client pathname.
 `LD_PRELOAD="$PREFIX/lib/libcuda.so.1"` is supported for dynamic applications;
 static links, absolute `dlopen` and deep binding remain loader boundaries.
 The shim exports the standard `CUDA` libcuda symbol version, and the same Driver

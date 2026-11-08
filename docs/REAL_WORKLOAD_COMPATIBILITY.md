@@ -84,6 +84,11 @@ remote synchronous RPC path is qualified at 1000 launches. A 100000-launch
 remote run remains a transport-throughput qualification item, rather than a
 correctness claim hidden by a local shortcut.
 
+The common Driver sample passes primary context, host registration, pointer
+attributes/range, pitched allocation, proc lookup and Remote 2D copies. The
+native CoreX MR-V100 sample exposes a pitched-2D copy limitation; it is recorded
+as `COREX_BACKEND_LIMIT` and does not affect the Remote pointer-backed path.
+
 Findings continue in [RC issue ledger](REMOTE_CORRECTNESS_ISSUES.md): RC-005 macro
 shadowing and RC-006 expected last-error handling are workload infrastructure
 bugs, not evidence of Runtime implementation failures. RC-007 fixes a final audit

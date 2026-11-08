@@ -250,6 +250,7 @@ cudaError_t cudaHostUnregister(void *ptr);
 cudaError_t cudaHostGetFlags(unsigned int *flags, void *ptr);
 cudaError_t cudaHostGetDevicePointer(void **device, void *host, unsigned int flags);
 cudaError_t cudaPointerGetAttributes(cudaPointerAttributes *attributes, const void *ptr);
+cudaError_t corexRemotePointerGetRange(const void *ptr, void **base, size_t *bytes);
 const char *cudaGetErrorName(cudaError_t error);
 
 cudaError_t cudaMalloc3D(cudaPitchedPtr *pitchedDevPtr, cudaExtent extent);

@@ -53,6 +53,7 @@ corexRemoteModuleUnload
 corexRemoteRegisterKernel
 corexRemoteGetDeviceInfo
 corexRemoteLaunchKernelExtra
+corexRemotePointerGetRange
 cudaGetDeviceProperties
 cudaMemGetInfo
 cudaDeviceGetAttribute

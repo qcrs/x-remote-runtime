@@ -296,6 +296,12 @@ fi
 "$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
     "$ROOT/tests/driver/driver_scale.c" -L"$COREX/lib64" -lcuda \
     -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_scale_native_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_common_api.c" -L"$DIST/lib" -lcuda \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_common_api_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -DCOREX_ENTRY_NATIVE_PROBE -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_common_api.c" -L"$COREX/lib64" -lcuda \
+    -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_common_api_native_app"
 
 "$CXX" -x ivcore --cuda-path="$COREX" --cuda-device-only \
     -I"$COREX/include" "${EXTRA[@]}" \

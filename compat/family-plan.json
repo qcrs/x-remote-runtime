@@ -130,6 +130,19 @@
     },
     {
       "family": "Driver Context",
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Event",
       "api_count": 1,
       "status_counts": {
         "IMPLEMENTED": 1,
@@ -142,7 +155,20 @@
       "next_action": "regression only or retain terminal backend/prerequisite classification"
     },
     {
-      "family": "Driver Event",
+      "family": "Driver Function Query",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Host Memory",
       "api_count": 1,
       "status_counts": {
         "IMPLEMENTED": 1,
@@ -169,6 +195,32 @@
     },
     {
       "family": "Driver Launch",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Layout Copy",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Layout Memory",
       "api_count": 1,
       "status_counts": {
         "IMPLEMENTED": 1,
@@ -208,6 +260,32 @@
     },
     {
       "family": "Driver Module",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Pointer Query",
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_api_count": 0,
+      "next_action": "regression only or retain terminal backend/prerequisite classification"
+    },
+    {
+      "family": "Driver Proc Query",
       "api_count": 1,
       "status_counts": {
         "IMPLEMENTED": 1,

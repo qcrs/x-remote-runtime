@@ -31,6 +31,11 @@ resolved = output('ldd', str(lib))
 assert 'not found' not in resolved and not re.search(r'libcudart|libcuda[.]so', resolved)
 driver_resolved = output('ldd', str(driver))
 assert 'not found' not in driver_resolved and not re.search(r'libcuda[.]so[^ ]*=> /usr|libcudart', driver_resolved)
+driver_symbols = output('nm', '-D', '--defined-only', str(driver))
+for required in ['cuInit', 'cuDevicePrimaryCtxRetain', 'cuMemHostAlloc',
+                 'cuPointerGetAttributes', 'cuMemcpy2D', 'cuFuncGetAttribute',
+                 'cuGetProcAddress', 'cuLaunchKernel']:
+    assert re.search(r'\b' + re.escape(required) + r'@@CUDA\b', driver_symbols), required
 print(dynamic, end='')
 print(resolved, end='')
 symbols = output('nm', '-D', '--defined-only', str(lib))
