@@ -1,0 +1,4 @@
+UTC=2026-11-08T15:04:44.092096+00:00
+WORKLOAD_BUILD_RESULT=PASS
+WORKLOAD_COUNT=24
+NAMES=capture_pipeline,capture_pipeline.o,explicit_graph,explicit_graph.o,graph_memory,graph_memory.o,host_interaction,host_interaction.o,mixed_iterations,mixed_iterations.o,numerical_pipeline,numerical_pipeline.o,pitched_image,pitched_image.o,pool_pipeline,pool_pipeline.o,shared_reduction,shared_reduction.o,stream_pipeline,stream_pipeline.o,symbol_pipeline,symbol_pipeline.o,volume_transform,volume_transform.o

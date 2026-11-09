@@ -1,0 +1,1 @@
+DRIVER_SCALE_PASS streams=16 events=64 allocations=1000 launches=100000

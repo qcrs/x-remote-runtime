@@ -1,0 +1,31 @@
+M44 Driver Legacy Launch grouped qualification
+Date: 2026-11-08
+Scope: cuFuncSetBlockShape/cuFuncSetSharedSize, cuParamSetSize/f/i/v,
+       cuLaunch, cuLaunchGrid, and cuLaunchGridAsync.
+
+BUILD=PASS
+  The full build, Driver header census, API-contract checks, evidence-link
+  checks, and compatibility-summary gates completed before this qualification.
+
+NATIVE_WORKLOAD=BLOCKED
+  The same-source native workload did not return. No legacy launch API result
+  or numerical result was observed.
+
+ISOLATED_CLIENT_SERVER_TOPOLOGY=PASS
+  The client ran in its private network namespace and tmpfs chroot without
+  /dev or repository visibility. Its veth route reached the independent server
+  at 198.18.0.1:50991 over CRX9/TCP. The client staged the module image and
+  submitted the workload through the protocol.
+
+ISOLATED_REMOTE_WORKLOAD=BLOCKED
+  The server accepted the session, but the client did not complete within the
+  90-second runner bound. No legacy launch API result or numerical result was
+  observed. The workload has no stage markers, so the exact call where it
+  stopped is unknown.
+
+API_BEHAVIOR_CONCLUSION=NONE
+  Do not claim M44 support from these attempts. All nine ledger rows remain
+  GROUND_TRUTH_BLOCKED pending successful same-source Native and isolated
+  CRX9/TCP numerical probes after CoreX context setup is available.
+
+Evidence: native.stdout.log, native.stderr.log, and isolated-remote/.

@@ -17,6 +17,7 @@ CUresult corex_backend_driver_version(int *version) { return cuDriverGetVersion(
 CUresult corex_backend_device_count(int *count) { return cuDeviceGetCount(count); }
 CUresult corex_backend_device_get(CUdevice *device, int ordinal) { return cuDeviceGet(device, ordinal); }
 CUresult corex_backend_device_name(char *name, int length, CUdevice device) { return cuDeviceGetName(name, length, device); }
+CUresult corex_backend_device_uuid(CUuuid *uuid, CUdevice device) { return cuDeviceGetUuid(uuid, device); }
 CUresult corex_backend_device_total_mem(size_t *bytes, CUdevice device) { return cuDeviceTotalMem(bytes, device); }
 CUresult corex_backend_device_attribute(int *value, CUdevice_attribute attribute, CUdevice device) { return cuDeviceGetAttribute(value, attribute, device); }
 CUresult corex_backend_device_pci_bus_id(char *pci_bus_id, int length, CUdevice device) { return cuDeviceGetPCIBusId(pci_bus_id, length, device); }
@@ -51,6 +52,34 @@ CUresult corex_backend_memset_d8(CUdeviceptr dst, unsigned char value, size_t by
 CUresult corex_backend_memset_d8_async(CUdeviceptr dst, unsigned char value, size_t bytes, CUstream stream) { return cuMemsetD8Async(dst, value, bytes, stream); }
 CUresult corex_backend_memset_d2d8(CUdeviceptr dst, size_t pitch, unsigned char value, size_t width, size_t height) { return cuMemsetD2D8(dst, pitch, value, width, height); }
 CUresult corex_backend_memset_d2d8_async(CUdeviceptr dst, size_t pitch, unsigned char value, size_t width, size_t height, CUstream stream) { return cuMemsetD2D8Async(dst, pitch, value, width, height, stream); }
+CUresult corex_backend_memset_elements(CUdeviceptr dst, unsigned int element_size,
+                                       unsigned int value, size_t count,
+                                       CUstream stream, int async)
+{
+    if (element_size == 2)
+        return async ? cuMemsetD16Async(dst, (unsigned short)value, count, stream)
+                     : cuMemsetD16(dst, (unsigned short)value, count);
+    if (element_size == 4)
+        return async ? cuMemsetD32Async(dst, value, count, stream)
+                     : cuMemsetD32(dst, value, count);
+    return CUDA_ERROR_INVALID_VALUE;
+}
+CUresult corex_backend_memset_2d_elements(CUdeviceptr dst, size_t pitch,
+                                          unsigned int element_size,
+                                          unsigned int value, size_t width,
+                                          size_t height, CUstream stream,
+                                          int async)
+{
+    if (element_size == 2)
+        return async ? cuMemsetD2D16Async(dst, pitch, (unsigned short)value,
+                                          width, height, stream)
+                     : cuMemsetD2D16(dst, pitch, (unsigned short)value,
+                                     width, height);
+    if (element_size == 4)
+        return async ? cuMemsetD2D32Async(dst, pitch, value, width, height, stream)
+                     : cuMemsetD2D32(dst, pitch, value, width, height);
+    return CUDA_ERROR_INVALID_VALUE;
+}
 CUresult corex_backend_copy_h2d_async(CUdeviceptr dst, const void *src, size_t bytes, CUstream stream) { return cuMemcpyHtoDAsync(dst, src, bytes, stream); }
 CUresult corex_backend_copy_d2h_async(void *dst, CUdeviceptr src, size_t bytes, CUstream stream) { return cuMemcpyDtoHAsync(dst, src, bytes, stream); }
 CUresult corex_backend_stream_create(CUstream *stream, unsigned int flags) { return cuStreamCreate(stream, flags); }

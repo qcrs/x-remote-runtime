@@ -7,11 +7,13 @@
 extern "C" {
 #endif
 
-#define COREX_REMOTE_DEVICE_INFO_DTO_VERSION 1u
+#define COREX_REMOTE_DEVICE_INFO_DTO_VERSION 2u
 #define COREX_REMOTE_DEVICE_NAME_BYTES 256u
+#define COREX_REMOTE_DEVICE_UUID_BYTES 16u
 
 typedef struct CorexRemoteDeviceInfo {
     char name[COREX_REMOTE_DEVICE_NAME_BYTES];
+    uint8_t uuid[COREX_REMOTE_DEVICE_UUID_BYTES];
 
     uint64_t total_global_mem;
     uint64_t free_mem;

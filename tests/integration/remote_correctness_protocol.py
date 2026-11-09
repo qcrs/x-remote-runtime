@@ -25,7 +25,7 @@ def identity(response):
 
 
 with connect() as sock:
-    print(f'CLIENT_PID={os.getpid()} NETNS={os.readlink("/proc/self/ns/net")} '
+    print(f'CLIENT_PID={os.getpid()} NETNS={os.environ["COREX_CLIENT_NETNS"]} '
           f'LOCAL={sock.getsockname()} PEER={sock.getpeername()}', flush=True)
     status, body = call(sock, 27, 1)
     assert status == 0 and len(body) >= 44 and len(body) % 4 == 0
@@ -46,7 +46,7 @@ with connect() as sock:
     allocation = identity(call(sock, 1, 6, struct.pack('!Q', 64)))
     stream = identity(call(sock, 12, 7, struct.pack('!I', 0)))
     event = identity(call(sock, 16, 8, struct.pack('!I', 0)))
-    pool = identity(call(sock, 78, 9, struct.pack('!IIi', 1, 1, 0)))
+    pool = identity(call(sock, 78, 9, struct.pack('!IIII', 1, 1, 1, 0)))
     graph = identity(graph_command(sock, 1))
     executable = identity(graph_command(sock, 8, graph=graph))
     image = (Path(__file__).resolve().parents[2] / 'build/session_lifecycle.cubin').read_bytes()

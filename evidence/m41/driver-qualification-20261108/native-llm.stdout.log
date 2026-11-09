@@ -1,0 +1,1 @@
+LLM_DRIVER_WORKLOAD=PASS kernels=13 numeric_checks=13 decode_iterations=1024 allocations=1000 streams=2 events=2

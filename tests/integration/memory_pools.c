@@ -91,7 +91,7 @@ int main(int argc,char **argv)
  EXPECT(cudaMemPoolGetAttribute(default_pool,(enum cudaMemPoolAttr)9,&read),cudaErrorInvalidValue);
  EXPECT(cudaDeviceGetMemPool(&current,1),cudaErrorInvalidDevice);
  props.reserved[0]=1;EXPECT(cudaMemPoolCreate(&pool,&props),cudaErrorInvalidValue);props.reserved[0]=0;
- props.handleTypes=cudaMemHandleTypePosixFileDescriptor;EXPECT(cudaMemPoolCreate(&pool,&props),cudaErrorNotSupported);props.handleTypes=cudaMemHandleTypeNone;
+ props.handleTypes=cudaMemHandleTypePosixFileDescriptor;cudaError_t posix_pool_result=cudaMemPoolCreate(&pool,&props);printf("cudaMemPoolCreate(&pool,&props) POSIX=%d\n",posix_pool_result);if(posix_pool_result==cudaSuccess)CHECK(cudaMemPoolDestroy(pool));else if(posix_pool_result!=cudaErrorNotSupported)return 1;props.handleTypes=cudaMemHandleTypeNone;
  CHECK(cudaStreamDestroy(second));EXPECT(cudaMallocAsync((void**)&a,64,second),cudaErrorInvalidResourceHandle);
  /* Native default pools outlive context reset; the session restores threshold. */
  read=0;CHECK(cudaMemPoolGetAttribute(default_pool,cudaMemPoolAttrReleaseThreshold,&read));

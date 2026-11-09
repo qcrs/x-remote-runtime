@@ -1,0 +1,47 @@
+M36 Driver memory-set qualification
+Date: 2026-11-08
+
+Scope
+- Linear D16 and D32 fills, synchronous and asynchronous.
+- Pitched D8, D16, and D32 fills, synchronous and asynchronous.
+- Proc-address resolution for canonical symbols and PTDS/PTSZ lookup names.
+- Device UUID and legacy CUdevprop queries through the shared Runtime
+  device-info response.
+- Managed-allocation unsupported boundary; managed-range, IPC-event and
+  distinct-device peer APIs retain prerequisite/ownership blocked status.
+- Native CoreX and remote client/server validation use the same Driver source.
+
+Results
+- Native CoreX: DRIVER_MEMSET_API_PASS.
+- Remote: DRIVER_MEMSET_API_PASS over an independent client namespace, veth,
+  localhost TCP, CRX9 server process, and CoreX backend.
+- Remote M35 Driver and Graph/Capture regression probes also pass in this run.
+- Native and remote Driver identity probes return matching nonzero UUID
+  `80eb8e0a6485582b99b844df8deacd3c`; legacy max-thread and warp values match
+  their device-attribute queries.
+- Native and remote `cuMemAllocManaged` probes preserve
+  `CUDA_ERROR_NOT_SUPPORTED` without creating a managed allocation.
+- All twelve existing Runtime workload logs under `runtime-workloads/` pass
+  through independent client/server CRX9/TCP processes.
+- Installed cuda.h census: 387 declarations, no missing ledger rows and no
+  exported Driver symbols missing proc-address resolution.
+
+Runtime reuse
+- Existing Runtime allocation identity and fake VA.
+- Existing Runtime stream identity and ordering.
+- Existing `OP_GET_DEVICE_INFO` device-properties response, extended with the
+  native CoreX UUID; Driver legacy properties and Runtime `cudaDeviceProp`
+  consume the same device-info data.
+- Typed linear and 2D CRX9 opcodes 100-103 for D16/D32.
+
+Evidence files
+- native.stdout.log and native.stderr.log
+- isolated-remote/COMMANDS.txt and isolated-remote/ENVIRONMENT.txt
+- isolated-remote/driver-memset.stdout.log and driver-memset.stderr.log
+- isolated-remote/server.stdout.log and server.stderr.log
+- isolated-remote/topology and cleanup logs
+- device-identity-verification/00-RESULTS.txt and native/isolated-remote Driver
+  logs, including the managed-allocation boundary and UUID comparison
+- runtime-workloads/ twelve workload outputs and topology/server logs
+
+No physical two-host or performance claim is made.

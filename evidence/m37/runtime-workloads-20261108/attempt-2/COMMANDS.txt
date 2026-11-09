@@ -1,0 +1,54 @@
+ip link add rc-server type veth peer name rc-client
+ip link set rc-client netns 905833
+ip address add 198.18.0.1/30 dev rc-server
+ip link set rc-server up
+nsenter --net=/proc/905833/ns/net -- ip address add 198.18.0.2/30 dev rc-client
+nsenter --net=/proc/905833/ns/net -- ip link set rc-client up
+nsenter --net=/proc/905833/ns/net -- ip link set lo up
+ip -details address show rc-server
+nsenter --net=/proc/905833/ns/net -- ip -details address show rc-client
+nsenter --net=/proc/905833/ns/net -- ip route get 198.18.0.1
+env COREX_REMOTE_BIND=invalid-address /home/lvtong/corex-remote-runtime/dist/bin/runtime_server
+COREX_REMOTE_BIND=198.18.0.1 COREX_REMOTE_PORT=50991 dist/bin/runtime_server # PID=905847
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /usr/bin/test '!' -e /workspace/src/corex_driver_shim.c
+/usr/bin/test '!' -e /workspace/src/corex_driver_shim.c
+CLIENT_MOUNT_NAMESPACE pid=905859 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /usr/bin/test '!' -e /dev
+/usr/bin/test '!' -e /dev
+CLIENT_MOUNT_NAMESPACE pid=905865 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/capture_pipeline
+/workspace/build/workloads/capture_pipeline
+CLIENT_MOUNT_NAMESPACE pid=905873 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/explicit_graph
+/workspace/build/workloads/explicit_graph
+CLIENT_MOUNT_NAMESPACE pid=906007 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/graph_memory
+/workspace/build/workloads/graph_memory
+CLIENT_MOUNT_NAMESPACE pid=906023 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/host_interaction
+/workspace/build/workloads/host_interaction
+CLIENT_MOUNT_NAMESPACE pid=906178 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/mixed_iterations
+/workspace/build/workloads/mixed_iterations
+CLIENT_MOUNT_NAMESPACE pid=906245 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /usr/bin/env LD_DEBUG=libs,bindings /workspace/build/workloads/numerical_pipeline
+/usr/bin/env LD_DEBUG=libs,bindings /workspace/build/workloads/numerical_pipeline
+CLIENT_MOUNT_NAMESPACE pid=907198 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/pitched_image
+/workspace/build/workloads/pitched_image
+CLIENT_MOUNT_NAMESPACE pid=907210 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/pool_pipeline
+/workspace/build/workloads/pool_pipeline
+CLIENT_MOUNT_NAMESPACE pid=907222 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/shared_reduction
+/workspace/build/workloads/shared_reduction
+CLIENT_MOUNT_NAMESPACE pid=907284 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/stream_pipeline
+/workspace/build/workloads/stream_pipeline
+CLIENT_MOUNT_NAMESPACE pid=907295 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/symbol_pipeline
+/workspace/build/workloads/symbol_pipeline
+CLIENT_MOUNT_NAMESPACE pid=907541 id=mnt:[4026542302]
+ISOLATED_CLIENT netns=net:[4026542244] rootfs=tmpfs-no-dev /workspace/build/workloads/volume_transform
+/workspace/build/workloads/volume_transform
+CLIENT_MOUNT_NAMESPACE pid=907867 id=mnt:[4026542302]

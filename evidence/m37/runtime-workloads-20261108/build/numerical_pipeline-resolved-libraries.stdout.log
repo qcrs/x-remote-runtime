@@ -1,0 +1,7 @@
+	linux-vdso.so.1 (0x0000ffffbd20d000)
+	libcorex_remote_cudart.so.1 => /home/lvtong/corex-remote-runtime/dist/lib/libcorex_remote_cudart.so.1 (0x0000ffffbcd30000)
+	libstdc++.so.6 => /lib/aarch64-linux-gnu/libstdc++.so.6 (0x0000ffffbcb00000)
+	libgcc_s.so.1 => /lib/aarch64-linux-gnu/libgcc_s.so.1 (0x0000ffffbcad0000)
+	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000ffffbc920000)
+	/lib/ld-linux-aarch64.so.1 (0x0000ffffbd1d4000)
+	libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000ffffbc880000)

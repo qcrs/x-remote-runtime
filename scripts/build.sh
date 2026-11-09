@@ -37,6 +37,10 @@ python3 "$ROOT/scripts/generate-api-schema.py" \
     --test-output "$ROOT/tests/generated/corex_api_schema_test.c"
 PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/verify-api-contracts.py" "$ROOT"
 PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/verify-evidence-links.py" "$ROOT"
+PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/census-driver-api.py" \
+    --corex "$COREX" --ledger "$ROOT/compat/cuda-api-ledger.csv" \
+    --version-map "$ROOT/packaging/corex_remote_cuda.map" \
+    --shim "$ROOT/src/corex_driver_shim.c"
 PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/generate-compat-summary.py" "$ROOT"
 PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/verify-compat-summary.py" "$ROOT"
 
@@ -296,19 +300,52 @@ fi
 "$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
     "$ROOT/tests/driver/driver_scale.c" -L"$COREX/lib64" -lcuda \
     -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_scale_native_app"
-"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
-    "$ROOT/tests/driver/driver_common_api.c" -L"$DIST/lib" -lcuda \
+"$CC" -O2 -Wall -Wextra -Werror -Wno-deprecated-declarations -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_common_api.c" -L"$DIST/lib" -lcuda -lcorex_remote_cudart \
     -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_common_api_app"
-"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -DCOREX_ENTRY_NATIVE_PROBE -I"$COREX/include" \
-    "$ROOT/tests/driver/driver_common_api.c" -L"$COREX/lib64" -lcuda \
+"$CC" -O2 -Wall -Wextra -Werror -Wno-deprecated-declarations -std=gnu11 -DCOREX_ENTRY_NATIVE_PROBE -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_common_api.c" -L"$COREX/lib64" -lcuda -lcudart \
     -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_common_api_native_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_extended_api.c" -L"$DIST/lib" -lcuda \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_extended_api_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -DCOREX_ENTRY_NATIVE_PROBE -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_extended_api.c" -L"$COREX/lib64" -lcuda \
+    -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_extended_api_native_app"
+"$CC" -O2 -Wall -Wextra -Werror -Wno-deprecated-declarations -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_legacy_launch.c" -L"$DIST/lib" -lcuda \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_legacy_launch_app"
+"$CC" -O2 -Wall -Wextra -Werror -Wno-deprecated-declarations -std=gnu11 -DCOREX_ENTRY_NATIVE_PROBE -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_legacy_launch.c" -L"$COREX/lib64" -lcuda \
+    -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_legacy_launch_native_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_kernel_query.c" -L"$DIST/lib" -lcuda \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_kernel_query_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_kernel_query.c" -L"$COREX/lib64" -lcuda \
+    -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_kernel_query_native_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_graph_api.c" -L"$DIST/lib" -lcuda \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_graph_api_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -DCOREX_ENTRY_NATIVE_PROBE -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_graph_api.c" -L"$COREX/lib64" -lcuda \
+    -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_graph_api_native_app"
 
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -Wno-deprecated-declarations -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_memset_api.c" -L"$DIST/lib" -lcuda \
+    -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/driver_memset_api_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -Wno-deprecated-declarations -DCOREX_ENTRY_NATIVE_PROBE -I"$COREX/include" \
+    "$ROOT/tests/driver/driver_memset_api.c" -L"$COREX/lib64" -lcuda \
+    -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/driver_memset_api_native_app"
 "$CXX" -x ivcore --cuda-path="$COREX" --cuda-device-only \
     -I"$COREX/include" "${EXTRA[@]}" \
     -c "$ROOT/tests/llm/llm_kernels.cu" -o "$BUILD/llm_kernels.cubin"
 "$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
-    "$ROOT/tests/llm/llm_driver.c" -L"$DIST/lib" -lcuda \
+    "$ROOT/tests/llm/llm_driver.c" -L"$DIST/lib" -lcuda -lm \
     -Wl,-rpath,'$ORIGIN/../lib' -o "$DIST/bin/llm_driver_app"
+"$CC" -O2 -Wall -Wextra -Werror -std=gnu11 -I"$COREX/include" \
+    "$ROOT/tests/llm/llm_driver.c" -L"$COREX/lib64" -lcuda -lm \
+    -Wl,-rpath,"$COREX/lib64" -o "$DIST/bin/llm_driver_native_app"
 
 readelf -dW "$DIST/bin/device_identity_app" >"$BUILD/app-readelf-dynamic.txt"
 

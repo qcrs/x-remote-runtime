@@ -1,0 +1,7 @@
+2: rc-client@if3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether ca:57:b7:a5:12:9d brd ff:ff:ff:ff:ff:ff link-netnsid 0 promiscuity 0 minmtu 68 maxmtu 65535 
+    veth numtxqueues 64 numrxqueues 64 gso_max_size 65536 gso_max_segs 65535 
+    inet 198.18.0.2/30 scope global rc-client
+       valid_lft forever preferred_lft forever
+    inet6 fe80::c857:b7ff:fea5:129d/64 scope link tentative 
+       valid_lft forever preferred_lft forever

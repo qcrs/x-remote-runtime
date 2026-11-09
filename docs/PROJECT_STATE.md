@@ -1,3 +1,243 @@
+M46 compatibility closure on 2026-11-08 records the final normal-use boundary.
+The supported Driver surface continues to reuse RuntimeContext, fake-VA and
+AllocationID, StreamID/EventID ordering, ModuleID/KernelID, pool, graph, and
+session ownership. Rare families are closed as OUT_OF_SCOPE,
+BACKEND_UNSUPPORTED, or GROUND_TRUTH_BLOCKED when their CoreX prerequisite or
+ownership protocol is absent; no API request is needed. The current ledger is
+665 rows with 396 IMPLEMENTED, 4 PARTIAL_IMPLEMENTED, 159
+GROUND_TRUTH_BLOCKED, 51 BACKEND_UNSUPPORTED, and 55 OUT_OF_SCOPE. The Driver
+subset is 389 rows with 217 IMPLEMENTED, 3 PARTIAL_IMPLEMENTED, 95 blocked, 20
+backend unsupported, and 54 out of scope.
+
+The large-model operator qualification is complete at the operator and
+execution-chain level: `rmsnorm`, `layernorm`, `silu`, `rope`, `softmax`,
+`swiglu`, `residual`, `kv_append`, simplified `attention`, `decode_step`,
+`reduce_sum`, `gemv`, and `tiled_gemm` all passed numerical checks in both
+Native CoreX and isolated Client -> CRX9/TCP -> Server runs. It also covered
+1,024 decode iterations, 1,000 allocation/free cycles, two streams, and two
+events. The 12 ordinary Runtime workloads covering copy/layout, reduction,
+streams/events, pools, graphs/capture, symbols, host interaction, 3D volume,
+and mixed execution passed in M21–M23. M45 rebuilt all 12 successfully; its
+execution rerun was blocked by the current CoreX context D-state condition and
+does not replace the earlier passing evidence. Full production transformer
+serving and performance claims remain outside this closure. Details are in
+[DRIVER_COMPATIBILITY_CLOSURE](DRIVER_COMPATIBILITY_CLOSURE.md) and
+`evidence/m46/closure-20261108/`.
+
+M45 Driver test rerun and feasibility review on 2026-11-08 first rebuilt all
+12 normal CUDA workloads; compilation passed for every workload. Static API,
+evidence, census, compatibility, protocol, schema, and whitespace gates also
+pass. A Native Driver smoke run and the isolated CRX9 trust probe both stopped
+inside CoreX initialization/backend work: the Native process and then the
+server were observed in uninterruptible D state, while `cnmon` showed no
+running device process. The isolated client topology, veth/TCP route, tmpfs
+filesystem isolation, absent `/dev`, and repository hiding all passed. No
+numerical Driver result was inferred from the timeout.
+
+The feasibility review keeps Legacy Launch as implementable after CoreX
+context recovery because its shim and Runtime kernel-ABI path already exist.
+Stream Semaphore remains conditional: it needs a bounded native operation probe
+and a new grouped CRX9 path. Array, managed-memory dependents, and peer APIs
+are blocked by measured CoreX/one-device prerequisites; IPC Event needs a new
+cross-session event ownership protocol; Graphics, External, Green Context,
+Link, and Logging remain outside the current scope. No API request was made and
+no compatibility status was upgraded. Evidence is in
+`evidence/m45/driver-test-and-feasibility-20261108/`.
+
+M44 Driver legacy launch expansion on 2026-11-08 adds wrappers for
+`cuFuncSetBlockShape`, `cuFuncSetSharedSize`, `cuParamSetSize/f/i/v`,
+`cuLaunch`, `cuLaunchGrid`, and `cuLaunchGridAsync`. The parameter staging and
+per-thread launch settings feed the existing Runtime kernel ABI metadata and
+`cuLaunchKernel` path. The full build and static compatibility gates pass, but
+the same-source Native workload did not return and the isolated CRX9/TCP client
+timed out after the server accepted its session. Topology and client filesystem
+isolation checks pass; no launch result or numerical behavior was observed.
+All nine APIs remain GROUND_TRUTH_BLOCKED until Native and independent remote
+numerical probes complete. Evidence is in
+`evidence/m44/driver-legacy-launch-20261108/`.
+
+M43 Driver stream memory operations on 2026-11-08 records an unavailable
+ground-truth prerequisite for `cuStreamWaitValue32/64`,
+`cuStreamWriteValue32/64`, `cuStreamBatchMemOp`, and
+`cuStreamAttachMemAsync`. CoreX reports `stream_ops=1` and
+`stream_ops_64=1`, but a bounded native probe stops after entering
+`context-and-allocation`; `cuCtxCreate` does not return within 30 seconds, so
+no operation-level semantics were observed. These six Driver rows are now
+GROUND_TRUTH_BLOCKED; no remote implementation or support claim was added.
+The 665-row ledger now reports 396 IMPLEMENTED, 4 PARTIAL_IMPLEMENTED,
+150 GROUND_TRUTH_BLOCKED, 51 BACKEND_UNSUPPORTED, and 64 OUT_OF_SCOPE, with
+zero GROUND_TRUTH_REQUIRED rows. The 389 Driver rows contain 217 IMPLEMENTED,
+3 PARTIAL_IMPLEMENTED, 20 BACKEND_UNSUPPORTED, 86 GROUND_TRUTH_BLOCKED, and
+63 OUT_OF_SCOPE rows.
+The standalone diagnostic source remains at
+`tests/driver/driver_stream_semaphore.c` and is not included in the normal
+build. Evidence is in `evidence/m43/driver-stream-mem-ops-20261108/`.
+
+M42 Driver launch closure on 2026-11-08 adds `cuLaunchKernelEx` to the packaged
+Driver shim. Direct `kernelParams`, packed `extra`, and
+`CU_LAUNCH_ATTRIBUTE_IGNORE` launches pass numerical checks; null configurations
+and effective launch attributes retain `CUDA_ERROR_INVALID_VALUE` and
+`CUDA_ERROR_NOT_SUPPORTED`. The Driver occupancy-with-flags entry is partial
+for `flags=0` with no callback; callback and nonzero-flag requests return
+`CUDA_ERROR_NOT_SUPPORTED`. Native CoreX and an isolated client/server over
+veth, CRX9, and TCP pass. A clean full build in a temporary tree passes ABI,
+export, header-census, API-contract, evidence-link, and compatibility gates.
+The 665-row ledger reports 396 IMPLEMENTED, 4 PARTIAL_IMPLEMENTED, 144
+GROUND_TRUTH_BLOCKED, 51 BACKEND_UNSUPPORTED, and 70 OUT_OF_SCOPE rows, with
+zero GROUND_TRUTH_REQUIRED. Its 389 Driver rows contain 217 IMPLEMENTED, 3
+PARTIAL_IMPLEMENTED, 20 BACKEND_UNSUPPORTED, 80 GROUND_TRUTH_BLOCKED, and 69
+OUT_OF_SCOPE rows. The installed-header census covers 387/387 declarations and
+every exported Driver name has `cuGetProcAddress` coverage. Evidence is in
+`evidence/m42/driver-kernel-ex-20261108/`.
+
+M41 Driver qualification on 2026-11-08 passes the grouped native and isolated
+remote Driver qualification. Native coverage includes Driver smoke, same-
+executable Runtime loading, 100,000 launches, the common API probe, and the LLM
+workload. The remote suite passes Driver smoke, Runtime/Driver interop, 1,000
+launches, common API, and the LLM workload over independent CRX9/TCP client and
+server processes. The client runs in a private network namespace and tmpfs
+chroot without `/dev` or repository visibility; the server retains CoreX device
+access. The LLM workload now resolves and numerically checks all 13 declared
+kernels, including 1,024 decode launches and 1,000 allocation/free cycles. Its
+decode launches use per-launch parameter snapshots and synchronize every 16
+iterations; the backend cause of the prior incorrect bulk-queued result is not
+isolated. The measured native common Driver 2D-pitch-copy limitation remains.
+The installed-header census covers 387/387 declarations and every exported
+Driver name has `cuGetProcAddress` coverage. The 389-row Driver ledger has 217
+IMPLEMENTED, 1 PARTIAL_IMPLEMENTED, 21 BACKEND_UNSUPPORTED, 80
+GROUND_TRUTH_BLOCKED, and 70 OUT_OF_SCOPE rows. The full compatibility ledger
+has 665 rows and zero GROUND_TRUTH_REQUIRED rows. Evidence is in
+`evidence/m41/MANIFEST.txt`; full-build validation remains limited by the
+environment's missing `llc` tool, so this qualification used existing build
+artifacts in a temporary tree without replacing the main `build/` or `dist/`.
+
+M40 Driver capture ABI correction on 2026-11-08 resolves a mismatch between
+the one-argument declaration in `cuda.h` and CoreX's exported
+`cuStreamBeginCapture_ptsz` ABI, which consumes `CUstreamCaptureMode` as its
+second argument. The `nvcuda.h` declaration and native CoreX disassembly agree
+on the two-argument ABI. The shim now forwards the requested mode into the
+existing Runtime capture path, and a native plus isolated remote test resolves
+the alias through `cuGetProcAddress`, captures a memset, and verifies graph
+replay. `cuStreamBeginCapture_ptsz` is IMPLEMENTED within the Runtime's
+ThreadLocal capture boundary. Evidence is in
+`evidence/m40/driver-ptsz-capture-20261108/`. The current Driver ledger has 389
+rows: 217 IMPLEMENTED, 1 PARTIAL_IMPLEMENTED, 21 BACKEND_UNSUPPORTED, 80
+GROUND_TRUTH_BLOCKED, and 70 OUT_OF_SCOPE. All 387 installed `cuda.h`
+declarations have terminal coverage, and no row remains GROUND_TRUTH_REQUIRED.
+
+M39 Driver context and pointer completion on 2026-11-08 closes
+`cuCtxAttach`/`cuCtxDetach`, `cuPointerSetAttribute` for
+`CU_POINTER_ATTRIBUTE_SYNC_MEMOPS`, and `cuStreamGetCtx` with its
+`cuStreamGetCtx_v2` ABI alias as IMPLEMENTED for the one-device
+Runtime-backed Driver boundary. Driver-created streams retain their context
+identity in the existing Runtime stream records; Runtime-created streams use
+the primary-context wrapper, and the supported pointer attribute is stored in
+the existing fake-VA allocation and host-allocation records. Native CoreX and
+isolated client/server CRX9 probes pass the new behavior. Native retains the
+measured pitched-2D backend limitation; remote pitched 2D copy passes.
+The grouped Driver qualification also passes smoke, Runtime/Driver interop,
+native and remote scale, and the LLM Driver workload. The Driver ledger now
+has 216 IMPLEMENTED, 1 PARTIAL_IMPLEMENTED, 22 BACKEND_UNSUPPORTED,
+80 GROUND_TRUTH_BLOCKED, and 70 OUT_OF_SCOPE rows across 389 declarations.
+Evidence is in `evidence/m39/driver-qualification-20261108/`.
+
+M38 Driver library and kernel query completion on 2026-11-08 adds bounded
+`cuLibraryGetModule`, `cuKernelGetFunction`, `cuKernelGetLibrary`,
+`cuKernelGetName`, and `cuKernelGetParamInfo` behavior through the existing
+RuntimeContext ModuleID/KernelID registries and module metadata. Returned
+opaque handles are validated by using them through their corresponding APIs;
+pointer equality across library/module/kernel/function handle types is not
+required. Native and isolated remote probes pass library/module/kernel/function
+lookup, name and packed-parameter queries, out-of-range success without output
+mutation, and proc lookup. CoreX 4.4 returns 801 for the tested kernel attribute,
+attribute setter, and cache setter operations, and the remote shim preserves
+those BACKEND_UNSUPPORTED results.
+The Driver ledger remains 389 rows: 211 IMPLEMENTED, 1 PARTIAL_IMPLEMENTED,
+22 BACKEND_UNSUPPORTED, 80 GROUND_TRUTH_BLOCKED, and 75 OUT_OF_SCOPE, with no
+GROUND_TRUTH_REQUIRED rows. Driver Library has 14 rows: 5 IMPLEMENTED and 9
+BACKEND_UNSUPPORTED. The installed-header census covers 387/387 declarations
+and every exported Driver name has `cuGetProcAddress` coverage. Native and
+isolated remote Driver extended, Graph/Capture, memset, and kernel-query probes
+pass over independent CRX9/TCP processes; the client is isolated without `/dev`
+or repository visibility, and cleanup is recorded. The twelve Runtime
+workloads were not rerun for this narrow query batch; their latest grouped
+qualification remains in M37. Remaining capability limits and the final run
+evidence are recorded in `evidence/m38/MANIFEST.txt`.
+
+M37 Driver and Runtime qualification on 2026-11-08 revalidates the complete
+current Driver ledger and existing Runtime surface with independent processes.
+Native and isolated remote Driver smoke, Runtime/Driver interop, common API,
+16-stream/64-event scale, and the LLM module workload pass. The module declares
+13 kernel entry points; the Driver workload resolves 11 and
+launches six distinct kernel types, including 1,024 decode launches, plus 1,000
+allocation/free cycles. `layernorm` and `silu` are declared but not resolved by
+this workload; the legacy `kernels=12` stdout marker is not a coverage count.
+The native scale run covers 100,000 launches; the remote scale run covers 1,000
+launches. All twelve Runtime workloads and the
+Driver 3D-copy, Graph/Capture, and memory-set probes pass over CRX9/TCP.
+The client runs in a private network namespace and tmpfs chroot without `/dev`
+or repository visibility; the server is separate, keeps CoreX device access,
+and runs on the veth-connected server endpoint. Cleanup confirms both
+processes, veth, and client namespace were removed.
+Driver continues to reuse Runtime device information, fake-VA/AllocationID,
+StreamID/EventID ordering, ModuleID/KernelID loading and launches, pool/graph
+registries, and shutdown ownership. No new ownership subsystem is introduced.
+Current ledger totals remain 206 IMPLEMENTED, 1 PARTIAL_IMPLEMENTED, 19
+BACKEND_UNSUPPORTED, 80 GROUND_TRUTH_BLOCKED, and 83 OUT_OF_SCOPE across 389
+Driver rows; the installed-header census covers 387/387 declarations and the
+full ledger has zero GROUND_TRUTH_REQUIRED rows. The measured native common
+Driver 2D-pitch-copy limitation remains visible. Arrays and other object APIs
+without valid CoreX prerequisites, distinct-device peer and IPC-event paths,
+managed-range calls, and separately scoped graphics, external interop, virtual
+memory, and legacy APIs remain classified by the ledger. Evidence and exact
+per-family counts are in `evidence/m37/MANIFEST.txt` and
+`compat/family-plan.json`; failed timeout attempts are retained alongside the
+passing attempt.
+
+M36 Driver memory-set completion on 2026-11-08 groups 18 ledger entries under
+`Driver Memory Set`; all are IMPLEMENTED, including the existing D8 entries and
+the new D16/D32 linear and D8/D16/D32 2D synchronous/asynchronous symbols and
+ABI aliases. D16/D32 use typed CRX9 opcodes 100-103 and retain the Runtime
+AllocationID, fake-VA and StreamID owners. The same probe passes against native
+CoreX and an independent client/server over isolated client netns, veth and TCP.
+The same batch adds Driver device UUID and legacy `CUdevprop` queries through the
+shared Runtime device-info DTO; native and remote UUIDs match. The Driver managed
+allocation entry explicitly returns the measured CoreX `CUDA_ERROR_NOT_SUPPORTED`.
+Managed-range APIs, IPC-event sharing and distinct-device P2P attributes are
+classified GROUND_TRUTH_BLOCKED because their prerequisites or remote ownership
+path are unavailable.
+The installed-header census remains 387/387 declarations, with no exported
+Driver symbol missing `cuGetProcAddress` coverage. The Driver ledger has 389
+entries including two ABI alias rows; current Driver status totals are 206
+IMPLEMENTED, 1 PARTIAL_IMPLEMENTED, 19 BACKEND_UNSUPPORTED, 80
+GROUND_TRUTH_BLOCKED and 83 OUT_OF_SCOPE. All twelve existing Runtime workloads
+also pass through isolated client/server CRX9/TCP processes. Evidence is in
+`evidence/m36/driver-memset-20261108/`.
+
+M35 Driver API expansion on 2026-11-08 adds PCI lookup, occupancy, pointer-backed
+3D copies, memory-pool and stream-ordered allocation calls, Graph operations,
+and stream capture to the client Driver shim. The wrappers reuse the Runtime
+device, allocation, pool, graph, stream, and capture owners. Native probes and
+independent remote probes over an isolated client namespace/veth/TCP path pass
+PCI/occupancy/3D/pool-async checks, a direct Driver kernel, Graph kernel/memset
+execution, and single-stream capture replay.
+`cuGetProcAddress` now resolves the M35 names and ABI aliases, including the
+one-argument legacy `cuStreamBeginCapture_ptsz` entry. Existing Runtime limits
+remain in force: arrays and Win32 pool handles are excluded; measured pool
+attribute/access/trim and nonzero occupancy-flag limits are recorded as
+BACKEND_UNSUPPORTED; Driver graph-memory reads use the Runtime's partial
+accounting subset, with 2 MiB counter granularity and documented retention
+until trim. Graph/Capture stays within the bounded Runtime model.
+The installed `cuda.h` census closes all 387 declarations: 187 IMPLEMENTED,
+1 PARTIAL_IMPLEMENTED, 18 BACKEND_UNSUPPORTED, 73 GROUND_TRUTH_BLOCKED, and
+108 OUT_OF_SCOPE, with no GROUND_TRUTH_REQUIRED rows. All twelve Runtime
+workloads pass via independent client/server CRX9 TCP processes. Driver
+qualification also passes native and remote smoke, Driver/Runtime interop,
+native 100,000-launch and remote 1,000-launch scale checks, and the LLM Driver
+workload. The native common-Driver probe retains its measured 2D-pitch-copy
+backend limitation. The batch manifest and evidence links are in
+`evidence/m35/MANIFEST.txt`.
+
 M34 common Driver expansion on 2026-11-08 adds Primary Context retain/release,
 context limit/cache/shared-memory/priority queries, host alloc/register/free and
 flags, pointer attributes/ranges, pitched allocation, pointer-backed 2D sync and

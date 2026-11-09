@@ -55,7 +55,9 @@ _Static_assert(OP_SET_LIMIT == 59 && OP_SET_CACHE_CONFIG == 60 &&
                OP_IPC_OPEN_MEM_HANDLE == 94 && OP_IPC_CLOSE_MEM_HANDLE == 95 &&
                OP_POOL_EXPORT_HANDLE == 96 && OP_POOL_IMPORT_HANDLE == 97 &&
                OP_POOL_EXPORT_POINTER == 98 && OP_POOL_IMPORT_POINTER == 99 &&
-               OP__COUNT == 100,
+               OP_MEMSET_TYPED == 100 && OP_MEMSET_TYPED_ASYNC == 101 &&
+               OP_MEMSET_2D_TYPED == 102 && OP_MEMSET_2D_TYPED_ASYNC == 103 &&
+               OP__COUNT == 104,
                "compatibility expansion opcode assignment changed");
 
 _Static_assert(GRAPH_CREATE==1 && GRAPH_INSTANTIATE==8 && GRAPH_LAUNCH==10 &&

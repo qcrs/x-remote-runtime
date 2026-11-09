@@ -1,0 +1,3 @@
+DRIVER_STREAM_MEM_OPS_STAGE=init
+DRIVER_STREAM_MEM_OPS_CAPS stream_ops=1 stream_ops_64=1
+DRIVER_STREAM_MEM_OPS_STAGE=context-and-allocation

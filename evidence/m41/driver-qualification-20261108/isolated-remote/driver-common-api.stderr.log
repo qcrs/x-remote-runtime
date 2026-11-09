@@ -1,0 +1,9 @@
+COMMON step=init
+COMMON step=primary
+COMMON step=context_stream
+COMMON step=host_alloc
+COMMON step=host_attr
+COMMON step=host_register
+COMMON step=pitch pitch=16 range=64
+COMMON step=2d_copy
+COMMON step=proc

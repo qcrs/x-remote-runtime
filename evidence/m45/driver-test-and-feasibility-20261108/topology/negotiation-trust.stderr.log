@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/tests/integration/remote_correctness_protocol.py", line 30, in <module>
+    status, body = call(sock, 27, 1)
+  File "/workspace/tests/integration/function_occupancy_protocol.py", line 29, in call
+    header = struct.unpack("!IIIIII", exact(sock, 24))
+  File "/workspace/tests/integration/function_occupancy_protocol.py", line 20, in exact
+    chunk = sock.recv(length - len(data))
+TimeoutError: timed out

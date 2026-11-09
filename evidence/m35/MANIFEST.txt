@@ -1,0 +1,45 @@
+M35 Compatibility Batch Evidence
+Date: 2026-11-08 UTC
+
+Scope:
+  Extend the client Driver shim with the measured PCI, occupancy, pointer-backed
+  3D copy, memory-pool, stream-ordered allocation, Graph, and stream-capture
+  families; then requalify the existing Runtime workloads and Driver use paths.
+  All remote-support claims use separate client and server processes over CRX9
+  TCP. Runtime workload and Driver extended-family runs use an isolated client
+  network namespace and veth route. Driver qualification uses a separate local
+  runtime_server process and connected client processes.
+
+Installed Driver declaration census:
+  cuda.h declarations: 387
+  Ledger matches: 387
+  IMPLEMENTED: 187
+  PARTIAL_IMPLEMENTED: 1
+  BACKEND_UNSUPPORTED: 18
+  GROUND_TRUTH_BLOCKED: 73
+  OUT_OF_SCOPE: 108
+  GROUND_TRUTH_REQUIRED: 0
+
+Evidence sets:
+  driver-extended-20261108/00-RESULTS.txt records native and isolated-remote
+  Driver family probe results. MANIFEST.txt in that directory records scope,
+  environment, coverage, and artifact details.
+  runtime-workloads-20261108/isolated-remote/ contains the twelve workload
+  outputs, independent server log, topology, commands, environment, and cleanup
+  record. The workload pass markers are in each named *.stdout.log.
+  driver-qualification-20261108/00-RESULTS.txt records native and remote Driver
+  smoke, Driver/Runtime interop, scale, common-Driver, and LLM Driver results.
+  llm.stdout.log contains LLM_DRIVER_WORKLOAD=PASS.
+
+Qualification outcomes:
+  Driver extended native and isolated-remote family probes: PASS.
+  Twelve Runtime workloads over isolated client/server CRX9 TCP: PASS.
+  Driver/Runtime interop and LLM Driver workload: PASS.
+  Native scale: 16 streams, 64 events, 1,000 allocation/free cycles, 100,000
+  launches. Remote scale: 16 streams, 64 events, 1,000 allocation/free cycles,
+  1,000 launches.
+  Native common-Driver probe: PASS_OR_BACKEND_LIMIT; measured 2D-pitch-copy
+  backend limitation remains recorded in the probe output.
+
+All three evidence sets are text-only. Build products and generated source are
+kept outside the evidence directories.

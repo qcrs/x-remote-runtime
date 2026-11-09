@@ -1,0 +1,25 @@
+M42 Driver kernel launch and occupancy closure
+Date: 2026-11-08
+Validation HEAD: 57721ac3b64bb5bb3598ce1611d2087304339b2a
+Environment: aarch64 client/server, CoreX 4.4.0, MR-V100
+
+The complete build was run in a temporary source copy so the main build/ and
+dist/ trees were preserved. `build.stdout.log` records the successful schema,
+API-contract, evidence-link, Driver census, compatibility-summary, ABI/export,
+scope, and final build checks. `build.stderr.log` is empty.
+
+Native Driver validation and isolated remote validation both ran
+`scripts/run-driver-extended.sh`. The isolated client used a private network
+namespace and tmpfs chroot without /dev or repository visibility; it reached a
+separate server over veth/TCP and CRX9, and the server used the real CoreX
+Driver. `isolated-remote/ENVIRONMENT.txt` records the topology and
+`isolated-remote/cleanup.txt` records process and network cleanup.
+
+The extended Driver test verifies numerical results for `kernelParams`, packed
+`extra`, and `CU_LAUNCH_ATTRIBUTE_IGNORE`. Remote negative checks cover null or
+incomplete launch configurations, an effective cooperative launch attribute,
+occupancy callbacks, and nonzero occupancy flags. `00-RESULTS.txt` records the
+native and isolated-remote family results; all are PASS.
+
+No binaries, build trees, or generated source files are stored in this evidence
+set.

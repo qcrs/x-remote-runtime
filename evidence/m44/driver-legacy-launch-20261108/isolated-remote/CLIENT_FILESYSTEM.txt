@@ -1,0 +1,9 @@
+MOUNT_NAMESPACE=mnt:[4026542416]
+CLIENT_MOUNT_MODE=unshare(CLONE_NEWNS) per application process; recursive mounts private
+ROOTFS=/home/lvtong/corex-remote-runtime/build/remote-correctness/client-rootfs (private tmpfs, size=512m,nosuid,nodev)
+CLIENT_ROOT=/
+CLIENT_ROOT_CONTENTS=staged executable, runtime dependencies, test scripts, and input images only
+CLIENT_DEV_MOUNT=absent
+HOST_REPOSITORY_VISIBLE=FALSE (client process is chrooted before exec)
+CLIENT_PROCESS_FDS=standard streams and explicitly passed test control descriptors only
+MODULE_IMAGE_PATH=staged client root; image contents are read by the client and sent over CRX9/TCP

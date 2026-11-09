@@ -1,0 +1,3 @@
+DRIVER_DEVICE_IDENTITY uuid=80eb8e0a6485582b99b844df8deacd3c max_threads=4096 warp=64
+DRIVER_MANAGED_ALLOCATION=BACKEND_UNSUPPORTED
+DRIVER_EXTENDED_API_PASS pci=1 occupancy=1 memcpy3d=1 pool_async=1 driver_more=1 kernel_ex=1 ignore=1 packed=1

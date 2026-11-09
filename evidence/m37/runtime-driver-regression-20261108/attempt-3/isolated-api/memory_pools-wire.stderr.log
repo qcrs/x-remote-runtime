@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workspace/tests/integration/memory_pools_protocol.py", line 43, in <module>
+    assert actual == (want, b''), (op, actual, want)
+AssertionError: (78, (0, b'\x00\x00\x00\x00\x00\x00\x00\x03'), 1)

@@ -1,0 +1,76 @@
+M38 Driver library and kernel query completion
+Date: 2026-11-08 UTC
+
+Scope
+- Complete the bounded Driver CUlibrary/CUkernel lookup and metadata query
+  paths using existing Runtime module/kernel ownership.
+- Preserve measured native CoreX limits for CUkernel attribute and cache
+  operations.
+- Re-run the Driver extended, Graph/Capture, memory-set, and kernel-query
+  probes against native CoreX and an independent remote client/server path.
+
+Driver family counts
+- Driver ledger rows: 389 (387 installed cuda.h declarations plus two ABI
+  aliases).
+- IMPLEMENTED: 211.
+- PARTIAL_IMPLEMENTED: 1.
+- BACKEND_UNSUPPORTED: 22.
+- GROUND_TRUTH_BLOCKED: 80.
+- OUT_OF_SCOPE: 75.
+- GROUND_TRUTH_REQUIRED: 0.
+- Driver Library: 14 rows, with 5 IMPLEMENTED and 9 BACKEND_UNSUPPORTED.
+- M38 resolves five library/kernel lookup and metadata queries as IMPLEMENTED;
+  three kernel attribute/cache operations retain measured BACKEND_UNSUPPORTED
+  results. The complete family breakdown is generated in
+  `../../compat/family-plan.json`; the API ledger is authoritative.
+- Installed-header census: 387/387 declarations covered and no exported Driver
+  name is missing `cuGetProcAddress` coverage.
+
+Runtime reuse
+- Library/module and kernel/function lookups use the existing RuntimeContext
+  ModuleID/KernelID ownership and generation checks.
+- Kernel names and packed parameter offsets/sizes use the retained module
+  metadata. No parallel library, module, or kernel registry was added.
+- Returned opaque handles are exercised through their corresponding APIs;
+  pointer identity across CUlibrary, CUmodule, CUkernel, and CUfunction handles
+  is not required.
+
+Workload coverage
+- Native CoreX and isolated remote probes pass for Driver extended APIs,
+  Graph/Capture, memory-set, and CUlibrary/CUkernel queries.
+- The query probe checks library/module/kernel/function lookup, kernel name,
+  packed parameter layout, out-of-range success without output mutation,
+  function attributes through handles from both lookup paths, and proc lookup.
+- `cuKernelGetAttribute`, `cuKernelSetAttribute`, and
+  `cuKernelSetCacheConfig` return the measured native result 801 in both modes.
+- The twelve Runtime workloads were not repeated for this narrow query change;
+  their latest grouped qualification is recorded in the M37 manifest.
+
+Client/server isolation
+- Client and server run as separate processes. The aarch64 client runs in a
+  private network namespace and tmpfs chroot without `/dev` or repository
+  visibility, and sends module bytes over CRX9/TCP.
+- The client route is 198.18.0.2 -> veth -> 198.18.0.1:50991. The server keeps
+  CoreX device access and executes on MR-V100. This is same-host namespace/veth
+  emulation, not a physical two-host, cross-architecture, or performance test.
+- The final runner records process, veth, and namespace cleanup.
+
+Remaining limits
+- Nine Driver Library operations remain BACKEND_UNSUPPORTED under measured
+  CoreX 4.4 library load, enumeration, and kernel metadata limitations.
+- The three CUkernel attribute/cache operations above preserve CoreX's 801
+  result. Managed-range calls, arrays and dependent objects, IPC-event sharing,
+  and distinct-device peer behavior remain blocked by prerequisites or missing
+  ownership paths as classified in the ledger.
+- Graphics, external interop, Green Context, virtual memory, stream semaphore,
+  logging, user-object, and legacy families remain out of scope where recorded.
+
+Evidence
+- `driver-kernel-query-20261108-final/00-RESULTS.txt` records the final passing
+  native and isolated remote run. The directory contains text logs and
+  topology/cleanup records only; no build tree, binary, or generated source is
+  copied into evidence.
+- The initial failed attempt and earlier successful retry remain preserved in
+  `driver-kernel-query-20261108/` and `driver-kernel-query-20261108-retry/`.
+- M37's twelve-workload qualification and grouped Driver coverage remain in
+  `../m37/MANIFEST.txt`.

@@ -1,0 +1,34 @@
+M39 Driver context and pointer attribute evidence
+Date: 2026-11-08 UTC
+
+Command:
+  OUT=evidence/m39/driver-qualification-20261108 bash scripts/run-driver-qualification.sh
+
+Scope:
+  Validate cuCtxAttach/cuCtxDetach, cuStreamGetCtx and cuStreamGetCtx_v2,
+  including PTDS aliases and Runtime-stream primary-context fallback, plus
+  CU_POINTER_ATTRIBUTE_SYNC_MEMOPS through cuPointerSetAttribute and
+  cuPointerGetAttribute. Existing Driver qualification and the LLM Driver
+  workload are rerun to check shared context, stream, pointer, and shutdown
+  ownership.
+
+Topology:
+  Native samples run against the installed CoreX Driver. Remote samples run as
+  separate client and runtime_server processes in an isolated client network
+  namespace/veth route to 198.18.0.1:50991 over CRX9 protocol version 3. The
+  server retains CoreX device access; the client has no /dev or repository
+  visibility.
+
+Results:
+  Native common Driver passes the new context and pointer paths and records
+  the measured pitched-2D backend limitation. The isolated remote common
+  Driver sample passes all checks, including context_attach=1, stream_context=1,
+  pointer_sync=1, and pitched 2D copy. Driver smoke, Driver/Runtime interop,
+  native and remote scale, and the LLM Driver workload also pass.
+
+Artifacts:
+  00-RESULTS.txt contains the qualification markers. native*.stdout.log and
+  isolated-remote/driver-common-api.stdout.log contain the focused probe
+  output. isolated-remote/ contains the client/server, topology, command,
+  environment, and cleanup records. No build products or generated source are
+  copied into this evidence set.

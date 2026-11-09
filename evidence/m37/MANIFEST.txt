@@ -1,0 +1,98 @@
+M37 Driver and Runtime Qualification
+Date: 2026-11-08 UTC
+
+Scope
+- Requalify the current 389-row public Driver ledger and the existing
+  Runtime-backed Driver surface for aarch64/CoreX 4.4.0/MR-V100.
+- Verify independent native and remote Driver paths, Runtime/Driver
+  interoperability, grouped scale, common APIs, and a module-based LLM
+  workload.
+- Revalidate all twelve Runtime workloads and the Driver extended,
+  Graph/Capture, memory-set, identity, and filesystem-isolation probes.
+- Preserve failed timeout attempts. The passing Driver qualification is
+  `driver-qualification-20261108/attempt-3/`; attempt-2 retains its 180-second
+  LLM timeout log. The 300-second limit in the runner allows the same workload
+  to complete without reducing its 1,000 allocation/free cycles.
+
+Driver ledger status counts
+- Ledger rows: 389 (387 installed cuda.h declarations plus two ABI aliases).
+- IMPLEMENTED: 206.
+- PARTIAL_IMPLEMENTED: 1.
+- BACKEND_UNSUPPORTED: 19.
+- GROUND_TRUTH_BLOCKED: 80.
+- OUT_OF_SCOPE: 83.
+- GROUND_TRUTH_REQUIRED: 0.
+- Per-family status counts are generated in `../../compat/family-plan.json`;
+  API-level decisions are authoritative in `../../compat/cuda-api-ledger.csv`.
+- Census: 387/387 installed-header declarations match the ledger; zero
+  exported Driver symbols are missing `cuGetProcAddress` resolution coverage.
+
+Runtime reuse
+- Driver and Runtime share device identity and device-info DTOs, the
+  RuntimeContext fake-VA and AllocationID ownership, StreamID/EventID ordering,
+  ModuleID/KernelID image and launch ownership, and existing pool, graph,
+  capture, and teardown registries.
+- Runtime workloads exercise the same RuntimeContext, ServerSession,
+  allocation, stream/frontier, TransferID, protocol, and backend paths used by
+  ordinary CUDA Runtime clients.
+
+Qualification results
+- Native Driver smoke and the same dynamically linked Driver executable:
+  PASS.
+- Isolated remote Driver smoke, Runtime/Driver interop, and common API probe:
+  PASS.
+- Native scale: 16 streams, 64 events, 1,000 allocation/free cycles, 100,000
+  launches: PASS.
+- Isolated remote scale: 16 streams, 64 events, 1,000 allocation/free cycles,
+  1,000 launches: PASS.
+- LLM module workload: the module declares 13 kernel entry points; the Driver
+  workload resolves 11 and launches six distinct kernel types, including 1,024
+  decode launches. It also runs 1,000 allocation/free cycles with two streams
+  and two events: PASS. `layernorm` and `silu` are declared but not resolved by
+  this workload. The legacy `kernels=12` stdout marker is not a coverage count.
+- Native common Driver probe retains the measured 2D-pitch-copy backend limit;
+  the isolated remote common Driver probe passes.
+- All twelve existing Runtime workloads pass in independent client/server
+  CRX9/TCP processes.
+- Driver extended PCI/occupancy/3D/pool-async calls, Graph kernel and
+  capture/replay, memset widths/layouts, UUID/device properties, and
+  client-filesystem isolation probes pass.
+- Static qualification confirms the packaged Driver client has no native
+  Driver or cudart dependency.
+
+Client/server isolation
+- Client and server are separate processes. The aarch64 client runs in a
+  private network namespace and tmpfs chroot, has no `/dev` mount and cannot
+  see the repository, and sends module bytes over CRX9/TCP.
+- The isolated client route is 198.18.0.2 -> veth -> 198.18.0.1:50991. The
+  server retains CoreX device access and executes on MR-V100. This is same-host
+  namespace/veth emulation, not a physical two-host, cross-architecture, or
+  performance qualification.
+- Topology, environment, client filesystem, commands, and cleanup records
+  confirm the server/client processes, veth, and client namespace were removed.
+
+Unsupported boundaries
+- BACKEND_UNSUPPORTED preserves measured CoreX limitations, including managed
+  allocation, selected pool attributes/access/trim, nonzero occupancy flags,
+  graph capture modes, stream attributes, library inputs, and the native
+  common-API 2D-pitch-copy result.
+- GROUND_TRUTH_BLOCKED preserves unavailable prerequisites or ownership paths:
+  arrays and dependent texture/surface objects, managed-range operations,
+  IPC-event sharing, and distinct-device peer operations.
+- OUT_OF_SCOPE rows cover separately scoped graphics/external interop, Green
+  Context, virtual-memory, stream-semaphore, logging, user-object, and legacy
+  API families. These rows do not claim symbols or CoreX support.
+- The single PARTIAL_IMPLEMENTED Driver Graph Memory row retains the Runtime's
+  measured bounded accounting semantics and documented granularity/lifetime.
+
+Evidence sets
+- `client-filesystem-isolation-20261108/attempt-3/`: isolated Driver extended,
+  Graph/Capture, memset, topology, and filesystem checks.
+- `runtime-workloads-20261108/attempt-2/`: twelve Runtime workload logs and
+  independent server/topology/cleanup records.
+- `runtime-driver-regression-20261108/attempt-5/isolated-api/`: Runtime and
+  protocol/API regressions over isolated client/server processes.
+- `driver-qualification-20261108/attempt-3/`: native and isolated remote
+  Driver qualification; `00-RESULTS.txt` records the final outcome.
+- Attempts that timed out are retained for diagnosis and are not counted as
+  passing runs.

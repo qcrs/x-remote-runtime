@@ -21,13 +21,13 @@ with socket.create_connection(endpoint, timeout=10) as sock:
     assert status == 0 and len(body) == 8
     default_pool = struct.unpack('!Q', body)[0]
     assert call(sock, 76, 3, struct.pack('!i', 0)) == (0, body)
-    status, body = call(sock, 78, 4, struct.pack('!IIi', 1, 1, 0))
+    status, body = call(sock, 78, 4, struct.pack('!IIII', 1, 1, 1, 0))
     assert status == 0 and len(body) == 8
     pool = struct.unpack('!Q', body)[0]
     for req, (op, payload, want) in enumerate([
         (75, b'', 1), (75, struct.pack('!i', 1), 8),
-        (78, struct.pack('!IIi', 0, 1, 0), 1),
-        (78, struct.pack('!IIi', 1, 0, 0), 1),
+        (78, struct.pack('!IIII', 0, 1, 1, 0), 1),
+        (78, struct.pack('!IIII', 1, 0, 0, 0), 1),
         (79, u64(default_pool), 1), (80, u64(999, 0), 2),
         (81, struct.pack('!QI', pool, 9), 1),
         (82, struct.pack('!QIQ', pool, 1, 1), 10),
@@ -59,7 +59,7 @@ with socket.create_connection(endpoint, timeout=10) as sock:
     assert call(sock, 4, 69) == (0, b'')
     # EOF cleanup restores native default state and retires outstanding pools.
     assert call(sock, 82, 70, struct.pack('!QIQ', default_pool, 4, 654321)) == (0, b'')
-    status, body = call(sock, 78, 71, struct.pack('!IIi', 1, 1, 0))
+    status, body = call(sock, 78, 71, struct.pack('!IIII', 1, 1, 1, 0))
     assert status == 0
     pool = struct.unpack('!Q', body)[0]
     assert call(sock, 77, 72, struct.pack('!iQ', 0, pool)) == (0, b'')

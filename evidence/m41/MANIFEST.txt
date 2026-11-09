@@ -1,0 +1,63 @@
+M41 Driver qualification
+Date: 2026-11-08 UTC
+
+Result
+------
+The grouped Driver qualification passed. See
+`driver-qualification-20261108/00-RESULTS.txt` for the machine-readable gate
+results and `driver-qualification-20261108/` for stdout, stderr, topology,
+filesystem-isolation, and cleanup evidence.
+
+Coverage
+--------
+- Native CoreX: Driver smoke, same executable through native Runtime loading,
+  common Driver API, 100,000-launch scale, and LLM Driver workload.
+- Isolated remote: Driver smoke, Runtime/Driver interop, common Driver API,
+  1,000-launch scale, and LLM Driver workload over CRX9/TCP.
+- LLM Driver workload: 13 declared kernels resolved and numerically checked,
+  1,024 decode launches, 1,000 allocation/free cycles, two streams, and two
+  events.
+- Compatibility bookkeeping: 387/387 installed `cuda.h` declarations have
+  terminal Driver coverage; every exported Driver name has `cuGetProcAddress`
+  coverage. The 389-row Driver ledger has 217 IMPLEMENTED,
+  1 PARTIAL_IMPLEMENTED, 21 BACKEND_UNSUPPORTED, 80 GROUND_TRUTH_BLOCKED, and
+  70 OUT_OF_SCOPE rows. The full 665-row compatibility ledger has zero
+  GROUND_TRUTH_REQUIRED rows.
+
+Remote topology and isolation
+-----------------------------
+The client and server were independent processes on the same host. The client
+ran in a private network namespace at 198.18.0.2 and a tmpfs chroot with no
+`/dev` mount and no repository visibility. It connected over a veth pair and
+CRX9/TCP to the server at 198.18.0.1:50991. The server retained CoreX 4.4.0
+access to the MR-V100. This is an isolated same-host transport qualification,
+not a physical two-host or performance claim. Topology and cleanup records are
+in `driver-qualification-20261108/isolated-remote/`.
+
+Commands and source snapshot
+----------------------------
+The qualification was driven by `scripts/run-driver-qualification.sh`, which
+invoked the isolated remote suite through
+`scripts/run-remote-correctness.py --driver-qualification`. The captured remote
+setup and test commands are in
+`driver-qualification-20261108/isolated-remote/COMMANDS.txt`.
+
+Validation snapshot: `57721ac3b64bb5bb3598ce1611d2087304339b2a`.
+The run used `/tmp/corex-remote-runtime-m40.1OXaoK` as a temporary validation
+tree and reused the prebuilt LLM cubin whose SHA-256 matched the main tree's
+copy. The main `build/` and `dist/` were not replaced.
+
+Known validation limit
+----------------------
+The full build was not rerun: the environment's required `llc` executable was
+unavailable. The qualification therefore validates the available built
+artifacts and test suite, not a clean full rebuild.
+
+Measured boundary
+-----------------
+The native common Driver probe is recorded as `PASS_OR_BACKEND_LIMIT`; its
+remaining limit is the previously measured native pitched-2D copy behavior.
+The corresponding isolated remote common Driver probe passed. The earlier
+incorrect final value from bulk-queued decode launches is addressed in the
+qualification test with per-launch argument snapshots and synchronization
+every 16 launches; its CoreX backend cause remains unlocalized.

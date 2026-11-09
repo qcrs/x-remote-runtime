@@ -1,0 +1,1 @@
+DRIVER_EXTENDED_API_PASS pci=1 occupancy=1 memcpy3d=1 pool_async=1 driver_more=1

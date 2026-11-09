@@ -40,6 +40,7 @@ typedef struct {
     uint32_t ipc_open_references;
     unsigned char ipc_handle[64];
     const void *host_symbol;
+    unsigned int sync_memops;
     uint32_t layout_kind;
     size_t logical_width_bytes;
     size_t logical_height;
@@ -62,6 +63,7 @@ typedef struct {
     size_t locked_size;
     unsigned int flags;
     int owned;
+    unsigned int sync_memops;
 } HostAllocation;
 
 struct corexCudaStreamHandle {
@@ -72,6 +74,7 @@ struct corexCudaStreamHandle {
     int priority;
     int live;
     size_t slot_index;
+    void *driver_context;
     uint64_t next_transfer_seq;
     uint64_t *frontier;
 };

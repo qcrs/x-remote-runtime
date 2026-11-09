@@ -1,0 +1,21 @@
+ip link add rc-server type veth peer name rc-client
+ip link set rc-client netns 1642431
+ip address add 198.18.0.1/30 dev rc-server
+ip link set rc-server up
+nsenter --net=/proc/1642431/ns/net -- ip address add 198.18.0.2/30 dev rc-client
+nsenter --net=/proc/1642431/ns/net -- ip link set rc-client up
+nsenter --net=/proc/1642431/ns/net -- ip link set lo up
+ip -details address show rc-server
+nsenter --net=/proc/1642431/ns/net -- ip -details address show rc-client
+nsenter --net=/proc/1642431/ns/net -- ip route get 198.18.0.1
+env COREX_REMOTE_BIND=invalid-address /home/lvtong/corex-remote-runtime/dist/bin/runtime_server
+COREX_REMOTE_BIND=198.18.0.1 COREX_REMOTE_PORT=50991 dist/bin/runtime_server # PID=1642455
+ISOLATED_CLIENT netns=net:[4026542472] rootfs=tmpfs-no-dev /usr/bin/test '!' -e /workspace/src/corex_driver_shim.c
+/usr/bin/test '!' -e /workspace/src/corex_driver_shim.c
+CLIENT_MOUNT_NAMESPACE pid=1642466 id=mnt:[4026542529]
+ISOLATED_CLIENT netns=net:[4026542472] rootfs=tmpfs-no-dev /usr/bin/test '!' -e /dev
+/usr/bin/test '!' -e /dev
+CLIENT_MOUNT_NAMESPACE pid=1642467 id=mnt:[4026542529]
+ISOLATED_CLIENT netns=net:[4026542472] rootfs=tmpfs-no-dev /workspace/dist/bin/driver_legacy_launch_app /workspace/build/driver_kernel.cubin
+/workspace/dist/bin/driver_legacy_launch_app /workspace/build/driver_kernel.cubin
+CLIENT_MOUNT_NAMESPACE pid=1642475 id=mnt:[4026542529]

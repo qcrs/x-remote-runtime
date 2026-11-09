@@ -1,0 +1,10 @@
+G6A_VA_ARENA base=0xffef88160000 bytes=68719476736 protection=PROT_NONE
+M2_S2_HELLO=NEGOTIATED server=1.1.0 backend=1 backend_version=10020 devices=1 profile=1 capabilities=10
+G6E_REMOTE_SESSION=CONNECTED generation=1 host=198.18.0.1 port=50991 protocol=CRX9 version=3 default_stream=LEGACY
+G7E_ABI_ARG kernel_id=1 name=driver_add arg=0 meta_kind=global_buffer offset=0 size=8 normalized=DEVICE_PTR
+G7E_ABI_ARG kernel_id=1 name=driver_add arg=1 meta_kind=by_value offset=8 size=4 normalized=BY_VALUE
+G7E_ABI_ATTACH generation=0 module_id=1 kernel_id=1 name=driver_add argc=2 kernarg_size=12 kernarg_align=8 abi=READY result=PASS
+G7E_ABI_ARG kernel_id=2 name=m1s2_lifecycle_kernel arg=0 meta_kind=global_buffer offset=0 size=8 normalized=DEVICE_PTR
+G7E_ABI_ATTACH generation=0 module_id=1 kernel_id=2 name=m1s2_lifecycle_kernel argc=1 kernarg_size=8 kernarg_align=8 abi=READY result=PASS
+DRIVER_KERNEL_PARAM_OOR=SUCCESS offset=8 size=4
+M1_S2_RUNTIME_SHUTDOWN generation=1 state=DISCONNECTED result=PASS

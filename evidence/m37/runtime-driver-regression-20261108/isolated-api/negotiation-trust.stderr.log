@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/workspace/tests/integration/remote_correctness_protocol.py", line 49, in <module>
+    pool = identity(call(sock, 78, 9, struct.pack('!IIi', 1, 1, 0)))
+  File "/workspace/tests/integration/remote_correctness_protocol.py", line 23, in identity
+    assert status == 0
+AssertionError

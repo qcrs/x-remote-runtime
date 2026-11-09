@@ -529,6 +529,59 @@ static int remote_memset2d(uint64_t id,uint64_t off,uint64_t pitch,unsigned char
     unsigned char payload[44]; size_t pos=0; corex_protocol_write_u64(payload,&pos,id); corex_protocol_write_u64(payload,&pos,off); corex_protocol_write_u64(payload,&pos,pitch); corex_protocol_write_u64(payload,&pos,width); corex_protocol_write_u64(payload,&pos,height); corex_protocol_write_u32(payload,&pos,value); return rpc(g_fd,OP_MEMSET_2D,payload,sizeof(payload),NULL,NULL);
 }
 
+static int remote_memset2d_async(uint64_t id, uint64_t off, uint64_t pitch,
+                                 unsigned char value, uint64_t width,
+                                 uint64_t height, uint64_t stream_id)
+{
+    unsigned char payload[52];
+    size_t pos = 0;
+    corex_protocol_write_u64(payload, &pos, id);
+    corex_protocol_write_u64(payload, &pos, off);
+    corex_protocol_write_u64(payload, &pos, pitch);
+    corex_protocol_write_u64(payload, &pos, width);
+    corex_protocol_write_u64(payload, &pos, height);
+    corex_protocol_write_u32(payload, &pos, value);
+    corex_protocol_write_u64(payload, &pos, stream_id);
+    return rpc(g_fd, OP_MEMSET_2D_ASYNC, payload, sizeof(payload), NULL, NULL);
+}
+
+static int remote_memset_elements(uint64_t id, uint64_t off, uint32_t element_size,
+                                  uint32_t value, uint64_t count,
+                                  uint64_t stream_id, int async)
+{
+    unsigned char payload[40];
+    size_t pos = 0;
+    corex_protocol_write_u64(payload, &pos, id);
+    corex_protocol_write_u64(payload, &pos, off);
+    corex_protocol_write_u64(payload, &pos, count);
+    corex_protocol_write_u32(payload, &pos, value);
+    corex_protocol_write_u32(payload, &pos, element_size);
+    if (async)
+        corex_protocol_write_u64(payload, &pos, stream_id);
+    return rpc(g_fd, async ? OP_MEMSET_TYPED_ASYNC : OP_MEMSET_TYPED,
+               payload, (uint32_t)pos, NULL, NULL);
+}
+
+static int remote_memset2d_elements(uint64_t id, uint64_t off, uint64_t pitch,
+                                    uint32_t element_size, uint32_t value,
+                                    uint64_t width, uint64_t height,
+                                    uint64_t stream_id, int async)
+{
+    unsigned char payload[56];
+    size_t pos = 0;
+    corex_protocol_write_u64(payload, &pos, id);
+    corex_protocol_write_u64(payload, &pos, off);
+    corex_protocol_write_u64(payload, &pos, pitch);
+    corex_protocol_write_u64(payload, &pos, width);
+    corex_protocol_write_u64(payload, &pos, height);
+    corex_protocol_write_u32(payload, &pos, value);
+    corex_protocol_write_u32(payload, &pos, element_size);
+    if (async)
+        corex_protocol_write_u64(payload, &pos, stream_id);
+    return rpc(g_fd, async ? OP_MEMSET_2D_TYPED_ASYNC : OP_MEMSET_2D_TYPED,
+               payload, (uint32_t)pos, NULL, NULL);
+}
+
 static int remote_memcpy3d(uint32_t mode, uint64_t did, uint64_t doff, uint64_t dpitch, uint64_t dslice,
                            uint64_t sid, uint64_t soff, uint64_t spitch, uint64_t sslice,
                            uint64_t width, uint64_t height, uint64_t depth,
@@ -1327,6 +1380,12 @@ static int remote_get_device_info(
         COREX_REMOTE_DEVICE_NAME_BYTES);
     info_out->name[COREX_REMOTE_DEVICE_NAME_BYTES - 1] = '\0';
     pos += COREX_REMOTE_DEVICE_NAME_BYTES;
+
+    if (pos > resp_len ||
+        resp_len - pos < COREX_REMOTE_DEVICE_UUID_BYTES)
+        goto parse_fail;
+    memcpy(info_out->uuid, resp + pos, COREX_REMOTE_DEVICE_UUID_BYTES);
+    pos += COREX_REMOTE_DEVICE_UUID_BYTES;
 
     TAKE64(info_out->total_global_mem);
     TAKE64(info_out->free_mem);
@@ -2850,8 +2909,130 @@ static cudaError_t cudaMemcpy2DAsync_locked(void *dst, size_t dpitch, const void
     sv.frontier[sv.slot_index] = seq;
     return cudaSuccess;
 }
-static cudaError_t cudaMemset2DAsync_locked(void *devPtr,size_t pitch,int value,size_t width,size_t height,cudaStream_t stream)
-{ if(!width||!height)return cudaSuccess;G6EStreamView sv;if(get_stream_view(stream,&sv)!=0)G6E_RETURN(cudaErrorInvalidResourceHandle);cudaError_t r=cudaMemset2D_locked(devPtr,pitch,value,width,height);if(r==cudaSuccess){uint64_t seq=++(*sv.next_transfer_seq);sv.frontier[sv.slot_index]=seq;}return r; }
+static cudaError_t cudaMemset2DAsync_locked(void *devPtr, size_t pitch, int value,
+                                            size_t width, size_t height,
+                                            cudaStream_t stream)
+{
+    if (!width || !height)
+        return cudaSuccess;
+    if (capture_active_locked()) {
+        struct cudaMemsetParams params = {
+            .dst = devPtr, .pitch = pitch, .value = (unsigned char)value,
+            .elementSize = 1, .width = width, .height = height,
+        };
+        return capture_submit_locked(stream, cudaGraphNodeTypeMemset, &params);
+    }
+    if (!devPtr || value < 0 || value > 255)
+        G6E_RETURN(cudaErrorInvalidValue);
+    cudaError_t init = ensure_runtime();
+    if (init != cudaSuccess)
+        G6E_RETURN(init);
+    G6EStreamView sv;
+    if (get_stream_view(stream, &sv) != 0)
+        G6E_RETURN(cudaErrorInvalidResourceHandle);
+    apply_legacy_default_ordering(&sv);
+    ResolvedRemotePtr remote;
+    if (resolve_remote_2d_region(devPtr, pitch, width, height, &remote) != RESOLVE_OK)
+        G6E_RETURN(cudaErrorInvalidValue);
+    if (remote_memset2d_async(remote.allocation_id, remote.byte_offset, pitch,
+                              (unsigned char)value, width, height, sv.stream_id) != 0)
+        G6E_RETURN(map_last_rpc_error(cudaErrorUnknown));
+    uint64_t sequence = ++(*sv.next_transfer_seq);
+    sv.frontier[sv.slot_index] = sequence;
+    return cudaSuccess;
+}
+
+static cudaError_t cudaMemsetElements_locked(void *devPtr, unsigned int element_size,
+                                             unsigned int value, size_t count,
+                                             cudaStream_t stream, int async)
+{
+    if (element_size != 2 && element_size != 4)
+        G6E_RETURN(cudaErrorInvalidValue);
+    if (!count)
+        return cudaSuccess;
+    if (capture_active_locked()) {
+        if (!async)
+            return capture_reject_locked();
+        struct cudaMemsetParams params = {
+            .dst = devPtr, .value = value, .elementSize = element_size,
+            .width = count, .height = 1,
+        };
+        return capture_submit_locked(stream, cudaGraphNodeTypeMemset, &params);
+    }
+    if (!devPtr || count > SIZE_MAX / element_size)
+        G6E_RETURN(cudaErrorInvalidValue);
+    cudaError_t init = ensure_runtime();
+    if (init != cudaSuccess)
+        G6E_RETURN(init);
+    G6EStreamView sv;
+    memset(&sv, 0, sizeof(sv));
+    if (async) {
+        if (get_stream_view(stream, &sv) != 0)
+            G6E_RETURN(cudaErrorInvalidResourceHandle);
+        apply_legacy_default_ordering(&sv);
+    }
+    ResolvedRemotePtr remote;
+    ResolveResult resolved = resolve_remote_ptr(devPtr, count * element_size, &remote);
+    if (resolved != RESOLVE_OK)
+        G6E_RETURN(map_resolve_error(resolved));
+    if (remote_memset_elements(remote.allocation_id, remote.byte_offset,
+                               element_size, value, count,
+                               async ? sv.stream_id : 0, async) != 0)
+        G6E_RETURN(map_last_rpc_error(cudaErrorUnknown));
+    if (async) {
+        uint64_t sequence = ++(*sv.next_transfer_seq);
+        sv.frontier[sv.slot_index] = sequence;
+    }
+    return cudaSuccess;
+}
+
+static cudaError_t cudaMemset2DElements_locked(void *devPtr, size_t pitch,
+                                               unsigned int element_size,
+                                               unsigned int value, size_t width,
+                                               size_t height, cudaStream_t stream,
+                                               int async)
+{
+    if (element_size != 2 && element_size != 4)
+        G6E_RETURN(cudaErrorInvalidValue);
+    if (!width || !height)
+        return cudaSuccess;
+    if (width > SIZE_MAX / element_size)
+        G6E_RETURN(cudaErrorInvalidValue);
+    if (capture_active_locked()) {
+        if (!async)
+            return capture_reject_locked();
+        struct cudaMemsetParams params = {
+            .dst = devPtr, .pitch = pitch, .value = value,
+            .elementSize = element_size, .width = width, .height = height,
+        };
+        return capture_submit_locked(stream, cudaGraphNodeTypeMemset, &params);
+    }
+    if (!devPtr)
+        G6E_RETURN(cudaErrorInvalidValue);
+    cudaError_t init = ensure_runtime();
+    if (init != cudaSuccess)
+        G6E_RETURN(init);
+    G6EStreamView sv;
+    memset(&sv, 0, sizeof(sv));
+    if (async) {
+        if (get_stream_view(stream, &sv) != 0)
+            G6E_RETURN(cudaErrorInvalidResourceHandle);
+        apply_legacy_default_ordering(&sv);
+    }
+    size_t width_bytes = width * element_size;
+    ResolvedRemotePtr remote;
+    if (resolve_remote_2d_region(devPtr, pitch, width_bytes, height, &remote) != RESOLVE_OK)
+        G6E_RETURN(cudaErrorInvalidValue);
+    if (remote_memset2d_elements(remote.allocation_id, remote.byte_offset, pitch,
+                                 element_size, value, width, height,
+                                 async ? sv.stream_id : 0, async) != 0)
+        G6E_RETURN(map_last_rpc_error(cudaErrorUnknown));
+    if (async) {
+        uint64_t sequence = ++(*sv.next_transfer_seq);
+        sv.frontier[sv.slot_index] = sequence;
+    }
+    return cudaSuccess;
+}
 
 static cudaError_t cudaMemcpy_locked(
     void *dst,
@@ -5370,6 +5551,32 @@ cudaError_t cudaMemset2D(void *devPtr,size_t pitch,int value,size_t width,size_t
 cudaError_t cudaMemset2DAsync(void *devPtr,size_t pitch,int value,size_t width,size_t height,cudaStream_t stream)
 { CorexRuntimeContext *context=corex_runtime_context_get();corex_runtime_context_lock(context);cudaError_t result=cudaMemset2DAsync_locked(devPtr,pitch,value,width,height,stream);corex_runtime_context_unlock(context);return result; }
 
+cudaError_t corexRemoteMemsetElements(void *devPtr, unsigned int element_size,
+                                      unsigned int value, size_t count,
+                                      cudaStream_t stream, int async)
+{
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = cudaMemsetElements_locked(
+        devPtr, element_size, value, count, stream, async != 0);
+    corex_runtime_context_unlock(context);
+    return result;
+}
+
+cudaError_t corexRemoteMemset2DElements(void *devPtr, size_t pitch,
+                                        unsigned int element_size,
+                                        unsigned int value, size_t width,
+                                        size_t height, cudaStream_t stream,
+                                        int async)
+{
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = cudaMemset2DElements_locked(
+        devPtr, pitch, element_size, value, width, height, stream, async != 0);
+    corex_runtime_context_unlock(context);
+    return result;
+}
+
 cudaError_t cudaDeviceSynchronize(void)
 {
     CorexRuntimeContext *context = corex_runtime_context_get();
@@ -5414,6 +5621,36 @@ cudaError_t cudaStreamGetPriority(cudaStream_t stream, int *priority)
     CorexRuntimeContext *context = corex_runtime_context_get(); corex_runtime_context_lock(context);
     cudaError_t result = cudaStreamGetPriority_locked(stream, priority);
     corex_runtime_context_unlock(context); return result;
+}
+
+cudaError_t corexRemoteStreamSetDriverContext(cudaStream_t stream, void *owner)
+{
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    struct corexCudaStreamHandle *handle = resolve_stream_handle(stream);
+    if (!handle) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidResourceHandle;
+    }
+    handle->driver_context = owner;
+    corex_runtime_context_unlock(context);
+    return cudaSuccess;
+}
+
+cudaError_t corexRemoteStreamGetDriverContext(cudaStream_t stream, void **owner)
+{
+    if (!owner)
+        return cudaErrorInvalidValue;
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    struct corexCudaStreamHandle *handle = resolve_stream_handle(stream);
+    if (!handle) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidResourceHandle;
+    }
+    *owner = handle->driver_context;
+    corex_runtime_context_unlock(context);
+    return cudaSuccess;
 }
 
 cudaError_t cudaStreamDestroy(cudaStream_t stream)
@@ -5968,7 +6205,7 @@ static cudaError_t cudaHostAlloc_locked(void **ptr, size_t size, unsigned int fl
         munmap(base, size);
         G6E_RETURN(cudaErrorMemoryAllocation);
     }
-    *a = (HostAllocation){base, size, size, flags, 1};
+    *a = (HostAllocation){base, size, size, flags, 1, 0};
     *ptr = base;
     return cudaSuccess;
 }
@@ -6002,7 +6239,7 @@ static cudaError_t cudaHostRegister_locked(void *ptr, size_t size, unsigned int 
     HostAllocation *a = host_slot();
     if (!a) G6E_RETURN(cudaErrorMemoryAllocation);
     if (mlock((void *)lock_start, locked) != 0) G6E_RETURN(cudaErrorMemoryAllocation);
-    *a = (HostAllocation){ptr, size, locked, flags, 0};
+    *a = (HostAllocation){ptr, size, locked, flags, 0, 0};
     return cudaSuccess;
 }
 
@@ -6196,6 +6433,76 @@ cudaError_t corexRemotePointerGetRange(const void *ptr, void **base, size_t *byt
     }
     *base = (void *)allocation->virtual_base;
     *bytes = allocation->size;
+    corex_runtime_context_unlock(context);
+    return cudaSuccess;
+}
+
+cudaError_t corexRemotePointerSetSyncMemops(const void *ptr, unsigned int value)
+{
+    if (!ptr || value > 1)
+        return cudaErrorInvalidValue;
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    if (pointer_in_remote_arena(ptr)) {
+        ResolvedRemotePtr resolved;
+        if (resolve_remote_ptr(ptr, 1, &resolved) != RESOLVE_OK) {
+            corex_runtime_context_unlock(context);
+            return cudaErrorInvalidDevicePointer;
+        }
+        for (size_t i = 0; i < G6A_MAX_ALLOCS; ++i) {
+            VirtualAllocation *allocation = &g_allocs[i];
+            if (allocation->live &&
+                allocation->session_generation == g_active_session_generation &&
+                allocation->allocation_id == resolved.allocation_id) {
+                allocation->sync_memops = value;
+                corex_runtime_context_unlock(context);
+                return cudaSuccess;
+            }
+        }
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidDevicePointer;
+    }
+    HostAllocation *allocation = find_host_allocation(ptr, 0);
+    if (!allocation) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidValue;
+    }
+    allocation->sync_memops = value;
+    corex_runtime_context_unlock(context);
+    return cudaSuccess;
+}
+
+cudaError_t corexRemotePointerGetSyncMemops(const void *ptr, unsigned int *value)
+{
+    if (!ptr || !value)
+        return cudaErrorInvalidValue;
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    if (pointer_in_remote_arena(ptr)) {
+        ResolvedRemotePtr resolved;
+        if (resolve_remote_ptr(ptr, 1, &resolved) != RESOLVE_OK) {
+            corex_runtime_context_unlock(context);
+            return cudaErrorInvalidDevicePointer;
+        }
+        for (size_t i = 0; i < G6A_MAX_ALLOCS; ++i) {
+            VirtualAllocation *allocation = &g_allocs[i];
+            if (allocation->live &&
+                allocation->session_generation == g_active_session_generation &&
+                allocation->allocation_id == resolved.allocation_id) {
+                *value = allocation->sync_memops;
+                corex_runtime_context_unlock(context);
+                return cudaSuccess;
+            }
+        }
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidDevicePointer;
+    }
+    HostAllocation *allocation = find_host_allocation(ptr, 0);
+    if (!allocation) {
+        corex_runtime_context_unlock(context);
+        return cudaErrorInvalidValue;
+    }
+    *value = allocation->sync_memops;
     corex_runtime_context_unlock(context);
     return cudaSuccess;
 }
@@ -6499,6 +6806,78 @@ cudaError_t cudaLibraryEnumerateKernels(cudaKernel_t *kernels,unsigned int count
     CorexRuntimeContext *context=corex_runtime_context_get();
     corex_runtime_context_lock(context);
     cudaError_t result=library_enumerate_locked(kernels,count,library);
+    corex_runtime_context_unlock(context);
+    return result;
+}
+
+cudaError_t corexRemoteLibraryGetModule(corexRemoteModule_t *out,
+                                        cudaLibrary_t library)
+{
+    if (!out || !library)
+        return cudaErrorInvalidValue;
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = ensure_runtime();
+    struct corexRemoteModuleHandle *module = result == cudaSuccess
+        ? resolve_module_handle((corexRemoteModule_t)library) : NULL;
+    if (result == cudaSuccess && (!module || !module->library_image))
+        result = cudaErrorInvalidResourceHandle;
+    if (result == cudaSuccess)
+        *out = (corexRemoteModule_t)module;
+    corex_runtime_context_unlock(context);
+    return result;
+}
+
+cudaError_t corexRemoteKernelGetInfo(cudaKernel_t token,
+                                     corexRemoteModule_t *module_out,
+                                     const char **name_out,
+                                     size_t param_index,
+                                     size_t *param_offset,
+                                     size_t *param_size,
+                                     size_t *param_count)
+{
+    if (!token)
+        return cudaErrorInvalidValue;
+    CorexRuntimeContext *context = corex_runtime_context_get();
+    corex_runtime_context_lock(context);
+    cudaError_t result = ensure_runtime();
+    corexRemoteKernelHandle *kernel = result == cudaSuccess
+        ? resolve_kernel_reference((const void *)token) : NULL;
+    if (result == cudaSuccess && !kernel)
+        result = cudaErrorInvalidResourceHandle;
+
+    if (result == cudaSuccess && param_count)
+        *param_count = kernel->argc;
+
+    struct corexRemoteModuleHandle *module = NULL;
+    if (result == cudaSuccess && (module_out || name_out)) {
+        for (size_t i = 0; i < g_module_handle_next; ++i) {
+            struct corexRemoteModuleHandle *candidate = &g_module_handles[i];
+            if (candidate->module_id == kernel->module_id &&
+                candidate->cookie == G6D_MODULE_COOKIE && candidate->live &&
+                candidate->session_generation == g_active_session_generation) {
+                module = candidate;
+                break;
+            }
+        }
+        if (!module)
+            result = cudaErrorInvalidResourceHandle;
+    }
+
+    if (result == cudaSuccess && (param_offset || param_size)) {
+        if (!kernel->packed_layout_ready)
+            result = cudaErrorNotSupported;
+        else if (param_index < kernel->argc) {
+            if (param_offset)
+                *param_offset = kernel->arg_offsets[param_index];
+            if (param_size)
+                *param_size = kernel->args[param_index].size;
+        }
+    }
+    if (result == cudaSuccess && module_out)
+        *module_out = (corexRemoteModule_t)module;
+    if (result == cudaSuccess && name_out)
+        *name_out = kernel->name;
     corex_runtime_context_unlock(context);
     return result;
 }

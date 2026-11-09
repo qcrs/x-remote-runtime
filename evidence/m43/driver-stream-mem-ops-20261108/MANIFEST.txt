@@ -1,0 +1,14 @@
+M43 groups the Driver stream memory-operation declarations in one prerequisite
+probe. The standalone native diagnostic source is
+`tests/driver/driver_stream_semaphore.c`; it is not part of the normal build or
+remote qualification runner.
+
+The probe reports `stream_ops=1` and `stream_ops_64=1`, then stops during
+`context-and-allocation`. The context setup call did not return within the
+30-second bound. No operation-level API result was obtained and no independent
+client/server CRX9/TCP probe was run. The six Driver ledger rows are therefore
+GROUND_TRUTH_BLOCKED pending working CoreX context setup and the required
+operation-level native ground truth.
+
+Captured output: `native.stderr.log` and `native.stdout.log`.
+Summary: `00-RESULTS.txt`.

@@ -1,0 +1,26 @@
+M40 cuStreamBeginCapture_ptsz ABI observations
+
+Installed cuda.h declaration:
+  CUresult CUDAAPI cuStreamBeginCapture_ptsz(CUstream hStream);
+
+Installed nvcuda.h declaration:
+  CUresult DRIVERAPI_EXPORT cuStreamBeginCapture_ptsz(CUstream hStream,
+                                                      CUstreamCaptureMode mode);
+
+Installed export:
+  0000000000195a58 T cuStreamBeginCapture_ptsz@@CUDA
+
+Native AArch64 disassembly from libcuda.so:
+  195a70: aa0003f4  mov x20, x0
+  195a78: 2a0103f5  mov w21, w1
+  195a8c: 2a1503e2  mov w2, w21
+  195a90: aa1403e1  mov x1, x20
+  195aa8: 911d82f7  add x23, x23, #0x760
+  195aac: 2a1503e1  mov w1, w21
+  195ab0: aa1403e0  mov x0, x20
+  195ab4: 97fe87a1  bl 137938 <_Z27ixcuStreamBeginCapture_ptszP9CIXStream24CUstreamCaptureMode_enum>
+
+The implementation consumes the mode from argument register w1 and forwards it
+to the CoreX capture entry. The native and remote behavior checks use a
+two-argument function pointer resolved with cuGetProcAddress and pass
+ThreadLocal mode before verifying graph replay.

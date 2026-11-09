@@ -29,8 +29,10 @@ int main()
     rc = cudaGetDeviceProperties(&prop, 0);
     printf(
         "G8C_APP_PROPERTIES rc=%d name=%s total=%zu "
-        "shared=%zu regs=%d warp=%d maxThreads=%d "
-        "cc=%d.%d sm=%d memClock=%d bus=%d l2=%d\n",
+        "shared=%zu regs=%d warp=%d maxThreads=%d clockRate=%d "
+        "dims=%d,%d,%d grid=%d,%d,%d const=%zu "
+        "cc=%d.%d sm=%d memClock=%d bus=%d l2=%d maxThreadsMP=%d "
+        "async=%d unified=%d\n",
         (int)rc,
         prop.name,
         prop.totalGlobalMem,
@@ -38,12 +40,19 @@ int main()
         prop.regsPerBlock,
         prop.warpSize,
         prop.maxThreadsPerBlock,
+        prop.clockRate,
+        prop.maxThreadsDim[0], prop.maxThreadsDim[1], prop.maxThreadsDim[2],
+        prop.maxGridSize[0], prop.maxGridSize[1], prop.maxGridSize[2],
+        prop.totalConstMem,
         prop.major,
         prop.minor,
         prop.multiProcessorCount,
         prop.memoryClockRate,
         prop.memoryBusWidth,
-        prop.l2CacheSize);
+        prop.l2CacheSize,
+        prop.maxThreadsPerMultiProcessor,
+        prop.asyncEngineCount,
+        prop.unifiedAddressing);
 
     if (rc != cudaSuccess)
         return 3;

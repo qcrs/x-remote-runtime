@@ -1,6 +1,7 @@
 #include <arpa/inet.h>
 #include <cuda.h>
 #include "corex_backend.h"
+#include "corex_device_info.h"
 #include "corex_graph_objects.h"
 #include "corex_api_schema.h"
 #include "corex_metadata.h"
@@ -1517,6 +1518,76 @@ static int handle_memset_2d(ServerSession *session, int fd, uint32_t req_id,
 static int handle_memset_2d_async(ServerSession *session, int fd, uint32_t req_id,
                                   const unsigned char *payload, uint32_t len)
 { return handle_memset_2d(session, fd, req_id, payload, len, 1); }
+
+static int handle_memset_typed(ServerSession *session, int fd, uint32_t req_id,
+                               const unsigned char *payload, uint32_t len,
+                               int two_d, int async)
+{
+    uint32_t opcode = two_d
+        ? (async ? OP_MEMSET_2D_TYPED_ASYNC : OP_MEMSET_2D_TYPED)
+        : (async ? OP_MEMSET_TYPED_ASYNC : OP_MEMSET_TYPED);
+    uint32_t need = (two_d ? 48u : 32u) + (async ? 8u : 0u);
+    if (!payload || len != need)
+        return send_response(fd, opcode, req_id, ST_BAD_REQUEST, NULL, 0);
+
+    uint64_t id = corex_protocol_read_u64(payload);
+    uint64_t off = corex_protocol_read_u64(payload + 8);
+    uint64_t count_or_pitch = corex_protocol_read_u64(payload + 16);
+    uint64_t width = two_d ? corex_protocol_read_u64(payload + 24) : 0;
+    uint64_t height = two_d ? corex_protocol_read_u64(payload + 32) : 0;
+    uint32_t value = corex_protocol_read_u32(payload + (two_d ? 40 : 24));
+    uint32_t element_size = corex_protocol_read_u32(payload + (two_d ? 44 : 28));
+    if ((element_size != 2 && element_size != 4) || off % element_size)
+        return send_response(fd, opcode, req_id, ST_BAD_REQUEST, NULL, 0);
+
+    uint64_t stream_id = async
+        ? corex_protocol_read_u64(payload + need - 8)
+        : 0;
+    StreamEntry *stream_entry = stream_id ? find_stream(session, stream_id) : NULL;
+    if (stream_id && !stream_entry)
+        return send_response(fd, opcode, req_id, ST_BAD_REQUEST, NULL, 0);
+    Allocation *allocation = find_allocation(session, id);
+    if (!allocation || off > allocation->size)
+        return send_response(fd, opcode, req_id, ST_BAD_REQUEST, NULL, 0);
+
+    CUresult result;
+    if (!two_d) {
+        uint64_t count = count_or_pitch;
+        if (!count || count > SIZE_MAX / element_size ||
+            count * element_size > allocation->size - off)
+            return send_response(fd, opcode, req_id, ST_BAD_REQUEST, NULL, 0);
+        result = corex_backend_memset_elements(
+            allocation->ptr + off, element_size, value, (size_t)count,
+            stream_entry ? stream_entry->stream : NULL, async);
+    } else {
+        uint64_t pitch = count_or_pitch;
+        if (!pitch || !width || !height || width > SIZE_MAX / element_size ||
+            height > SIZE_MAX || pitch > SIZE_MAX || width * element_size > pitch ||
+            height - 1 > (allocation->size - off) / pitch ||
+            width * element_size > allocation->size - off - (height - 1) * pitch)
+            return send_response(fd, opcode, req_id, ST_BAD_REQUEST, NULL, 0);
+        result = corex_backend_memset_2d_elements(
+            allocation->ptr + off, (size_t)pitch, element_size, value,
+            (size_t)width, (size_t)height,
+            stream_entry ? stream_entry->stream : NULL, async);
+    }
+    return send_response(fd, opcode, req_id,
+                         result == CUDA_SUCCESS ? ST_OK : ST_CUDA_ERROR,
+                         NULL, 0);
+}
+
+static int handle_memset_typed_sync(ServerSession *s, int fd, uint32_t req,
+                                    const unsigned char *p, uint32_t len)
+{ return handle_memset_typed(s, fd, req, p, len, 0, 0); }
+static int handle_memset_typed_async(ServerSession *s, int fd, uint32_t req,
+                                     const unsigned char *p, uint32_t len)
+{ return handle_memset_typed(s, fd, req, p, len, 0, 1); }
+static int handle_memset_2d_typed_sync(ServerSession *s, int fd, uint32_t req,
+                                       const unsigned char *p, uint32_t len)
+{ return handle_memset_typed(s, fd, req, p, len, 1, 0); }
+static int handle_memset_2d_typed_async(ServerSession *s, int fd, uint32_t req,
+                                        const unsigned char *p, uint32_t len)
+{ return handle_memset_typed(s, fd, req, p, len, 1, 1); }
 
 static int valid_3d_allocation(const Allocation *a, uint64_t offset, uint64_t pitch,
                                uint64_t slice, uint64_t width, uint64_t height, uint64_t depth)
@@ -5074,11 +5145,23 @@ static int handle_get_device_info(
 
     char name[256];
     memset(name, 0, sizeof(name));
+    CUuuid uuid;
+    memset(&uuid, 0, sizeof(uuid));
 
     CUresult r = corex_backend_device_name(
         name,
         (int)sizeof(name),
         g_device);
+    if (r != CUDA_SUCCESS)
+        return send_response(
+            fd,
+            OP_GET_DEVICE_INFO,
+            req_id,
+            ST_CUDA_ERROR,
+            NULL,
+            0);
+
+    r = corex_backend_device_uuid(&uuid, g_device);
     if (r != CUDA_SUCCESS)
         return send_response(
             fd,
@@ -5242,7 +5325,7 @@ static int handle_get_device_info(
     corex_protocol_write_u32(
         response,
         &pos,
-        1u); /* DTO version */
+        COREX_REMOTE_DEVICE_INFO_DTO_VERSION);
 
     corex_protocol_write_u32(
         response,
@@ -5254,6 +5337,9 @@ static int handle_get_device_info(
         name,
         sizeof(name));
     pos += sizeof(name);
+
+    memcpy(response + pos, uuid.bytes, sizeof(uuid.bytes));
+    pos += sizeof(uuid.bytes);
 
     corex_protocol_write_u64(
         response,
@@ -5408,6 +5494,10 @@ static int handle_hello_entry(ServerSession *session, int fd, uint32_t req_id,
     X(OP_MEMSET_ASYNC, handle_memset_async, CRX_CAP_COPY_ASYNC) \
     X(OP_MEMSET_2D, handle_memset_2d_sync_entry, CRX_CAP_LAYOUT_TRANSFER) \
     X(OP_MEMSET_2D_ASYNC, handle_memset_2d_async, CRX_CAP_LAYOUT_TRANSFER) \
+    X(OP_MEMSET_TYPED, handle_memset_typed_sync, CRX_CAP_LINEAR_MEMORY) \
+    X(OP_MEMSET_TYPED_ASYNC, handle_memset_typed_async, CRX_CAP_COPY_ASYNC) \
+    X(OP_MEMSET_2D_TYPED, handle_memset_2d_typed_sync, CRX_CAP_LAYOUT_TRANSFER) \
+    X(OP_MEMSET_2D_TYPED_ASYNC, handle_memset_2d_typed_async, CRX_CAP_LAYOUT_TRANSFER) \
     X(OP_MEMCPY_3D, handle_memcpy_3d_sync_entry, CRX_CAP_LAYOUT_TRANSFER) \
     X(OP_MEMCPY_3D_ASYNC, handle_memcpy_3d_async_entry, CRX_CAP_LAYOUT_TRANSFER) \
     X(OP_MEMCPY_2D_H2D_ASYNC, handle_memcpy_2d_h2d_async, CRX_CAP_COPY_ASYNC) \

@@ -1,0 +1,23 @@
+M39 Driver context and pointer compatibility batch
+Date: 2026-11-08 UTC
+
+This batch closes cuCtxAttach/cuCtxDetach, cuPointerSetAttribute, and
+cuStreamGetCtx plus its cuStreamGetCtx_v2 ABI alias as IMPLEMENTED for the
+one-device Runtime-backed Driver boundary. The wrappers reuse the existing
+Driver context wrapper, Runtime StreamID registry, fake-VA AllocationID, and
+HostAllocation ownership; no new transport opcode is needed.
+
+Native and isolated remote common-Driver probes pass the new context and
+sync-memops behavior. The remote run uses independent client/server processes
+over CRX9/TCP and records the full topology and cleanup evidence. The native
+MR-V100 run preserves the existing pitched-2D backend limitation. The grouped
+Driver qualification also passes Driver smoke, Driver/Runtime interop, scale,
+and the LLM Driver workload.
+
+Evidence:
+  driver-qualification-20261108/00-RESULTS.txt
+  driver-qualification-20261108/MANIFEST.txt
+
+The authoritative API ledger and generated compatibility views contain the
+terminal classifications and evidence boundaries for the five canonical rows
+and the v2 alias.

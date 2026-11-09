@@ -1,0 +1,43 @@
+G6A_VA_ARENA base=0xffef8b240000 bytes=68719476736 protection=PROT_NONE
+M2_S2_HELLO=NEGOTIATED server=1.1.0 backend=1 backend_version=10020 devices=1 profile=1 capabilities=10
+G6E_REMOTE_SESSION=CONNECTED generation=1 host=198.18.0.1 port=50991 protocol=CRX9 version=3 default_stream=LEGACY
+G7E_ABI_ARG kernel_id=1 name=driver_add arg=0 meta_kind=global_buffer offset=0 size=8 normalized=DEVICE_PTR
+G7E_ABI_ARG kernel_id=1 name=driver_add arg=1 meta_kind=by_value offset=8 size=4 normalized=BY_VALUE
+G7E_ABI_ATTACH generation=0 module_id=1 kernel_id=1 name=driver_add argc=2 kernarg_size=12 kernarg_align=8 abi=READY result=PASS
+G6A_CUDA_MALLOC ptr=0xffef8b240000 allocation_id=1 bytes=128 span=131072 result=PASS
+G6C_TRANSFER_DRAIN transfer_id=1 kind=H2D origin_stream_slot=1024 seq=1 bytes=128 host_visible=N/A retire=YES
+G6E_CUDA_STREAM_SYNC handle=NULL stream_id=0 mode=LEGACY_CONTEXT_BARRIER host_visible=YES result=PASS
+G6C_TRANSFER_DRAIN transfer_id=2 kind=D2H origin_stream_slot=1024 seq=2 bytes=128 host_visible=YES retire=YES
+G6E_CUDA_STREAM_SYNC handle=NULL stream_id=0 mode=LEGACY_CONTEXT_BARRIER host_visible=YES result=PASS
+G6C_CUDA_STREAM_CREATE handle=0xffff8b2c3448 stream_id=1 result=PASS
+G6C_CUDA_STREAM_CREATE handle=0xffff8b2c3488 stream_id=2 result=PASS
+G6E_CUDA_STREAM_SYNC handle=0xffff8b2c3448 stream_id=1 host_visible=YES result=PASS
+G6A_CUDA_MALLOC ptr=0xffef8b260000 allocation_id=2 bytes=128 span=131072 result=PASS
+G6A_CUDA_MALLOC ptr=0xffef8b280000 allocation_id=3 bytes=128 span=131072 result=PASS
+G6E_CUDA_STREAM_SYNC handle=0xffff8b2c3448 stream_id=1 host_visible=YES result=PASS
+G6A_CUDA_MALLOC ptr=0xffef8b2a0000 allocation_id=4 bytes=256 span=131072 result=PASS
+G6A_PTR_RESOLVE ptr=0xffef8b2a0000 allocation_id=4 offset=0 bytes=256
+G6A_CUDA_MEMCPY kind=H2D allocation_id=4 offset=0 bytes=256 result=PASS
+G6A_PTR_RESOLVE ptr=0xffef8b2a0000 allocation_id=4 offset=0 bytes=1
+G6D_LAUNCH_ARG arg=0 kind=REMOTE_PTR allocation_id=4 offset=0
+G6D_LAUNCH_ARG arg=1 kind=RAW_VALUE bytes=4
+G6E_CUDA_STREAM_SYNC handle=0xffff8b2c3448 stream_id=1 host_visible=YES result=PASS
+G6A_PTR_RESOLVE ptr=0xffef8b2a0000 allocation_id=4 offset=0 bytes=256
+G6A_CUDA_MEMCPY kind=D2H allocation_id=4 offset=0 bytes=256 result=PASS
+G6A_CUDA_MALLOC ptr=0xffef8b2c0000 allocation_id=5 bytes=256 span=131072 result=PASS
+G6A_PTR_RESOLVE ptr=0xffef8b2c0000 allocation_id=5 offset=0 bytes=256
+G6A_PTR_RESOLVE ptr=0xffef8b2a0000 allocation_id=4 offset=0 bytes=256
+G6E_CUDA_STREAM_SYNC handle=0xffff8b2c3448 stream_id=1 host_visible=YES result=PASS
+G6A_PTR_RESOLVE ptr=0xffef8b2c0000 allocation_id=5 offset=0 bytes=256
+G6A_CUDA_MEMCPY kind=D2H allocation_id=5 offset=0 bytes=256 result=PASS
+G6A_CUDA_FREE ptr=0xffef8b2c0000 allocation_id=5 result=PASS tombstone=YES
+G6A_CUDA_FREE ptr=0xffef8b2a0000 allocation_id=4 result=PASS tombstone=YES
+G6A_CUDA_FREE ptr=0xffef8b240000 allocation_id=1 result=PASS tombstone=YES
+G6C_CUDA_STREAM_DESTROY handle=0xffff8b2c3488 stream_id=2 hidden_transfers_drained=YES result=PASS tombstone=YES
+G6C_CUDA_STREAM_DESTROY handle=0xffff8b2c3448 stream_id=1 hidden_transfers_drained=YES result=PASS tombstone=YES
+G6D_KERNEL_TOKEN_INVALIDATE token=0xffff8b6696b0 host_fun=(nil) kernel_id=1 module_id=1 name=driver_add origin=CONTROLLED
+G6D_MODULE_UNLOAD handle=0xffff8b667eb0 module_id=1 result=PASS tombstone=YES
+G6E_CUDA_DEVICE_SYNCHRONIZE hidden_transfers=0 result=PASS
+M1_S2_RUNTIME_SHUTDOWN generation=1 state=DISCONNECTED result=PASS
+DRIVER_EXTENDED_API_PASS pci=1 occupancy=1 memcpy3d=1 pool_async=1 driver_more=1
+M1_S2_RUNTIME_SHUTDOWN state=DISCONNECTED action=NOOP result=PASS

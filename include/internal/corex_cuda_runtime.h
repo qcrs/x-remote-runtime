@@ -251,6 +251,8 @@ cudaError_t cudaHostGetFlags(unsigned int *flags, void *ptr);
 cudaError_t cudaHostGetDevicePointer(void **device, void *host, unsigned int flags);
 cudaError_t cudaPointerGetAttributes(cudaPointerAttributes *attributes, const void *ptr);
 cudaError_t corexRemotePointerGetRange(const void *ptr, void **base, size_t *bytes);
+cudaError_t corexRemotePointerSetSyncMemops(const void *ptr, unsigned int value);
+cudaError_t corexRemotePointerGetSyncMemops(const void *ptr, unsigned int *value);
 const char *cudaGetErrorName(cudaError_t error);
 
 cudaError_t cudaMalloc3D(cudaPitchedPtr *pitchedDevPtr, cudaExtent extent);
@@ -343,6 +345,8 @@ cudaError_t cudaStreamCreateWithPriority(cudaStream_t *pStream, unsigned int fla
 cudaError_t cudaStreamGetFlags(cudaStream_t stream, unsigned int *flags);
 cudaError_t cudaStreamGetPriority(cudaStream_t stream, int *priority);
 cudaError_t cudaStreamDestroy(cudaStream_t stream);
+cudaError_t corexRemoteStreamSetDriverContext(cudaStream_t stream, void *context);
+cudaError_t corexRemoteStreamGetDriverContext(cudaStream_t stream, void **context);
 cudaError_t cudaStreamSynchronize(cudaStream_t stream);
 cudaError_t cudaStreamQuery(cudaStream_t stream);
 
@@ -408,6 +412,14 @@ const char *cudaGetErrorString(cudaError_t error);
 /* Test/debug helpers, not CUDA Runtime API. */
 size_t corexRemoteDebugLiveTransfers(void);
 void corexRemoteRuntimeShutdown(void);
+cudaError_t corexRemoteMemsetElements(void *devPtr, unsigned int element_size,
+                                      unsigned int value, size_t count,
+                                      cudaStream_t stream, int async);
+cudaError_t corexRemoteMemset2DElements(void *devPtr, size_t pitch,
+                                        unsigned int element_size,
+                                        unsigned int value, size_t width,
+                                        size_t height, cudaStream_t stream,
+                                        int async);
 
 cudaError_t cudaMemset3D(cudaPitchedPtr ptr, int value, cudaExtent extent);
 cudaError_t cudaMemset3DAsync(cudaPitchedPtr ptr, int value, cudaExtent extent, cudaStream_t stream);
@@ -427,6 +439,14 @@ cudaError_t cudaLibraryUnload(cudaLibrary_t library);
 cudaError_t cudaLibraryGetKernel(cudaKernel_t *kernel, cudaLibrary_t library, const char *name);
 cudaError_t cudaLibraryGetKernelCount(unsigned int *count, cudaLibrary_t library);
 cudaError_t cudaLibraryEnumerateKernels(cudaKernel_t *kernels, unsigned int count, cudaLibrary_t library);
+cudaError_t corexRemoteLibraryGetModule(corexRemoteModule_t *module, cudaLibrary_t library);
+cudaError_t corexRemoteKernelGetInfo(cudaKernel_t kernel,
+                                     corexRemoteModule_t *module,
+                                     const char **name,
+                                     size_t param_index,
+                                     size_t *param_offset,
+                                     size_t *param_size,
+                                     size_t *param_count);
 
 cudaError_t cudaSetValidDevices(int *devices,int length);
 cudaError_t cudaThreadSynchronize(void);

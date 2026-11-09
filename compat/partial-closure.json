@@ -8,6 +8,39 @@
     "devices": 1,
     "transport": "CRX9/TCP independent processes"
   },
-  "partial_count": 0,
-  "entries": []
+  "partial_count": 4,
+  "entries": [
+    {
+      "api_name": "cuDeviceGetGraphMemAttribute",
+      "family": "Driver Graph Memory",
+      "boundary": "Forwards to the Runtime query. Native and independent CRX9 calls return CUDA_SUCCESS; counter granularity and retention limits inherit cudaDeviceGetGraphMemAttribute Runtime semantics. Evidence: evidence/m35/driver-extended-20261108/.",
+      "completion_rule": "Native and independent remote Driver queries pass within the Runtime graph-memory accounting boundary.",
+      "execution_policy": "REGRESSION_ONLY_UNLESS_REFACTOR_REQUIRED",
+      "unblocking_condition": "Runtime graph-memory accounting subset"
+    },
+    {
+      "api_name": "cuLaunchKernelEx",
+      "family": "Driver Legacy Launch",
+      "boundary": "Reuses the existing Driver launch serializer for kernelParams and packed extra layouts. Accepts CU_LAUNCH_ATTRIBUTE_IGNORE entries; all effective launch attributes return CUDA_ERROR_NOT_SUPPORTED. Evidence: evidence/m42/driver-kernel-ex-20261108/.",
+      "completion_rule": "Native and isolated remote Driver launches pass for kernelParams, packed extra, and IGNORE attributes; null config and unsupported attributes retain explicit errors.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX 4.4 Driver primitives and existing Runtime-backed launch ownership"
+    },
+    {
+      "api_name": "cuOccupancyMaxPotentialBlockSizeWithFlags",
+      "family": "Driver Occupancy",
+      "boundary": "The flags=0 and null block-size callback subset delegates to the measured Runtime occupancy path. Nonzero flags and callbacks return NotSupported. Evidence: evidence/m35/driver-extended-20261108/ and evidence/m42/driver-kernel-ex-20261108/.",
+      "completion_rule": "Native and independent remote occupancy calls pass for flags=0 and a null callback; callback and nonzero-flag requests return CUDA_ERROR_NOT_SUPPORTED.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "CoreX 4.4 Driver primitives; Runtime-backed cudaOccupancyMaxPotentialBlockSizeWithFlags"
+    },
+    {
+      "api_name": "cudaDeviceGetGraphMemAttribute",
+      "family": "Graph",
+      "boundary": "Device zero; four uint64 native attributes. CoreX accounts 2 MiB granules and retains used counts until graph destruction. High-water resets accept only zero. Native trim releases destroyed graph reservations. Uploaded unpaired backing can retain a used count after free and graph/exec destruction until trim; the native probe and EOF wire test verify zero after trim. Evidence: evidence/m5/graph-expansion-20261013/ and evidence/m20/graphs-20261107/.",
+      "completion_rule": "The CoreX graph-memory accounting subset and documented retention limits remain bounded; revisit if CoreX accounting behavior changes.",
+      "execution_policy": "PARTIAL_SEMANTICS_REVIEWED",
+      "unblocking_condition": "Native graph memory accounting; separate from default memory pool counters"
+    }
+  ]
 }

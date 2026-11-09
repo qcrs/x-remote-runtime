@@ -1,0 +1,40 @@
+M35 Driver Extended API Evidence
+Date: 2026-11-08 UTC
+
+Command:
+  OUT=evidence/m35/driver-extended-20261108 bash scripts/run-driver-extended.sh
+
+Environment:
+  Host architecture: aarch64
+  Host OS: Ubuntu 22.04.5 LTS
+  CoreX installation: /usr/local/corex-4.4.0
+  Remote endpoint: 198.18.0.1:50991 over isolated client namespace/veth, CRX9 protocol version 3
+  Server log reports backend version 10020 and one device.
+
+Topology:
+  Native samples run against the installed CoreX Driver.
+  Remote samples run as separate client processes linked to the packaged Driver
+  shim. The isolated runner prepends dist/lib to client LD_LIBRARY_PATH; the
+  independent runtime_server keeps installed CoreX library resolution and
+  listens on TCP port 50991. The server invokes CoreX Driver calls.
+
+Coverage:
+  driver_extended_api_app and driver_extended_api_native_app cover PCI,
+  occupancy, pointer-backed 3D copy, default-pool access, async pool allocation,
+  direct Driver kernel launch, and procedure lookup. The remote probe checks
+  every M35 entry used by the sample, including 3D-copy and capture ABI aliases.
+  driver_graph_api_app and driver_graph_api_native_app cover Graph kernel and
+  memset execution plus single-stream capture/replay.
+
+Artifacts:
+  00-RESULTS.txt records the family outcomes.
+  native*.log records native probes. isolated-remote/ contains the client,
+  server, topology, command, environment, and cleanup records for the
+  authoritative CRX9 run. Earlier remote*.log and server.log files retain the
+  localhost smoke-run output.
+  Driver shim and sample binaries were compiled locally for this run; they are
+  not copied into this evidence set.
+  No build tree, binary, or generated source is stored in this evidence set.
+  The M35 batch manifest at ../MANIFEST.txt links this Driver evidence to the
+  all-twelve Runtime workload results and the separate Driver qualification
+  results, including Driver/Runtime interop and the LLM Driver workload.

@@ -15,6 +15,7 @@
 #include "corex_device_info.h"
 
 #include <pthread.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -52,10 +53,57 @@
 #undef cuMemcpyDtoDAsync
 #undef cuMemsetD8
 #undef cuMemsetD8Async
+#undef cuMemsetD16
+#undef cuMemsetD16Async
+#undef cuMemsetD32
+#undef cuMemsetD32Async
+#undef cuMemsetD2D8
+#undef cuMemsetD2D8Async
+#undef cuMemsetD2D16
+#undef cuMemsetD2D16Async
+#undef cuMemsetD2D32
+#undef cuMemsetD2D32Async
 #undef cuStreamDestroy
 #undef cuEventDestroy
 #undef cuModuleGetGlobal
+#undef cuFuncSetBlockShape
+#undef cuFuncSetSharedSize
+#undef cuParamSetSize
+#undef cuParamSetf
+#undef cuParamSeti
+#undef cuParamSetv
+#undef cuLaunch
+#undef cuLaunchGrid
+#undef cuLaunchGridAsync
 #undef cuLaunchKernel
+#undef cuLaunchKernelEx
+#undef cuLaunchCooperativeKernel
+#undef cuDeviceGetPCIBusId
+#undef cuDeviceGetByPCIBusId
+#undef cuDeviceComputeCapability
+#undef cuOccupancyMaxActiveBlocksPerMultiprocessor
+#undef cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+#undef cuOccupancyMaxPotentialBlockSize
+#undef cuOccupancyMaxPotentialBlockSizeWithFlags
+#undef cuMemAllocAsync
+#undef cuMemAllocFromPoolAsync
+#undef cuMemFreeAsync
+#undef cuMemcpy3D
+#undef cuMemcpy3DAsync
+#undef cuMemcpy3D_v2
+#undef cuMemcpy3DAsync_v2
+#undef cuGraphInstantiate
+#undef cuGraphInstantiateWithFlags
+#undef cuStreamBeginCapture
+#undef cuMemcpyAsync
+#undef cuLaunchHostFunc
+#undef cuStreamAddCallback
+#undef cuStreamCopyAttributes
+#undef cuStreamGetAttribute
+#undef cuStreamSetAttribute
+#undef cuStreamGetCaptureInfo
+#undef cuStreamGetCtx
+#undef cuStreamGetCtx_v2
 
 #define DRIVER_CONTEXT_MAGIC UINT64_C(0x4352584452564358)
 #define DRIVER_CONTEXT_STACK 32u
@@ -65,6 +113,8 @@ struct CUctx_st {
     unsigned int flags;
     CUdevice device;
     int live;
+    int primary;
+    unsigned int api_refcount;
 };
 
 static _Thread_local CUcontext g_current_context;
@@ -75,6 +125,10 @@ static int g_driver_initialized;
 static CUcontext g_primary_context;
 static unsigned int g_primary_refcount;
 static unsigned int g_primary_flags;
+
+CUresult CUDAAPI cuStreamGetCtx_ptsz(CUstream stream, CUcontext *out);
+CUresult CUDAAPI cuStreamGetCtx_v2_ptsz(CUstream stream, CUcontext *out,
+                                         CUgreenCtx *green_context);
 
 static CUresult map_runtime(cudaError_t error)
 {
@@ -106,6 +160,45 @@ static CUresult require_init(void)
 static int valid_context(CUcontext context)
 {
     return context && context->magic == DRIVER_CONTEXT_MAGIC && context->live;
+}
+
+static CUresult runtime_primary_context_identity(CUcontext *out)
+{
+    if (!out)
+        return CUDA_ERROR_INVALID_VALUE;
+    CUresult initialized = require_init();
+    if (initialized != CUDA_SUCCESS)
+        return initialized;
+
+    pthread_mutex_lock(&g_driver_init_lock);
+    if (valid_context(g_primary_context)) {
+        *out = g_primary_context;
+        pthread_mutex_unlock(&g_driver_init_lock);
+        return CUDA_SUCCESS;
+    }
+    unsigned int flags = g_primary_flags;
+    pthread_mutex_unlock(&g_driver_init_lock);
+
+    CUcontext created = (CUcontext)calloc(1, sizeof(*created));
+    if (!created)
+        return CUDA_ERROR_OUT_OF_MEMORY;
+    created->magic = DRIVER_CONTEXT_MAGIC;
+    created->flags = flags;
+    created->device = 0;
+    created->live = 1;
+    created->primary = 1;
+    created->api_refcount = 0;
+
+    pthread_mutex_lock(&g_driver_init_lock);
+    if (!valid_context(g_primary_context))
+        g_primary_context = created;
+    else {
+        free(created);
+        created = g_primary_context;
+    }
+    *out = created;
+    pthread_mutex_unlock(&g_driver_init_lock);
+    return CUDA_SUCCESS;
 }
 
 static CUresult check_device(CUdevice device)
@@ -222,6 +315,61 @@ CUresult CUDAAPI cuDeviceGetName(char *name, int len, CUdevice device)
     return CUDA_SUCCESS;
 }
 
+CUresult CUDAAPI cuDeviceGetUuid(CUuuid *uuid, CUdevice device)
+{
+    if (!uuid)
+        return CUDA_ERROR_INVALID_VALUE;
+    CUresult checked = check_device(device);
+    if (checked != CUDA_SUCCESS)
+        return checked;
+    CorexRemoteDeviceInfo properties;
+    int runtime_result = corexRemoteGetDeviceInfo((uint32_t)device, &properties);
+    CUresult result = map_runtime((cudaError_t)runtime_result);
+    if (result == CUDA_SUCCESS)
+        memcpy(uuid->bytes, properties.uuid, sizeof(uuid->bytes));
+    return result;
+}
+
+CUresult CUDAAPI cuDeviceGetProperties(CUdevprop *prop, CUdevice device)
+{
+    if (!prop)
+        return CUDA_ERROR_INVALID_VALUE;
+    CUresult checked = check_device(device);
+    if (checked != CUDA_SUCCESS)
+        return checked;
+    CorexRemoteDeviceInfo properties;
+    int runtime_result = corexRemoteGetDeviceInfo((uint32_t)device, &properties);
+    CUresult result = map_runtime((cudaError_t)runtime_result);
+    if (result != CUDA_SUCCESS)
+        return result;
+    prop->maxThreadsPerBlock = (int)properties.max_threads_per_block;
+    for (size_t i = 0; i < 3; ++i)
+        prop->maxThreadsDim[i] = (int)properties.max_threads_dim[i];
+    for (size_t i = 0; i < 3; ++i)
+        prop->maxGridSize[i] = (int)properties.max_grid_size[i];
+    prop->sharedMemPerBlock = (int)properties.shared_mem_per_block;
+    prop->totalConstantMemory = (int)properties.total_const_mem;
+    prop->SIMDWidth = (int)properties.warp_size;
+    prop->memPitch = (int)properties.mem_pitch;
+    prop->regsPerBlock = (int)properties.regs_per_block;
+    prop->clockRate = (int)properties.clock_rate;
+    prop->textureAlign = (int)properties.texture_alignment;
+    return CUDA_SUCCESS;
+}
+
+CUresult CUDAAPI cuMemAllocManaged(CUdeviceptr *dptr, size_t bytesize,
+                                   unsigned int flags)
+{
+    (void)bytesize;
+    (void)flags;
+    if (!dptr)
+        return CUDA_ERROR_INVALID_VALUE;
+    CUresult initialized = require_init();
+    if (initialized != CUDA_SUCCESS)
+        return initialized;
+    return CUDA_ERROR_NOT_SUPPORTED;
+}
+
 CUresult CUDAAPI cuDeviceTotalMem_v2(size_t *bytes, CUdevice device)
 {
     if (!bytes)
@@ -251,6 +399,28 @@ CUresult CUDAAPI cuDeviceGetAttribute(int *value, CUdevice_attribute attribute,
                                               (int)device));
 }
 
+CUresult CUDAAPI cuDeviceComputeCapability(int *major, int *minor, CUdevice device)
+{
+    if (!major || !minor)
+        return CUDA_ERROR_INVALID_VALUE;
+    CUresult checked = check_device(device);
+    if (checked != CUDA_SUCCESS)
+        return checked;
+    int major_value = 0;
+    int minor_value = 0;
+    cudaError_t result = cudaDeviceGetAttribute(
+        &major_value, cudaDevAttrComputeCapabilityMajor, (int)device);
+    if (result != cudaSuccess)
+        return map_runtime(result);
+    result = cudaDeviceGetAttribute(
+        &minor_value, cudaDevAttrComputeCapabilityMinor, (int)device);
+    if (result != cudaSuccess)
+        return map_runtime(result);
+    *major = major_value;
+    *minor = minor_value;
+    return CUDA_SUCCESS;
+}
+
 CUresult CUDAAPI cuDevicePrimaryCtxRetain(CUcontext *out, CUdevice device)
 {
     if (!out) return CUDA_ERROR_INVALID_VALUE;
@@ -262,6 +432,8 @@ CUresult CUDAAPI cuDevicePrimaryCtxRetain(CUcontext *out, CUdevice device)
         CUcontext created = NULL;
         CUresult result = cuCtxCreate_v2(&created, g_primary_flags, device);
         if (result != CUDA_SUCCESS) return result;
+        created->primary = 1;
+        created->api_refcount = 0;
         pthread_mutex_lock(&g_driver_init_lock);
         g_primary_context = created;
         g_primary_refcount = 0;
@@ -282,11 +454,11 @@ CUresult CUDAAPI cuDevicePrimaryCtxRelease(CUdevice device)
         pthread_mutex_unlock(&g_driver_init_lock);
         return CUDA_ERROR_INVALID_CONTEXT;
     }
-    if (--g_primary_refcount != 0) {
+    CUcontext context = g_primary_context;
+    if (--g_primary_refcount != 0 || context->api_refcount != 0) {
         pthread_mutex_unlock(&g_driver_init_lock);
         return CUDA_SUCCESS;
     }
-    CUcontext context = g_primary_context;
     g_primary_context = NULL;
     pthread_mutex_unlock(&g_driver_init_lock);
     return cuCtxDestroy_v2(context);
@@ -314,7 +486,8 @@ CUresult CUDAAPI cuDevicePrimaryCtxGetState(CUdevice device, unsigned int *flags
     if (checked != CUDA_SUCCESS) return checked;
     pthread_mutex_lock(&g_driver_init_lock);
     *flags = valid_context(g_primary_context) ? g_primary_context->flags : g_primary_flags;
-    *active = valid_context(g_primary_context) && g_primary_refcount != 0;
+    *active = valid_context(g_primary_context) &&
+              (g_primary_refcount != 0 || g_primary_context->api_refcount != 0);
     pthread_mutex_unlock(&g_driver_init_lock);
     return CUDA_SUCCESS;
 }
@@ -352,6 +525,7 @@ CUresult CUDAAPI cuCtxCreate_v2(CUcontext *out, unsigned int flags, CUdevice dev
     context->flags = flags;
     context->device = device;
     context->live = 1;
+    context->api_refcount = 1;
     cudaError_t runtime_result = cudaSetDevice((int)device);
     if (runtime_result != cudaSuccess) {
         free(context);
@@ -389,6 +563,46 @@ CUresult CUDAAPI cuCtxDestroy_v2(CUcontext context)
 }
 CUresult CUDAAPI cuCtxDestroy(CUcontext context)
     __attribute__((alias("cuCtxDestroy_v2")));
+
+CUresult CUDAAPI cuCtxAttach(CUcontext *out, unsigned int flags)
+{
+    if (!out || flags != 0)
+        return CUDA_ERROR_INVALID_VALUE;
+    if (!valid_context(g_current_context))
+        return CUDA_ERROR_INVALID_CONTEXT;
+    pthread_mutex_lock(&g_driver_init_lock);
+    if (!valid_context(g_current_context)) {
+        pthread_mutex_unlock(&g_driver_init_lock);
+        return CUDA_ERROR_INVALID_CONTEXT;
+    }
+    if (g_current_context->api_refcount == UINT_MAX) {
+        pthread_mutex_unlock(&g_driver_init_lock);
+        return CUDA_ERROR_OUT_OF_MEMORY;
+    }
+    g_current_context->api_refcount++;
+    *out = g_current_context;
+    pthread_mutex_unlock(&g_driver_init_lock);
+    return CUDA_SUCCESS;
+}
+
+CUresult CUDAAPI cuCtxDetach(CUcontext context)
+{
+    if (!valid_context(context) || g_current_context != context)
+        return CUDA_ERROR_INVALID_CONTEXT;
+    pthread_mutex_lock(&g_driver_init_lock);
+    if (!valid_context(context) || context->api_refcount == 0 ||
+        g_current_context != context) {
+        pthread_mutex_unlock(&g_driver_init_lock);
+        return CUDA_ERROR_INVALID_CONTEXT;
+    }
+    context->api_refcount--;
+    int destroy = context->api_refcount == 0 &&
+                  (!context->primary || g_primary_refcount == 0);
+    if (destroy && context->primary && g_primary_context == context)
+        g_primary_context = NULL;
+    pthread_mutex_unlock(&g_driver_init_lock);
+    return destroy ? cuCtxDestroy_v2(context) : CUDA_SUCCESS;
+}
 
 CUresult CUDAAPI cuCtxSetCurrent(CUcontext context)
 {
@@ -578,7 +792,9 @@ static CUresult pointer_attribute_one(void *data, CUpointer_attribute attribute,
         if (runtime_result != cudaSuccess) return map_runtime(runtime_result);
         *(size_t *)data = bytes; return CUDA_SUCCESS;
     case CU_POINTER_ATTRIBUTE_SYNC_MEMOPS:
-        *(unsigned int *)data = 0; return CUDA_SUCCESS;
+        runtime_result = corexRemotePointerGetSyncMemops(
+            (const void *)(uintptr_t)ptr, (unsigned int *)data);
+        return map_runtime(runtime_result);
     default:
         return CUDA_ERROR_NOT_SUPPORTED;
     }
@@ -595,6 +811,21 @@ CUresult CUDAAPI cuPointerGetAttributes(unsigned int count, CUpointer_attribute 
         if (result != CUDA_SUCCESS) return result;
     }
     return CUDA_SUCCESS;
+}
+
+CUresult CUDAAPI cuPointerSetAttribute(const void *value,
+                                        CUpointer_attribute attribute,
+                                        CUdeviceptr ptr)
+{
+    if (!value || !ptr)
+        return CUDA_ERROR_INVALID_VALUE;
+    if (attribute != CU_POINTER_ATTRIBUTE_SYNC_MEMOPS)
+        return CUDA_ERROR_INVALID_VALUE;
+    unsigned int sync_memops = *(const unsigned int *)value;
+    if (sync_memops > 1)
+        return CUDA_ERROR_INVALID_VALUE;
+    return map_runtime(corexRemotePointerSetSyncMemops(
+        (const void *)(uintptr_t)ptr, sync_memops));
 }
 
 CUresult CUDAAPI cuFuncGetAttribute(int *value, CUfunction_attribute attribute, CUfunction function)
@@ -737,6 +968,8 @@ CUresult CUDAAPI cuModuleLoad(CUmodule *module, const char *path)
     return result;
 }
 
+#include "corex_driver_extended.inc"
+
 CUresult CUDAAPI cuGetProcAddress(const char *symbol, void **function, int cuda_version,
                                   cuuint64_t flags)
 {
@@ -747,42 +980,268 @@ CUresult CUDAAPI cuGetProcAddress(const char *symbol, void **function, int cuda_
 #define PROC(name, fn) if (strcmp(symbol, name) == 0) { *function = (void *)(fn); return CUDA_SUCCESS; }
     PROC("cuInit", cuInit); PROC("cuDriverGetVersion", cuDriverGetVersion);
     PROC("cuDeviceGetCount", cuDeviceGetCount); PROC("cuDeviceGet", cuDeviceGet);
-    PROC("cuDeviceGetName", cuDeviceGetName); PROC("cuDeviceTotalMem", cuDeviceTotalMem_v2);
+    PROC("cuDeviceGetName", cuDeviceGetName);
+    PROC("cuDeviceGetUuid", cuDeviceGetUuid);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    PROC("cuDeviceGetProperties", cuDeviceGetProperties);
+#pragma GCC diagnostic pop
+    PROC("cuMemAllocManaged", cuMemAllocManaged);
+    PROC("cuDeviceTotalMem", cuDeviceTotalMem_v2);
+    PROC("cuDeviceTotalMem_v2", cuDeviceTotalMem_v2);
     PROC("cuDeviceGetAttribute", cuDeviceGetAttribute);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    PROC("cuDeviceComputeCapability", cuDeviceComputeCapability);
+#pragma GCC diagnostic pop
     PROC("cuDevicePrimaryCtxRetain", cuDevicePrimaryCtxRetain);
     PROC("cuDevicePrimaryCtxRelease", cuDevicePrimaryCtxRelease);
+    PROC("cuDevicePrimaryCtxGetState", cuDevicePrimaryCtxGetState);
+    PROC("cuDevicePrimaryCtxReset", cuDevicePrimaryCtxReset);
+    PROC("cuDevicePrimaryCtxSetFlags", cuDevicePrimaryCtxSetFlags);
     PROC("cuCtxCreate", cuCtxCreate_v2); PROC("cuCtxDestroy", cuCtxDestroy_v2);
+    PROC("cuCtxCreate_v2", cuCtxCreate_v2); PROC("cuCtxDestroy_v2", cuCtxDestroy_v2);
     PROC("cuCtxSetCurrent", cuCtxSetCurrent); PROC("cuCtxGetCurrent", cuCtxGetCurrent);
     PROC("cuCtxPushCurrent", cuCtxPushCurrent_v2); PROC("cuCtxPopCurrent", cuCtxPopCurrent_v2);
+    PROC("cuCtxPushCurrent_v2", cuCtxPushCurrent_v2);
+    PROC("cuCtxPopCurrent_v2", cuCtxPopCurrent_v2);
     PROC("cuCtxSynchronize", cuCtxSynchronize);
-    PROC("cuMemAlloc", cuMemAlloc_v2); PROC("cuMemFree", cuMemFree_v2);
-    PROC("cuMemAllocPitch", cuMemAllocPitch_v2); PROC("cuMemGetInfo", cuMemGetInfo_v2);
+    PROC("cuCtxGetApiVersion", cuCtxGetApiVersion);
+    PROC("cuCtxGetCacheConfig", cuCtxGetCacheConfig);
+    PROC("cuCtxGetDevice", cuCtxGetDevice); PROC("cuCtxGetFlags", cuCtxGetFlags);
+    PROC("cuCtxGetLimit", cuCtxGetLimit);
+    PROC("cuCtxGetSharedMemConfig", cuCtxGetSharedMemConfig);
+    PROC("cuCtxGetStreamPriorityRange", cuCtxGetStreamPriorityRange);
+    PROC("cuCtxSetCacheConfig", cuCtxSetCacheConfig);
+    PROC("cuCtxSetLimit", cuCtxSetLimit);
+    PROC("cuCtxSetSharedMemConfig", cuCtxSetSharedMemConfig);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    PROC("cuCtxAttach", cuCtxAttach); PROC("cuCtxDetach", cuCtxDetach);
+#pragma GCC diagnostic pop
+    PROC("cuMemAlloc", cuMemAlloc_v2); PROC("cuMemAlloc_v2", cuMemAlloc_v2);
+    PROC("cuMemFree", cuMemFree_v2); PROC("cuMemFree_v2", cuMemFree_v2);
+    PROC("cuMemAllocPitch", cuMemAllocPitch_v2);
+    PROC("cuMemAllocPitch_v2", cuMemAllocPitch_v2);
+    PROC("cuMemGetInfo", cuMemGetInfo_v2); PROC("cuMemGetInfo_v2", cuMemGetInfo_v2);
     PROC("cuMemGetAddressRange", cuMemGetAddressRange_v2);
+    PROC("cuMemGetAddressRange_v2", cuMemGetAddressRange_v2);
     PROC("cuMemcpy", cuMemcpy); PROC("cuMemcpyHtoD", cuMemcpyHtoD_v2);
-    PROC("cuMemcpyDtoH", cuMemcpyDtoH_v2); PROC("cuMemcpyDtoD", cuMemcpyDtoD_v2);
+    PROC("cuMemcpyHtoD_v2", cuMemcpyHtoD_v2);
+    PROC("cuMemcpyDtoH", cuMemcpyDtoH_v2); PROC("cuMemcpyDtoH_v2", cuMemcpyDtoH_v2);
+    PROC("cuMemcpyDtoD", cuMemcpyDtoD_v2); PROC("cuMemcpyDtoD_v2", cuMemcpyDtoD_v2);
     PROC("cuMemcpyHtoDAsync", cuMemcpyHtoDAsync_v2);
+    PROC("cuMemcpyHtoDAsync_v2", cuMemcpyHtoDAsync_v2);
     PROC("cuMemcpyDtoHAsync", cuMemcpyDtoHAsync_v2);
+    PROC("cuMemcpyDtoHAsync_v2", cuMemcpyDtoHAsync_v2);
     PROC("cuMemcpyDtoDAsync", cuMemcpyDtoDAsync_v2);
-    PROC("cuMemcpy2D", cuMemcpy2D); PROC("cuMemcpy2DAsync", cuMemcpy2DAsync_v2);
+    PROC("cuMemcpyDtoDAsync_v2", cuMemcpyDtoDAsync_v2);
+    PROC("cuMemcpy2D", cuMemcpy2D); PROC("cuMemcpy2D_v2", cuMemcpy2D_v2);
+    PROC("cuMemcpy2DUnaligned", cuMemcpy2DUnaligned);
+    PROC("cuMemcpy2DUnaligned_v2", cuMemcpy2DUnaligned_v2);
+    PROC("cuMemcpy2DAsync", cuMemcpy2DAsync_v2);
+    PROC("cuMemcpy2DAsync_v2", cuMemcpy2DAsync_v2);
+    PROC("cuMemsetD8", cuMemsetD8_v2);
+    PROC("cuMemsetD8_v2", cuMemsetD8_v2);
+    PROC("cuMemsetD8Async", cuMemsetD8Async);
+    PROC("cuMemsetD8Async_v2", cuMemsetD8Async);
+    PROC("cuMemsetD8Async_v2_ptsz", cuMemsetD8Async);
+    PROC("cuMemsetD8_v2_ptds", cuMemsetD8_v2);
+    PROC("cuMemsetD16", cuMemsetD16_v2);
+    PROC("cuMemsetD16_v2", cuMemsetD16_v2);
+    PROC("cuMemsetD16_v2_ptds", cuMemsetD16_v2);
+    PROC("cuMemsetD16Async", cuMemsetD16Async);
+    PROC("cuMemsetD16Async_ptsz", cuMemsetD16Async);
+    PROC("cuMemsetD32", cuMemsetD32_v2);
+    PROC("cuMemsetD32_v2", cuMemsetD32_v2);
+    PROC("cuMemsetD32_v2_ptds", cuMemsetD32_v2);
+    PROC("cuMemsetD32Async", cuMemsetD32Async);
+    PROC("cuMemsetD32Async_ptsz", cuMemsetD32Async);
+    PROC("cuMemsetD2D8", cuMemsetD2D8_v2);
+    PROC("cuMemsetD2D8_v2", cuMemsetD2D8_v2);
+    PROC("cuMemsetD2D8_v2_ptds", cuMemsetD2D8_v2);
+    PROC("cuMemsetD2D8Async", cuMemsetD2D8Async);
+    PROC("cuMemsetD2D8Async_ptsz", cuMemsetD2D8Async);
+    PROC("cuMemsetD2D16", cuMemsetD2D16_v2);
+    PROC("cuMemsetD2D16_v2", cuMemsetD2D16_v2);
+    PROC("cuMemsetD2D16_v2_ptds", cuMemsetD2D16_v2);
+    PROC("cuMemsetD2D16Async", cuMemsetD2D16Async);
+    PROC("cuMemsetD2D16Async_ptsz", cuMemsetD2D16Async);
+    PROC("cuMemsetD2D32", cuMemsetD2D32_v2);
+    PROC("cuMemsetD2D32_v2", cuMemsetD2D32_v2);
+    PROC("cuMemsetD2D32_v2_ptds", cuMemsetD2D32_v2);
+    PROC("cuMemsetD2D32Async", cuMemsetD2D32Async);
+    PROC("cuMemsetD2D32Async_ptsz", cuMemsetD2D32Async);
     PROC("cuMemHostAlloc", cuMemHostAlloc); PROC("cuMemAllocHost", cuMemAllocHost_v2);
+    PROC("cuMemAllocHost_v2", cuMemAllocHost_v2);
     PROC("cuMemFreeHost", cuMemFreeHost); PROC("cuMemHostRegister", cuMemHostRegister_v2);
+    PROC("cuMemHostRegister_v2", cuMemHostRegister_v2);
     PROC("cuMemHostUnregister", cuMemHostUnregister);
     PROC("cuMemHostGetDevicePointer", cuMemHostGetDevicePointer_v2);
+    PROC("cuMemHostGetDevicePointer_v2", cuMemHostGetDevicePointer_v2);
     PROC("cuMemHostGetFlags", cuMemHostGetFlags);
     PROC("cuPointerGetAttribute", cuPointerGetAttribute);
     PROC("cuPointerGetAttributes", cuPointerGetAttributes);
-    PROC("cuStreamCreate", cuStreamCreate); PROC("cuStreamCreateWithPriority", cuStreamCreateWithPriority);
-    PROC("cuStreamDestroy", cuStreamDestroy_v2); PROC("cuStreamSynchronize", cuStreamSynchronize);
-    PROC("cuStreamQuery", cuStreamQuery); PROC("cuStreamWaitEvent", cuStreamWaitEvent);
+    PROC("cuPointerSetAttribute", cuPointerSetAttribute);
+    PROC("cuStreamCreate", cuStreamCreate); PROC("cuStreamCreateWithFlags", cuStreamCreate);
+    PROC("cuStreamCreateWithPriority", cuStreamCreateWithPriority);
+    PROC("cuStreamGetFlags", cuStreamGetFlags);
+    PROC("cuStreamGetPriority", cuStreamGetPriority);
+    PROC("cuStreamGetCtx", cuStreamGetCtx);
+    PROC("cuStreamGetCtx_ptsz", cuStreamGetCtx_ptsz);
+    PROC("cuStreamGetCtx_v2", cuStreamGetCtx_v2);
+    PROC("cuStreamGetCtx_v2_ptsz", cuStreamGetCtx_v2_ptsz);
+    PROC("cuStreamDestroy", cuStreamDestroy_v2); PROC("cuStreamDestroy_v2", cuStreamDestroy_v2);
+    PROC("cuStreamSynchronize", cuStreamSynchronize);
+    PROC("cuStreamSynchronize_ptsz", cuStreamSynchronize);
+    PROC("cuStreamQuery", cuStreamQuery); PROC("cuStreamQuery_ptsz", cuStreamQuery);
+    PROC("cuStreamWaitEvent", cuStreamWaitEvent);
+    PROC("cuStreamWaitEvent_ptsz", cuStreamWaitEvent);
     PROC("cuEventCreate", cuEventCreate); PROC("cuEventRecord", cuEventRecord);
+    PROC("cuEventRecord_ptsz", cuEventRecord);
     PROC("cuEventQuery", cuEventQuery); PROC("cuEventSynchronize", cuEventSynchronize);
     PROC("cuEventElapsedTime", cuEventElapsedTime); PROC("cuEventDestroy", cuEventDestroy_v2);
+    PROC("cuEventDestroy_v2", cuEventDestroy_v2);
     PROC("cuModuleLoad", cuModuleLoad); PROC("cuModuleLoadData", cuModuleLoadData);
     PROC("cuModuleLoadDataEx", cuModuleLoadDataEx); PROC("cuModuleLoadFatBinary", cuModuleLoadFatBinary);
     PROC("cuModuleUnload", cuModuleUnload); PROC("cuModuleGetFunction", cuModuleGetFunction);
-    PROC("cuModuleGetGlobal", cuModuleGetGlobal_v2); PROC("cuFuncGetAttribute", cuFuncGetAttribute);
-    PROC("cuLaunchKernel", cuLaunchKernel);
+    PROC("cuModuleGetGlobal", cuModuleGetGlobal_v2);
+    PROC("cuModuleGetGlobal_v2", cuModuleGetGlobal_v2);
+    PROC("cuFuncGetAttribute", cuFuncGetAttribute);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    PROC("cuFuncSetBlockShape", cuFuncSetBlockShape);
+    PROC("cuFuncSetSharedSize", cuFuncSetSharedSize);
+    PROC("cuParamSetSize", cuParamSetSize);
+    PROC("cuParamSetf", cuParamSetf);
+    PROC("cuParamSeti", cuParamSeti);
+    PROC("cuParamSetv", cuParamSetv);
+    PROC("cuLaunch", cuLaunch);
+    PROC("cuLaunchGrid", cuLaunchGrid);
+    PROC("cuLaunchGridAsync", cuLaunchGridAsync);
+#pragma GCC diagnostic pop
+    PROC("cuLaunchKernel", cuLaunchKernel); PROC("cuLaunchKernel_ptsz", cuLaunchKernel);
+    PROC("cuLaunchKernelEx", cuLaunchKernelEx);
+    PROC("cuLaunchCooperativeKernel", cuLaunchCooperativeKernel);
+    PROC("cuDeviceGetByPCIBusId", cuDeviceGetByPCIBusId);
+    PROC("cuDeviceGetPCIBusId", cuDeviceGetPCIBusId);
+    PROC("cuOccupancyMaxActiveBlocksPerMultiprocessor", cuOccupancyMaxActiveBlocksPerMultiprocessor);
+    PROC("cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags", cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags);
+    PROC("cuOccupancyMaxPotentialBlockSize", cuOccupancyMaxPotentialBlockSize);
+    PROC("cuOccupancyMaxPotentialBlockSizeWithFlags", cuOccupancyMaxPotentialBlockSizeWithFlags);
+    PROC("cuMemcpy3D", cuMemcpy3D_v2); PROC("cuMemcpy3D_v2", cuMemcpy3D_v2);
+    PROC("cuMemcpy3DAsync", cuMemcpy3DAsync_v2);
+    PROC("cuMemcpy3DAsync_v2", cuMemcpy3DAsync_v2);
+    PROC("cuMemcpy2DAsync_v2_ptsz", cuMemcpy2DAsync_v2);
+    PROC("cuMemcpyHtoDAsync_v2_ptsz", cuMemcpyHtoDAsync_v2);
+    PROC("cuMemcpyDtoHAsync_v2_ptsz", cuMemcpyDtoHAsync_v2);
+    PROC("cuMemcpyDtoDAsync_v2_ptsz", cuMemcpyDtoDAsync_v2);
+    PROC("cuDeviceGetDefaultMemPool", cuDeviceGetDefaultMemPool);
+    PROC("cuDeviceGetMemPool", cuDeviceGetMemPool);
+    PROC("cuDeviceSetMemPool", cuDeviceSetMemPool);
+    PROC("cuMemPoolCreate", cuMemPoolCreate); PROC("cuMemPoolDestroy", cuMemPoolDestroy);
+    PROC("cuMemPoolTrimTo", cuMemPoolTrimTo);
+    PROC("cuMemPoolGetAttribute", cuMemPoolGetAttribute);
+    PROC("cuMemPoolSetAttribute", cuMemPoolSetAttribute);
+    PROC("cuMemPoolGetAccess", cuMemPoolGetAccess);
+    PROC("cuMemPoolSetAccess", cuMemPoolSetAccess);
+    PROC("cuMemPoolExportToShareableHandle", cuMemPoolExportToShareableHandle);
+    PROC("cuMemPoolImportFromShareableHandle", cuMemPoolImportFromShareableHandle);
+    PROC("cuMemPoolExportPointer", cuMemPoolExportPointer);
+    PROC("cuMemPoolImportPointer", cuMemPoolImportPointer);
+    PROC("cuMemAllocAsync", cuMemAllocAsync);
+    PROC("cuMemAllocFromPoolAsync", cuMemAllocFromPoolAsync);
+    PROC("cuMemFreeAsync", cuMemFreeAsync);
+    PROC("cuGraphCreate", cuGraphCreate); PROC("cuGraphDestroy", cuGraphDestroy);
+    PROC("cuGraphAddEmptyNode", cuGraphAddEmptyNode);
+    PROC("cuGraphAddKernelNode", cuGraphAddKernelNode);
+    PROC("cuGraphKernelNodeGetParams", cuGraphKernelNodeGetParams);
+    PROC("cuGraphKernelNodeSetParams", cuGraphKernelNodeSetParams);
+    PROC("cuGraphExecKernelNodeSetParams", cuGraphExecKernelNodeSetParams);
+    PROC("cuGraphAddMemcpyNode", cuGraphAddMemcpyNode);
+    PROC("cuGraphMemcpyNodeGetParams", cuGraphMemcpyNodeGetParams);
+    PROC("cuGraphMemcpyNodeSetParams", cuGraphMemcpyNodeSetParams);
+    PROC("cuGraphExecMemcpyNodeSetParams", cuGraphExecMemcpyNodeSetParams);
+    PROC("cuGraphAddMemsetNode", cuGraphAddMemsetNode);
+    PROC("cuGraphMemsetNodeGetParams", cuGraphMemsetNodeGetParams);
+    PROC("cuGraphMemsetNodeSetParams", cuGraphMemsetNodeSetParams);
+    PROC("cuGraphExecMemsetNodeSetParams", cuGraphExecMemsetNodeSetParams);
+    PROC("cuGraphGetNodes", cuGraphGetNodes); PROC("cuGraphGetRootNodes", cuGraphGetRootNodes);
+    PROC("cuGraphGetEdges", cuGraphGetEdges); PROC("cuGraphNodeGetType", cuGraphNodeGetType);
+    PROC("cuGraphNodeGetDependencies", cuGraphNodeGetDependencies);
+    PROC("cuGraphNodeGetDependentNodes", cuGraphNodeGetDependentNodes);
+    PROC("cuGraphAddDependencies", cuGraphAddDependencies);
+    PROC("cuGraphRemoveDependencies", cuGraphRemoveDependencies);
+    PROC("cuGraphDestroyNode", cuGraphDestroyNode);
+    PROC("cuGraphInstantiate", cuGraphInstantiate);
+    PROC("cuGraphInstantiateWithFlags", cuGraphInstantiateWithFlags);
+    PROC("cuGraphExecDestroy", cuGraphExecDestroy); PROC("cuGraphLaunch", cuGraphLaunch);
+    PROC("cuGraphNodeSetEnabled", cuGraphNodeSetEnabled);
+    PROC("cuGraphNodeGetEnabled", cuGraphNodeGetEnabled);
+    PROC("cuGraphClone", cuGraphClone); PROC("cuGraphNodeFindInClone", cuGraphNodeFindInClone);
+    PROC("cuGraphExecUpdate", cuGraphExecUpdate);
+    PROC("cuGraphAddEventRecordNode", cuGraphAddEventRecordNode);
+    PROC("cuGraphAddEventWaitNode", cuGraphAddEventWaitNode);
+    PROC("cuGraphEventRecordNodeGetEvent", cuGraphEventRecordNodeGetEvent);
+    PROC("cuGraphEventWaitNodeGetEvent", cuGraphEventWaitNodeGetEvent);
+    PROC("cuGraphEventRecordNodeSetEvent", cuGraphEventRecordNodeSetEvent);
+    PROC("cuGraphEventWaitNodeSetEvent", cuGraphEventWaitNodeSetEvent);
+    PROC("cuGraphExecEventRecordNodeSetEvent", cuGraphExecEventRecordNodeSetEvent);
+    PROC("cuGraphExecEventWaitNodeSetEvent", cuGraphExecEventWaitNodeSetEvent);
+    PROC("cuGraphAddChildGraphNode", cuGraphAddChildGraphNode);
+    PROC("cuGraphChildGraphNodeGetGraph", cuGraphChildGraphNodeGetGraph);
+    PROC("cuGraphExecChildGraphNodeSetParams", cuGraphExecChildGraphNodeSetParams);
+    PROC("cuGraphAddHostNode", cuGraphAddHostNode);
+    PROC("cuGraphHostNodeGetParams", cuGraphHostNodeGetParams);
+    PROC("cuGraphHostNodeSetParams", cuGraphHostNodeSetParams);
+    PROC("cuGraphExecHostNodeSetParams", cuGraphExecHostNodeSetParams);
+    PROC("cuGraphAddMemAllocNode", cuGraphAddMemAllocNode);
+    PROC("cuGraphAddMemFreeNode", cuGraphAddMemFreeNode);
+    PROC("cuGraphMemAllocNodeGetParams", cuGraphMemAllocNodeGetParams);
+    PROC("cuGraphMemFreeNodeGetParams", cuGraphMemFreeNodeGetParams);
+    PROC("cuGraphUpload", cuGraphUpload); PROC("cuGraphDebugDotPrint", cuGraphDebugDotPrint);
+    PROC("cuStreamBeginCapture", cuStreamBeginCapture);
+    PROC("cuStreamBeginCapture_v2", cuStreamBeginCapture_v2);
+    PROC("cuStreamBeginCapture_ptsz", cuStreamBeginCapture_ptsz);
+    PROC("cuStreamEndCapture", cuStreamEndCapture);
+    PROC("cuStreamIsCapturing", cuStreamIsCapturing);
+    PROC("cuStreamBeginCaptureToGraph", cuStreamBeginCaptureToGraph);
+    PROC("cuStreamUpdateCaptureDependencies", cuStreamUpdateCaptureDependencies);
+    PROC("cuThreadExchangeStreamCaptureMode", cuThreadExchangeStreamCaptureMode);
+    PROC("cuDeviceCanAccessPeer", cuDeviceCanAccessPeer);
+    PROC("cuDeviceGraphMemTrim", cuDeviceGraphMemTrim);
+    PROC("cuDeviceGetGraphMemAttribute", cuDeviceGetGraphMemAttribute);
+    PROC("cuDeviceSetGraphMemAttribute", cuDeviceSetGraphMemAttribute);
+    PROC("cuFuncSetAttribute", cuFuncSetAttribute);
+    PROC("cuFuncSetCacheConfig", cuFuncSetCacheConfig);
+    PROC("cuFuncSetSharedMemConfig", cuFuncSetSharedMemConfig);
+    PROC("cuIpcGetMemHandle", cuIpcGetMemHandle);
+    PROC("cuIpcOpenMemHandle", cuIpcOpenMemHandle);
+    PROC("cuIpcCloseMemHandle", cuIpcCloseMemHandle);
+    PROC("cuLibraryLoadData", cuLibraryLoadData);
+    PROC("cuLibraryLoadFromFile", cuLibraryLoadFromFile);
+    PROC("cuLibraryUnload", cuLibraryUnload);
+    PROC("cuLibraryGetKernel", cuLibraryGetKernel);
+    PROC("cuLibraryGetKernelCount", cuLibraryGetKernelCount);
+    PROC("cuLibraryEnumerateKernels", cuLibraryEnumerateKernels);
+    PROC("cuLibraryGetModule", cuLibraryGetModule);
+    PROC("cuKernelGetFunction", cuKernelGetFunction);
+    PROC("cuKernelGetLibrary", cuKernelGetLibrary);
+    PROC("cuKernelGetAttribute", cuKernelGetAttribute);
+    PROC("cuKernelSetAttribute", cuKernelSetAttribute);
+    PROC("cuKernelSetCacheConfig", cuKernelSetCacheConfig);
+    PROC("cuKernelGetName", cuKernelGetName);
+    PROC("cuKernelGetParamInfo", cuKernelGetParamInfo);
+    PROC("cuMemcpyAsync", cuMemcpyAsync);
+    PROC("cuLaunchHostFunc", cuLaunchHostFunc);
+    PROC("cuStreamAddCallback", cuStreamAddCallback);
+    PROC("cuStreamCopyAttributes", cuStreamCopyAttributes);
+    PROC("cuStreamGetAttribute", cuStreamGetAttribute);
+    PROC("cuStreamSetAttribute", cuStreamSetAttribute);
+    PROC("cuStreamGetCaptureInfo", cuStreamGetCaptureInfo);
+    PROC("cuStreamGetCaptureInfo_v2", cuStreamGetCaptureInfo_v2);
     PROC("cuGetErrorName", cuGetErrorName); PROC("cuGetErrorString", cuGetErrorString);
+    PROC("cuGetProcAddress", cuGetProcAddress);
 #undef PROC
     return CUDA_ERROR_NOT_FOUND;
 }
@@ -835,16 +1294,169 @@ CUresult CUDAAPI cuMemsetD8Async_v2_ptsz(CUdeviceptr dst, unsigned char value, s
 CUresult CUDAAPI cuMemsetD8Async(CUdeviceptr dst, unsigned char value, size_t bytes, CUstream stream)
     __attribute__((alias("cuMemsetD8Async_v2")));
 
+CUresult CUDAAPI cuMemsetD16_v2(CUdeviceptr dst, unsigned short value, size_t count)
+{ return map_runtime(corexRemoteMemsetElements((void *)(uintptr_t)dst, 2, value, count, NULL, 0)); }
+CUresult CUDAAPI cuMemsetD16(CUdeviceptr dst, unsigned short value, unsigned int count)
+{ return cuMemsetD16_v2(dst, value, count); }
+CUresult CUDAAPI cuMemsetD16_v2_ptds(CUdeviceptr dst, unsigned short value, size_t count)
+    __attribute__((alias("cuMemsetD16_v2")));
+CUresult CUDAAPI cuMemsetD16Async(CUdeviceptr dst, unsigned short value,
+                                  size_t count, CUstream stream)
+{ return map_runtime(corexRemoteMemsetElements((void *)(uintptr_t)dst, 2, value, count, (cudaStream_t)stream, 1)); }
+CUresult CUDAAPI cuMemsetD16Async_ptsz(CUdeviceptr dst, unsigned short value,
+                                       size_t count, CUstream stream)
+    __attribute__((alias("cuMemsetD16Async")));
+
+CUresult CUDAAPI cuMemsetD32_v2(CUdeviceptr dst, unsigned int value, size_t count)
+{ return map_runtime(corexRemoteMemsetElements((void *)(uintptr_t)dst, 4, value, count, NULL, 0)); }
+CUresult CUDAAPI cuMemsetD32(CUdeviceptr dst, unsigned int value, unsigned int count)
+{ return cuMemsetD32_v2(dst, value, count); }
+CUresult CUDAAPI cuMemsetD32_v2_ptds(CUdeviceptr dst, unsigned int value, size_t count)
+    __attribute__((alias("cuMemsetD32_v2")));
+CUresult CUDAAPI cuMemsetD32Async(CUdeviceptr dst, unsigned int value,
+                                  size_t count, CUstream stream)
+{ return map_runtime(corexRemoteMemsetElements((void *)(uintptr_t)dst, 4, value, count, (cudaStream_t)stream, 1)); }
+CUresult CUDAAPI cuMemsetD32Async_ptsz(CUdeviceptr dst, unsigned int value,
+                                       size_t count, CUstream stream)
+    __attribute__((alias("cuMemsetD32Async")));
+
+CUresult CUDAAPI cuMemsetD2D8_v2(CUdeviceptr dst, size_t pitch, unsigned char value,
+                                size_t width, size_t height)
+{ return map_runtime(cudaMemset2D((void *)(uintptr_t)dst, pitch, value, width, height)); }
+CUresult CUDAAPI cuMemsetD2D8(CUdeviceptr dst, unsigned int pitch, unsigned char value,
+                             unsigned int width, unsigned int height)
+{ return cuMemsetD2D8_v2(dst, pitch, value, width, height); }
+CUresult CUDAAPI cuMemsetD2D8_v2_ptds(CUdeviceptr dst, size_t pitch,
+                                      unsigned char value, size_t width, size_t height)
+    __attribute__((alias("cuMemsetD2D8_v2")));
+CUresult CUDAAPI cuMemsetD2D8Async(CUdeviceptr dst, size_t pitch, unsigned char value,
+                                   size_t width, size_t height, CUstream stream)
+{ return map_runtime(cudaMemset2DAsync((void *)(uintptr_t)dst, pitch, value, width, height, (cudaStream_t)stream)); }
+CUresult CUDAAPI cuMemsetD2D8Async_ptsz(CUdeviceptr dst, size_t pitch,
+                                        unsigned char value, size_t width,
+                                        size_t height, CUstream stream)
+    __attribute__((alias("cuMemsetD2D8Async")));
+
+CUresult CUDAAPI cuMemsetD2D16_v2(CUdeviceptr dst, size_t pitch, unsigned short value,
+                                 size_t width, size_t height)
+{ return map_runtime(corexRemoteMemset2DElements((void *)(uintptr_t)dst, pitch, 2, value, width, height, NULL, 0)); }
+CUresult CUDAAPI cuMemsetD2D16(CUdeviceptr dst, unsigned int pitch, unsigned short value,
+                              unsigned int width, unsigned int height)
+{ return cuMemsetD2D16_v2(dst, pitch, value, width, height); }
+CUresult CUDAAPI cuMemsetD2D16_v2_ptds(CUdeviceptr dst, size_t pitch,
+                                       unsigned short value, size_t width, size_t height)
+    __attribute__((alias("cuMemsetD2D16_v2")));
+CUresult CUDAAPI cuMemsetD2D16Async(CUdeviceptr dst, size_t pitch,
+                                    unsigned short value, size_t width,
+                                    size_t height, CUstream stream)
+{ return map_runtime(corexRemoteMemset2DElements((void *)(uintptr_t)dst, pitch, 2, value, width, height, (cudaStream_t)stream, 1)); }
+CUresult CUDAAPI cuMemsetD2D16Async_ptsz(CUdeviceptr dst, size_t pitch,
+                                         unsigned short value, size_t width,
+                                         size_t height, CUstream stream)
+    __attribute__((alias("cuMemsetD2D16Async")));
+
+CUresult CUDAAPI cuMemsetD2D32_v2(CUdeviceptr dst, size_t pitch, unsigned int value,
+                                 size_t width, size_t height)
+{ return map_runtime(corexRemoteMemset2DElements((void *)(uintptr_t)dst, pitch, 4, value, width, height, NULL, 0)); }
+CUresult CUDAAPI cuMemsetD2D32(CUdeviceptr dst, unsigned int pitch, unsigned int value,
+                              unsigned int width, unsigned int height)
+{ return cuMemsetD2D32_v2(dst, pitch, value, width, height); }
+CUresult CUDAAPI cuMemsetD2D32_v2_ptds(CUdeviceptr dst, size_t pitch,
+                                       unsigned int value, size_t width, size_t height)
+    __attribute__((alias("cuMemsetD2D32_v2")));
+CUresult CUDAAPI cuMemsetD2D32Async(CUdeviceptr dst, size_t pitch,
+                                    unsigned int value, size_t width,
+                                    size_t height, CUstream stream)
+{ return map_runtime(corexRemoteMemset2DElements((void *)(uintptr_t)dst, pitch, 4, value, width, height, (cudaStream_t)stream, 1)); }
+CUresult CUDAAPI cuMemsetD2D32Async_ptsz(CUdeviceptr dst, size_t pitch,
+                                         unsigned int value, size_t width,
+                                         size_t height, CUstream stream)
+    __attribute__((alias("cuMemsetD2D32Async")));
+
 CUresult CUDAAPI cuStreamCreate(CUstream *stream, unsigned int flags)
-{ return map_runtime(cudaStreamCreateWithFlags((cudaStream_t *)stream, flags)); }
+{
+    if (!stream)
+        return CUDA_ERROR_INVALID_VALUE;
+    cudaStream_t created = NULL;
+    cudaError_t result = cudaStreamCreateWithFlags(&created, flags);
+    if (result != cudaSuccess)
+        return map_runtime(result);
+    if (valid_context(g_current_context)) {
+        result = corexRemoteStreamSetDriverContext(created, g_current_context);
+        if (result != cudaSuccess) {
+            (void)cudaStreamDestroy(created);
+            return map_runtime(result);
+        }
+    }
+    *stream = (CUstream)created;
+    return CUDA_SUCCESS;
+}
 CUresult CUDAAPI cuStreamCreateWithFlags(CUstream *stream, unsigned int flags)
 { return cuStreamCreate(stream, flags); }
 CUresult CUDAAPI cuStreamCreateWithPriority(CUstream *stream, unsigned int flags, int priority)
-{ return map_runtime(cudaStreamCreateWithPriority((cudaStream_t *)stream, flags, priority)); }
+{
+    if (!stream)
+        return CUDA_ERROR_INVALID_VALUE;
+    cudaStream_t created = NULL;
+    cudaError_t result = cudaStreamCreateWithPriority(&created, flags, priority);
+    if (result != cudaSuccess)
+        return map_runtime(result);
+    if (valid_context(g_current_context)) {
+        result = corexRemoteStreamSetDriverContext(created, g_current_context);
+        if (result != cudaSuccess) {
+            (void)cudaStreamDestroy(created);
+            return map_runtime(result);
+        }
+    }
+    *stream = (CUstream)created;
+    return CUDA_SUCCESS;
+}
 CUresult CUDAAPI cuStreamGetFlags(CUstream stream, unsigned int *flags)
 { return map_runtime(cudaStreamGetFlags((cudaStream_t)stream, flags)); }
 CUresult CUDAAPI cuStreamGetPriority(CUstream stream, int *priority)
 { return map_runtime(cudaStreamGetPriority((cudaStream_t)stream, priority)); }
+CUresult CUDAAPI cuStreamGetCtx(CUstream stream, CUcontext *out)
+{
+    if (!out)
+        return CUDA_ERROR_INVALID_VALUE;
+    if (stream == NULL || stream == CU_STREAM_LEGACY ||
+        stream == CU_STREAM_PER_THREAD) {
+        if (!valid_context(g_current_context))
+            return CUDA_ERROR_INVALID_CONTEXT;
+        *out = g_current_context;
+        return CUDA_SUCCESS;
+    }
+    void *owner = NULL;
+    cudaError_t result = corexRemoteStreamGetDriverContext(
+        (cudaStream_t)stream, &owner);
+    if (result != cudaSuccess)
+        return map_runtime(result);
+    if (owner) {
+        if (!valid_context((CUcontext)owner))
+            return CUDA_ERROR_INVALID_CONTEXT;
+        *out = (CUcontext)owner;
+        return CUDA_SUCCESS;
+    }
+    return runtime_primary_context_identity(out);
+}
+CUresult CUDAAPI cuStreamGetCtx_v2(CUstream stream, CUcontext *out,
+                                    CUgreenCtx *green_context)
+{
+    if (!out || !green_context)
+        return CUDA_ERROR_INVALID_VALUE;
+    CUcontext context = NULL;
+    CUresult result = cuStreamGetCtx(stream, &context);
+    if (result != CUDA_SUCCESS)
+        return result;
+    *out = context;
+    *green_context = NULL;
+    return CUDA_SUCCESS;
+}
+CUresult CUDAAPI cuStreamGetCtx_ptsz(CUstream stream, CUcontext *out)
+    __attribute__((alias("cuStreamGetCtx")));
+CUresult CUDAAPI cuStreamGetCtx_v2_ptsz(CUstream stream, CUcontext *out,
+                                        CUgreenCtx *green_context)
+    __attribute__((alias("cuStreamGetCtx_v2")));
 CUresult CUDAAPI cuStreamDestroy_v2(CUstream stream)
 { return map_runtime(cudaStreamDestroy((cudaStream_t)stream)); }
 CUresult CUDAAPI cuStreamDestroy(CUstream stream)
@@ -945,4 +1557,53 @@ CUresult CUDAAPI cuLaunchKernel_ptsz(CUfunction function,
                                      unsigned int shared_bytes, CUstream stream,
                                      void **kernel_params, void **extra)
     __attribute__((alias("cuLaunchKernel")));
+
+CUresult CUDAAPI cuLaunchKernelEx(const CUlaunchConfig *config, CUfunction function,
+                                  void **kernel_params, void **extra)
+{
+    if (!config || (config->numAttrs && !config->attrs))
+        return CUDA_ERROR_INVALID_VALUE;
+    if (!function)
+        return CUDA_ERROR_INVALID_HANDLE;
+    for (unsigned int i = 0; i < config->numAttrs; ++i)
+        if (config->attrs[i].id != CU_LAUNCH_ATTRIBUTE_IGNORE)
+            return CUDA_ERROR_NOT_SUPPORTED;
+
+    cudaError_t result;
+    if (extra)
+        result = corexRemoteLaunchKernelExtra((const void *)function,
+            (dim3){config->gridDimX, config->gridDimY, config->gridDimZ},
+            (dim3){config->blockDimX, config->blockDimY, config->blockDimZ},
+            config->sharedMemBytes, (cudaStream_t)config->hStream,
+            kernel_params, extra);
+    else
+        result = cudaLaunchKernel((const void *)function,
+            (dim3){config->gridDimX, config->gridDimY, config->gridDimZ},
+            (dim3){config->blockDimX, config->blockDimY, config->blockDimZ},
+            kernel_params, config->sharedMemBytes,
+            (cudaStream_t)config->hStream);
+    return map_runtime(result);
+}
+
+CUresult CUDAAPI cuLaunchCooperativeKernel(CUfunction function,
+                                           unsigned int grid_x, unsigned int grid_y,
+                                           unsigned int grid_z,
+                                           unsigned int block_x, unsigned int block_y,
+                                           unsigned int block_z,
+                                           unsigned int shared_bytes, CUstream stream,
+                                           void **kernel_params)
+{
+    if (!function)
+        return CUDA_ERROR_INVALID_HANDLE;
+    (void)grid_x;
+    (void)grid_y;
+    (void)grid_z;
+    (void)block_x;
+    (void)block_y;
+    (void)block_z;
+    (void)shared_bytes;
+    (void)stream;
+    (void)kernel_params;
+    return CUDA_ERROR_NOT_SUPPORTED;
+}
 

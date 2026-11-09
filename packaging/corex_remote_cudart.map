@@ -55,10 +55,18 @@ COREX_REMOTE_EXT_1.0 {
         corexRemoteModuleLoadData;
         corexRemoteModuleGetGlobal;
         corexRemoteModuleUnload;
+        corexRemoteLibraryGetModule;
+        corexRemoteKernelGetInfo;
         corexRemoteRegisterKernel;
         corexRemoteGetDeviceInfo;
         corexRemoteLaunchKernelExtra;
         corexRemotePointerGetRange;
+        corexRemotePointerSetSyncMemops;
+        corexRemotePointerGetSyncMemops;
+        corexRemoteMemsetElements;
+        corexRemoteMemset2DElements;
+        corexRemoteStreamSetDriverContext;
+        corexRemoteStreamGetDriverContext;
 } COREX_REMOTE_CUDART_1.0;
 
 COREX_REMOTE_CUDART_1.1 {

@@ -1,0 +1,12 @@
+DRIVER_STREAM_MEM_OPS_CAPABILITY_QUERY=stream_ops:1,stream_ops_64:1
+DRIVER_STREAM_MEM_OPS_NATIVE_STAGE=context-and-allocation
+DRIVER_STREAM_MEM_OPS_NATIVE_RESULT=BLOCKED
+DRIVER_STREAM_MEM_OPS_NATIVE_TIMEOUT_SECONDS=30
+DRIVER_STREAM_MEM_OPS_OPERATION_CALLS=0
+DRIVER_STREAM_MEM_OPS_REMOTE_PROBE=NOT_RUN
+DRIVER_STREAM_MEM_OPS_REMOTE_IMPLEMENTATION=NOT_ADDED
+
+The native probe printed the capability values, entered context setup, and did
+not return from the setup call before the timeout. No wait, write, batch, or
+attach operation was reached. Capability bits alone do not establish
+operation-level or Remote Runtime behavior.

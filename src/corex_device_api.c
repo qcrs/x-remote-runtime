@@ -209,6 +209,7 @@ cudaError_t cudaGetDeviceProperties(
 
     memcpy(prop->name, info.name, name_bytes);
     prop->name[name_bytes] = '\0';
+    memcpy(prop->uuid.bytes, info.uuid, sizeof(info.uuid));
 
     prop->totalGlobalMem = (size_t)info.total_global_mem;
     prop->sharedMemPerBlock = (size_t)info.shared_mem_per_block;

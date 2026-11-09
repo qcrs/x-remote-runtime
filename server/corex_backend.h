@@ -14,6 +14,7 @@ CUresult corex_backend_driver_version(int *version);
 CUresult corex_backend_device_count(int *count);
 CUresult corex_backend_device_get(CUdevice *device, int ordinal);
 CUresult corex_backend_device_name(char *name, int length, CUdevice device);
+CUresult corex_backend_device_uuid(CUuuid *uuid, CUdevice device);
 CUresult corex_backend_device_total_mem(size_t *bytes, CUdevice device);
 CUresult corex_backend_device_attribute(int *value, CUdevice_attribute attribute,
                                         CUdevice device);
@@ -78,6 +79,14 @@ CUresult corex_backend_copy_3d_async(const CUDA_MEMCPY3D *copy, CUstream stream)
 CUresult corex_backend_memset_d8(CUdeviceptr dst, unsigned char value, size_t bytes);
 CUresult corex_backend_memset_d8_async(CUdeviceptr dst, unsigned char value,
                                        size_t bytes, CUstream stream);
+CUresult corex_backend_memset_elements(CUdeviceptr dst, unsigned int element_size,
+                                       unsigned int value, size_t count,
+                                       CUstream stream, int async);
+CUresult corex_backend_memset_2d_elements(CUdeviceptr dst, size_t pitch,
+                                          unsigned int element_size,
+                                          unsigned int value, size_t width,
+                                          size_t height, CUstream stream,
+                                          int async);
 CUresult corex_backend_memset_d2d8(CUdeviceptr dst, size_t pitch,
                                     unsigned char value, size_t width, size_t height);
 CUresult corex_backend_memset_d2d8_async(CUdeviceptr dst, size_t pitch,

@@ -1,0 +1,49 @@
+M45 current test rerun and Driver feasibility analysis
+Date: 2026-11-08
+
+TESTS
+  Static/API gates: PASS
+    verify-api-contracts, verify-evidence-links, Driver census, compatibility
+    summary verification, protocol golden, generated schema test, and
+    git diff --check all passed.
+  Normal workload compilation: PASS
+    scripts/build-workloads.py built all 12 workloads (24 object/binary
+    artifacts in build/workloads).
+  Native Driver smoke: BLOCKED
+    driver_smoke_native_app entered a long-running CoreX call and was observed
+    in an uninterruptible D state. cnmon showed no running device process.
+    No numerical Driver result was recorded.
+  Isolated topology: PASS
+    veth/TCP routing, invalid-bind rejection, client tmpfs isolation, absent
+    /dev, and hidden repository checks passed.
+  Isolated protocol trust probe: BLOCKED
+    The independent server reached SERVER_READY and accepted a session. The
+    client timed out waiting for the CRX9 response; the server then entered D
+    state. This matches the existing CoreX context/backend initialization
+    blocker. It is not evidence of a client or transport implementation bug.
+
+FEASIBILITY DECISIONS
+  IMPLEMENTABLE_AFTER_BACKEND_RECOVERY: Driver Legacy Launch. The shim already
+    stages legacy arguments and maps them through Runtime kernel metadata and
+    cuLaunchKernel; only same-source Native and isolated Remote numerical proof
+    is missing.
+  CONDITIONAL: Driver Stream Semaphore. Runtime has no operation handlers or
+    protocol opcodes for these six calls. CoreX capability bits were previously
+    reported, but context setup did not return; implement only after a bounded
+    native operation probe proves semantics, then add one grouped CRX9 family
+    path.
+  BLOCKED_BY_COREX_PREREQUISITE: Driver Array (31 rows), Driver Managed Memory
+    (four rows; managed allocation itself is backend unsupported), and Driver
+    Peer/Multi-device (eight rows; only one device is exposed). New wrappers
+    cannot create a valid object or second device in this environment.
+  NEW_RESOURCE_PROTOCOL_REQUIRED: Driver IPC Event (two rows). Existing IPC
+    memory broker does not provide event export/open ownership or cross-session
+    event frontier semantics, so copying the memory wrapper would be incorrect.
+  OUT_OF_CURRENT_SCOPE: Driver Graphics Interop, External Interop, Green
+    Context, Link, and Logging. No implementation request is raised for these
+    families.
+  TERMINAL_BACKEND_LIMITS: Driver Library unsupported subset, pool attribute
+    and access limitations, occupancy flag limitations, and graph upload are
+    already represented as BACKEND_UNSUPPORTED and should remain so.
+
+No Driver API status was upgraded from this run. No API request is required.

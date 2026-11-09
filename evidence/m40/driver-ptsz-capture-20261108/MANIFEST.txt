@@ -1,0 +1,38 @@
+M40 cuStreamBeginCapture_ptsz ABI and Runtime reuse evidence
+Date: 2026-11-08 UTC
+
+ABI ground truth:
+  /usr/local/corex-4.4.0/include/cuda.h declares the legacy-named
+  cuStreamBeginCapture_ptsz with one CUstream parameter.
+  /usr/local/corex-4.4.0/include/nvcuda.h declares it with CUstream and
+  CUstreamCaptureMode. The installed libcuda.so exports the symbol. Native
+  CoreX disassembly confirms the second mode argument is consumed.
+  See ABI-OBSERVATION.txt for the declaration snippets, export and disassembly
+  instructions showing that argument register w1 is forwarded to the CoreX
+  capture entry.
+
+Implementation and behavior:
+  src/corex_driver_extended.inc forwards the mode to the existing Runtime
+  cudaStreamBeginCapture implementation. Runtime graph/capture ownership and
+  protocol handling remain authoritative. The probe obtains the entry through
+  cuGetProcAddress with a two-argument function type, captures an asynchronous
+  memset in ThreadLocal mode, replays it, and verifies each output byte.
+
+Results:
+  Native CoreX: DRIVER_GRAPH_API_PASS graph=1 capture=1 capture_info=1
+  ptsz_capture=1.
+  Isolated remote: the same pass marker over independent client/server
+  processes, CRX9 protocol version 3 and TCP at 198.18.0.1:50991.
+  Client isolation checks pass for hidden repository and absent /dev. Cleanup
+  confirms owned processes, veth and client namespace were released.
+  Full batch markers are in 00-RESULTS.txt; environment and server evidence
+  are in isolated-remote/ENVIRONMENT.txt and isolated-remote/server.stdout.log.
+
+Build note:
+  The complete build script reached CoreX device compilation but reported
+  `llc: error: No such file or directory` after the Runtime/Driver libraries
+  had been emitted. The M40 graph probe source was then compiled separately
+  for both shim and native CoreX, and the grouped native/remote runner passed.
+  The SDK llc executable is installed and `llc --version` succeeds; the device
+  compiler failure remains unresolved. This does not replace a successful
+  complete build and remains a validation limitation for this batch.

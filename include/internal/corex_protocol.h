@@ -158,7 +158,11 @@ typedef enum {
     OP_POOL_IMPORT_HANDLE   = 97,
     OP_POOL_EXPORT_POINTER  = 98,
     OP_POOL_IMPORT_POINTER  = 99,
-    OP__COUNT               = 100,
+    OP_MEMSET_TYPED = 100,
+    OP_MEMSET_TYPED_ASYNC = 101,
+    OP_MEMSET_2D_TYPED = 102,
+    OP_MEMSET_2D_TYPED_ASYNC = 103,
+    OP__COUNT = 104,
 } CorexProtocolOpcode;
 
 #define CRX_HELLO_SCHEMA_VERSION 1u

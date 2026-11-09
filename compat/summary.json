@@ -8,13 +8,13 @@
     "devices": 1,
     "transport": "CRX9/TCP independent processes"
   },
-  "ledger_rows": 292,
+  "ledger_rows": 665,
   "status_counts": {
-    "IMPLEMENTED": 195,
-    "PARTIAL_IMPLEMENTED": 0,
-    "GROUND_TRUTH_BLOCKED": 64,
-    "BACKEND_UNSUPPORTED": 32,
-    "OUT_OF_SCOPE": 1
+    "IMPLEMENTED": 396,
+    "PARTIAL_IMPLEMENTED": 4,
+    "GROUND_TRUTH_BLOCKED": 159,
+    "BACKEND_UNSUPPORTED": 51,
+    "OUT_OF_SCOPE": 55
   },
   "ground_truth_required": 0,
   "partial_by_family": {
@@ -26,27 +26,59 @@
     "Device": 0,
     "Device/Memory": 0,
     "Device/Sync": 0,
+    "Driver 3D Copy": 0,
     "Driver API": 0,
+    "Driver API Scope": 0,
+    "Driver Array": 0,
     "Driver Context": 0,
+    "Driver Device Identity": 0,
     "Driver Event": 0,
+    "Driver External Interop": 0,
+    "Driver Function Control": 0,
     "Driver Function Query": 0,
+    "Driver Graph": 0,
+    "Driver Graph Capture": 0,
+    "Driver Graph Capture Query": 0,
+    "Driver Graph Memory": 1,
+    "Driver Graph User Object": 0,
+    "Driver Graphics Interop": 0,
+    "Driver Green Context": 0,
     "Driver Host Memory": 0,
+    "Driver IPC Event": 0,
+    "Driver IPC Memory": 0,
     "Driver Kernel": 0,
     "Driver Launch": 0,
     "Driver Layout Copy": 0,
     "Driver Layout Memory": 0,
+    "Driver Legacy Launch": 1,
+    "Driver Library": 0,
+    "Driver Link": 0,
+    "Driver Logging": 0,
+    "Driver Managed Memory": 0,
     "Driver Memcpy": 0,
     "Driver Memory": 0,
+    "Driver Memory Pool / Async Allocation": 0,
+    "Driver Memory Set": 0,
     "Driver Module": 0,
+    "Driver Occupancy": 1,
+    "Driver PCI Query": 0,
+    "Driver Peer / Multi-device": 0,
+    "Driver Peer Query": 0,
     "Driver Pointer Query": 0,
     "Driver Proc Query": 0,
     "Driver Stream": 0,
+    "Driver Stream Attributes": 0,
+    "Driver Stream Callback": 0,
+    "Driver Stream Semaphore": 0,
+    "Driver Surface": 0,
+    "Driver Texture": 0,
+    "Driver Virtual Memory": 0,
     "Error": 0,
     "Event": 0,
     "Execution": 0,
     "External Resource Interop": 0,
     "Function": 0,
-    "Graph": 0,
+    "Graph": 1,
     "Graphics Interop": 0,
     "Host Memory": 0,
     "IPC": 0,
@@ -151,6 +183,17 @@
       },
       "partial_apis": []
     },
+    "Driver 3D Copy": {
+      "api_count": 4,
+      "status_counts": {
+        "IMPLEMENTED": 4,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
     "Driver API": {
       "api_count": 1,
       "status_counts": {
@@ -162,7 +205,40 @@
       },
       "partial_apis": []
     },
+    "Driver API Scope": {
+      "api_count": 83,
+      "status_counts": {
+        "IMPLEMENTED": 80,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 3
+      },
+      "partial_apis": []
+    },
+    "Driver Array": {
+      "api_count": 31,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 31,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
     "Driver Context": {
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Device Identity": {
       "api_count": 2,
       "status_counts": {
         "IMPLEMENTED": 2,
@@ -184,6 +260,28 @@
       },
       "partial_apis": []
     },
+    "Driver External Interop": {
+      "api_count": 7,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 7
+      },
+      "partial_apis": []
+    },
+    "Driver Function Control": {
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
     "Driver Function Query": {
       "api_count": 1,
       "status_counts": {
@@ -195,10 +293,111 @@
       },
       "partial_apis": []
     },
+    "Driver Graph": {
+      "api_count": 54,
+      "status_counts": {
+        "IMPLEMENTED": 53,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Graph Capture": {
+      "api_count": 8,
+      "status_counts": {
+        "IMPLEMENTED": 8,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Graph Capture Query": {
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Graph Memory": {
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 1,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": [
+        "cuDeviceGetGraphMemAttribute"
+      ]
+    },
+    "Driver Graph User Object": {
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 3
+      },
+      "partial_apis": []
+    },
+    "Driver Graphics Interop": {
+      "api_count": 5,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 5
+      },
+      "partial_apis": []
+    },
+    "Driver Green Context": {
+      "api_count": 13,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 13
+      },
+      "partial_apis": []
+    },
     "Driver Host Memory": {
       "api_count": 1,
       "status_counts": {
         "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver IPC Event": {
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 2,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver IPC Memory": {
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 3,
         "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 0,
         "BACKEND_UNSUPPORTED": 0,
@@ -250,10 +449,67 @@
       },
       "partial_apis": []
     },
-    "Driver Memcpy": {
-      "api_count": 1,
+    "Driver Legacy Launch": {
+      "api_count": 11,
       "status_counts": {
-        "IMPLEMENTED": 1,
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 1,
+        "GROUND_TRUTH_BLOCKED": 9,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": [
+        "cuLaunchKernelEx"
+      ]
+    },
+    "Driver Library": {
+      "api_count": 14,
+      "status_counts": {
+        "IMPLEMENTED": 5,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 9,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Link": {
+      "api_count": 5,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 5
+      },
+      "partial_apis": []
+    },
+    "Driver Logging": {
+      "api_count": 5,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 5
+      },
+      "partial_apis": []
+    },
+    "Driver Managed Memory": {
+      "api_count": 5,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 4,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Memcpy": {
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
         "PARTIAL_IMPLEMENTED": 0,
         "GROUND_TRUTH_BLOCKED": 0,
         "BACKEND_UNSUPPORTED": 0,
@@ -272,7 +528,75 @@
       },
       "partial_apis": []
     },
+    "Driver Memory Pool / Async Allocation": {
+      "api_count": 17,
+      "status_counts": {
+        "IMPLEMENTED": 13,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 4,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Memory Set": {
+      "api_count": 18,
+      "status_counts": {
+        "IMPLEMENTED": 18,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
     "Driver Module": {
+      "api_count": 1,
+      "status_counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Occupancy": {
+      "api_count": 4,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 1,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 1,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": [
+        "cuOccupancyMaxPotentialBlockSizeWithFlags"
+      ]
+    },
+    "Driver PCI Query": {
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Peer / Multi-device": {
+      "api_count": 8,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 8,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Peer Query": {
       "api_count": 1,
       "status_counts": {
         "IMPLEMENTED": 1,
@@ -313,6 +637,72 @@
         "GROUND_TRUTH_BLOCKED": 0,
         "BACKEND_UNSUPPORTED": 0,
         "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Stream Attributes": {
+      "api_count": 3,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 3,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Stream Callback": {
+      "api_count": 2,
+      "status_counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Stream Semaphore": {
+      "api_count": 6,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 6,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Surface": {
+      "api_count": 4,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 4,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Texture": {
+      "api_count": 31,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 31,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 0
+      },
+      "partial_apis": []
+    },
+    "Driver Virtual Memory": {
+      "api_count": 13,
+      "status_counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 0,
+        "GROUND_TRUTH_BLOCKED": 0,
+        "BACKEND_UNSUPPORTED": 0,
+        "OUT_OF_SCOPE": 13
       },
       "partial_apis": []
     },
@@ -375,12 +765,14 @@
       "api_count": 62,
       "status_counts": {
         "IMPLEMENTED": 59,
-        "PARTIAL_IMPLEMENTED": 0,
+        "PARTIAL_IMPLEMENTED": 1,
         "GROUND_TRUTH_BLOCKED": 1,
-        "BACKEND_UNSUPPORTED": 2,
+        "BACKEND_UNSUPPORTED": 1,
         "OUT_OF_SCOPE": 0
       },
-      "partial_apis": []
+      "partial_apis": [
+        "cudaDeviceGetGraphMemAttribute"
+      ]
     },
     "Graphics Interop": {
       "api_count": 7,

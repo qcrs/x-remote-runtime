@@ -1,0 +1,39 @@
+M40 Driver capture ABI correction batch
+Date: 2026-11-08 UTC
+
+Scope:
+  Correct cuStreamBeginCapture_ptsz to the two-argument ABI measured from the
+  CoreX 4.4 header/export surface and forward CUstreamCaptureMode into the
+  existing Runtime graph-capture path. Keep the implementation within the
+  existing StreamID, graph and capture ownership.
+
+Validation:
+  Native CoreX and isolated remote CRX9/TCP Driver extended-family probes pass.
+  The graph probe resolves cuStreamBeginCapture_ptsz through cuGetProcAddress,
+  begins ThreadLocal capture, records an asynchronous memset, replays the
+  captured graph, and checks the resulting bytes. The same test source is used
+  for native and remote clients.
+  The isolated client runs in its own network namespace and tmpfs chroot over
+  a veth route to a separate runtime_server process. It has no /dev or source
+  repository visibility; the server retains CoreX access. Cleanup records
+  confirm the owned processes, veth and client namespace were released.
+
+  The grouped runner also passes the existing Driver extended, kernel query,
+  memory-set and device identity probes. The latest full Runtime workload
+  qualification remains M37; the latest Driver smoke, interop, scale and LLM
+  qualification remains M39. Those results are preserved in their respective
+  evidence sets.
+
+Artifacts:
+  driver-ptsz-capture-20261108/00-RESULTS.txt contains the batch markers.
+  driver-ptsz-capture-20261108/native-graph.stdout.log and
+  driver-ptsz-capture-20261108/isolated-remote/driver-graph-capture.stdout.log
+  contain the matching capture/replay pass marker. The isolated-remote folder
+  contains topology, filesystem, command, server and cleanup records.
+  No build products or generated source are stored in this evidence set.
+
+Current Driver ledger totals:
+  389 rows: 217 IMPLEMENTED, 1 PARTIAL_IMPLEMENTED, 21 BACKEND_UNSUPPORTED,
+  80 GROUND_TRUTH_BLOCKED and 70 OUT_OF_SCOPE. The installed-header census
+  covers 387/387 declarations; exported Driver symbols all resolve through
+  cuGetProcAddress; GROUND_TRUTH_REQUIRED count is zero.

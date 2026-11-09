@@ -1,4 +1,5 @@
 #include <cuda.h>
+#include <cuda_runtime_api.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -6,6 +7,9 @@
 
 #define CHECK(call) do { CUresult _r=(call); if (_r!=CUDA_SUCCESS) { \
     const char *_s=NULL; cuGetErrorString(_r,&_s); fprintf(stderr,"%s=%d %s\n",#call,(int)_r,_s?_s:"?"); return 1; } \
+} while (0)
+#define RC(call) do { cudaError_t _r=(call); if (_r!=cudaSuccess) { \
+    fprintf(stderr,"%s=%d\n",#call,(int)_r); return 1; } \
 } while (0)
 
 int main(void)
@@ -19,6 +23,24 @@ int main(void)
     CUcontext current = NULL; CHECK(cuCtxGetCurrent(&current));
     if (current != primary) return 1;
     fprintf(stderr, "COMMON step=primary\n");
+    CUcontext attached = NULL; CHECK(cuCtxAttach(&attached, 0));
+    if (attached != primary) return 1;
+    CHECK(cuCtxDetach(attached));
+    cudaStream_t runtime_stream = NULL; RC(cudaStreamCreate(&runtime_stream));
+    CHECK(cuCtxSetCurrent(NULL));
+    CUcontext runtime_stream_context = NULL;
+    CHECK(cuStreamGetCtx((CUstream)runtime_stream, &runtime_stream_context));
+    if (runtime_stream_context != primary) return 1;
+    CHECK(cuCtxSetCurrent(primary));
+    RC(cudaStreamDestroy(runtime_stream));
+    CUstream context_stream = NULL; CHECK(cuStreamCreate(&context_stream, CU_STREAM_NON_BLOCKING));
+    CUcontext stream_context = NULL; CHECK(cuStreamGetCtx(context_stream, &stream_context));
+    if (stream_context != primary) return 1;
+    CUcontext stream_context_v2 = NULL; CUgreenCtx green_context = NULL;
+    CHECK(cuStreamGetCtx_v2(context_stream, &stream_context_v2, &green_context));
+    if (stream_context_v2 != primary || green_context != NULL) return 1;
+    CHECK(cuStreamDestroy(context_stream));
+    fprintf(stderr, "COMMON step=context_stream\n");
     unsigned int flags = 0; int active = 0;
     CHECK(cuDevicePrimaryCtxGetState(device, &flags, &active));
     if (!active) return 1;
@@ -32,6 +54,13 @@ int main(void)
     CHECK(cuPointerGetAttribute(&memory_type, CU_POINTER_ATTRIBUTE_MEMORY_TYPE,
                                 (CUdeviceptr)(uintptr_t)pinned));
     if (memory_type != CU_MEMORYTYPE_HOST) return 1;
+    unsigned int sync_memops = 1;
+    CHECK(cuPointerSetAttribute(&sync_memops, CU_POINTER_ATTRIBUTE_SYNC_MEMOPS,
+                                (CUdeviceptr)(uintptr_t)pinned));
+    sync_memops = 0;
+    CHECK(cuPointerGetAttribute(&sync_memops, CU_POINTER_ATTRIBUTE_SYNC_MEMOPS,
+                                (CUdeviceptr)(uintptr_t)pinned));
+    if (sync_memops != 1) return 1;
     fprintf(stderr, "COMMON step=host_attr\n");
     CHECK(cuMemFreeHost(pinned));
 
@@ -76,6 +105,9 @@ int main(void)
     if (!entry) return 1;
     fprintf(stderr, "COMMON step=proc\n");
     CHECK(cuDevicePrimaryCtxRelease(device));
-    printf("DRIVER_COMMON_API_PASS primary=1 host_register=1 pointer_attrs=1 pitch_2d=1 proc_address=1\n");
+    CUcontext detached_context = NULL;
+    CHECK(cuCtxCreate(&detached_context, 0, device));
+    CHECK(cuCtxDetach(detached_context));
+    printf("DRIVER_COMMON_API_PASS primary=1 context_attach=1 stream_context=1 host_register=1 pointer_attrs=1 pointer_sync=1 pitch_2d=1 proc_address=1\n");
     return 0;
 }

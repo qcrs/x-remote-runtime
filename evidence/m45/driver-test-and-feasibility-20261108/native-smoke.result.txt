@@ -1,0 +1,4 @@
+COMMAND=['/home/lvtong/corex-remote-runtime/dist/bin/driver_smoke_native_app', '/home/lvtong/corex-remote-runtime/build/driver_kernel.cubin']
+PID=1667420
+RESULT=TIMEOUT
+RETURN_CODE=UNREAPED
