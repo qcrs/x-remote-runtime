@@ -22,6 +22,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <time.h>
 
 #define PORT    50051
 
@@ -324,6 +325,14 @@ static int send_response(
     const void *payload,
     uint32_t payload_len)
 {
+    const char *event = opcode == OP_STREAM_SYNC || opcode == OP_SYNC ? "native_sync" :
+        opcode == OP_UPLOAD_MODULE ? "module_load" : NULL;
+    if (event) {
+        struct timespec observed; clock_gettime(CLOCK_REALTIME, &observed);
+        fprintf(stderr, "DEMO_SERVER_EVENT {\"timestamp\":%lld.%09ld,\"backend\":\"corex\",\"session\":%ld,\"request\":%u,\"event\":\"%s\",\"accepted\":%s,\"status\":%u}\n",
+                (long long)observed.tv_sec, observed.tv_nsec, (long)getpid(), req_id,
+                event, status == ST_OK ? "true" : "false", status);
+    }
     unsigned char h[CRX_RESPONSE_HEADER_BYTES];
     corex_protocol_encode_response_header(
         h,
@@ -4457,6 +4466,10 @@ static int handle_launch_generic(ServerSession *session, int fd, uint32_t req_id
     CUresult r = corex_backend_launch(d.native.func,d.native.gridDimX,d.native.gridDimY,
         d.native.gridDimZ,d.native.blockDimX,d.native.blockDimY,d.native.blockDimZ,
         d.native.sharedMemBytes,d.stream,d.params,NULL);
+    struct timespec observed; clock_gettime(CLOCK_REALTIME, &observed);
+    fprintf(stderr, "DEMO_SERVER_EVENT {\"timestamp\":%lld.%09ld,\"backend\":\"corex\",\"session\":%ld,\"request\":%u,\"event\":\"native_launch\",\"accepted\":%s,\"status\":%d}\n",
+            (long long)observed.tv_sec, observed.tv_nsec, (long)getpid(), req_id,
+            r == CUDA_SUCCESS ? "true" : "false", (int)r);
     release_raw_kernel_args(d.raw,d.argc);
     return send_response(fd,OP_LAUNCH_GENERIC,req_id,r==CUDA_SUCCESS?ST_OK:ST_CUDA_ERROR,NULL,0);
 }
